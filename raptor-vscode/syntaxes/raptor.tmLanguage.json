@@ -1,0 +1,323 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Raptor",
+  "scopeName": "source.raptor",
+  "fileTypes": ["raptor"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#module-declaration" },
+    { "include": "#struct-enum-constraint-declaration" },
+    { "include": "#where-clause" },
+    { "include": "#case-enum-label" },
+    { "include": "#meta-directives" },
+    { "include": "#numbers" },
+    { "include": "#keywords-control" },
+    { "include": "#keywords-declaration" },
+    { "include": "#storage-modifiers" },
+    { "include": "#cast-target-type" },
+    { "include": "#keywords-operator-word" },
+    { "include": "#constants-boolean" },
+    { "include": "#language-variables" },
+    { "include": "#unsafe-constants" },
+    { "include": "#primitive-types" },
+    { "include": "#function-return-type" },
+    { "include": "#double-colon-variant" },
+    { "include": "#double-colon-variant-after-generic" },
+    { "include": "#generic-name-before-bang" },
+    { "include": "#generic-type-name-before-bang" },
+    { "include": "#generic-bang-list" },
+    { "include": "#function-call-name" },
+    { "include": "#enum-variant-with-fields" },
+    { "include": "#type-name-before-brace" },
+    { "include": "#field-label" },
+    { "include": "#declaration-name-before-var" },
+    { "include": "#declaration-name-and-type" },
+    { "include": "#operators" },
+    { "include": "#punctuation" },
+    { "include": "#variable-reference" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.raptor"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.raptor",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "match": "\\\\[\"'nt]",
+          "name": "constant.character.escape.raptor"
+        },
+        {
+          "match": "\\\\.",
+          "name": "invalid.illegal.unrecognized-escape.raptor"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "(?<![\\w.])-?\\d+(\\.\\d+)?(?!\\w)",
+          "name": "constant.numeric.raptor"
+        }
+      ]
+    },
+    "meta-directives": {
+      "patterns": [
+        {
+          "match": "#(if|else)\\b",
+          "name": "keyword.control.directive.raptor"
+        },
+        {
+          "match": "#(info|warn|error|log|function|line|filename|filepath)\\b",
+          "name": "keyword.other.directive.raptor"
+        }
+      ]
+    },
+    "module-declaration": {
+      "match": "\\b(module|using)\\b(\\s+)([A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*)",
+      "captures": {
+        "1": { "name": "keyword.control.import.raptor" },
+        "3": { "name": "entity.name.namespace.raptor" }
+      }
+    },
+    "struct-enum-constraint-declaration": {
+      "begin": "\\b(struct|enum|constraint)\\b(\\s+)([A-Za-z_]\\w*)\\b",
+      "beginCaptures": {
+        "1": { "name": "keyword.other.declaration.raptor" },
+        "3": { "name": "entity.name.type.raptor" }
+      },
+      "end": "(?=[{;])",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#where-clause" },
+        { "include": "#generic-type-name-before-bang" },
+        { "include": "#generic-bang-list" },
+        { "include": "#type-arg-list" },
+        {
+          "match": "!",
+          "name": "keyword.operator.raptor"
+        }
+      ]
+    },
+    "where-clause": {
+      "begin": "\\b(where)\\b",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.raptor" }
+      },
+      "end": "(?=[{;])",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#generic-type-name-before-bang" },
+        { "include": "#generic-bang-list" },
+        {
+          "match": "\\b[A-Za-z_]\\w*\\b(?=\\s*<)",
+          "name": "entity.name.type.raptor"
+        },
+        { "include": "#type-arg-list" },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.raptor"
+        },
+        {
+          "match": "\\b[A-Za-z_]\\w*\\b",
+          "name": "entity.name.type.raptor"
+        }
+      ]
+    },
+    "case-enum-label": {
+      "match": "\\b(case)\\b(\\s*)(\\.)([A-Za-z_]\\w*)\\b",
+      "captures": {
+        "1": { "name": "keyword.control.raptor" },
+        "3": { "name": "punctuation.accessor.raptor" },
+        "4": { "name": "variable.other.raptor" }
+      }
+    },
+    "keywords-control": {
+      "match": "\\b(if|else|while|for|in|switch|case|default|break|continue|return|defer|panic)\\b",
+      "name": "keyword.control.raptor"
+    },
+    "keywords-declaration": {
+      "match": "\\b(module|using|struct|enum|constraint|fn|extern|operator)\\b",
+      "name": "keyword.other.declaration.raptor"
+    },
+    "storage-modifiers": {
+      "match": "\\b(pub|get|export|mut|unsafe|var)\\b",
+      "name": "storage.modifier.raptor"
+    },
+    "keywords-operator-word": {
+      "match": "\\b(as|where|typeof|sizeof|and|or|bitAnd|bitOr|bitXor|bitNot|bitShiftLeft|bitShiftRight)\\b",
+      "name": "keyword.operator.wordlike.raptor"
+    },
+    "constants-boolean": {
+      "match": "\\b(true|false)\\b",
+      "name": "constant.language.boolean.raptor"
+    },
+    "language-variables": {
+      "match": "\\bcontext\\b",
+      "name": "variable.language.context.raptor"
+    },
+    "unsafe-constants": {
+      "match": "\\b(CallUnsafe|PointerCast|StructInternals|Default)\\b",
+      "name": "support.constant.unsafe-kind.raptor"
+    },
+    "primitive-types": {
+      "match": "\\b(void|bool|i8|i16|i32|i64|f32|f64|string)\\b",
+      "name": "support.type.builtin.raptor"
+    },
+    "double-colon-variant": {
+      "match": "\\b([A-Za-z_]\\w*)\\b(::)\\s*([A-Za-z_]\\w*)\\b",
+      "captures": {
+        "1": { "name": "entity.name.type.raptor" },
+        "2": { "name": "punctuation.accessor.double-colon.raptor" },
+        "3": { "name": "variable.other.enummember.raptor" }
+      }
+    },
+    "double-colon-variant-after-generic": {
+      "match": "(::)\\s*([A-Za-z_]\\w*)\\b",
+      "captures": {
+        "1": { "name": "punctuation.accessor.double-colon.raptor" },
+        "2": { "name": "variable.other.enummember.raptor" }
+      }
+    },
+    "generic-name-before-bang": {
+      "match": "\\b[A-Za-z_]\\w*\\b(?=!<(?:[^<>]|<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)*>\\s*\\()",
+      "name": "entity.name.function.generic.raptor"
+    },
+    "generic-type-name-before-bang": {
+      "match": "\\b[A-Za-z_]\\w*\\b(?=!<)",
+      "name": "entity.name.type.raptor"
+    },
+    "generic-bang-list": {
+      "begin": "!<",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.generic.begin.raptor" }
+      },
+      "end": ">",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.generic.end.raptor" }
+      },
+      "patterns": [
+        { "include": "#type-arg-contents" }
+      ]
+    },
+    "type-arg-list": {
+      "begin": "<",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.generic.begin.raptor" }
+      },
+      "end": ">",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.generic.end.raptor" }
+      },
+      "patterns": [
+        { "include": "#type-arg-contents" }
+      ]
+    },
+    "type-arg-contents": {
+      "patterns": [
+        { "include": "#comments" },
+        {
+          "match": "\\bfn\\b",
+          "name": "storage.type.function.raptor"
+        },
+        {
+          "match": "\\bmut\\b",
+          "name": "storage.modifier.raptor"
+        },
+        { "include": "#primitive-types" },
+        { "include": "#generic-type-name-before-bang" },
+        { "include": "#generic-bang-list" },
+        {
+          "match": "\\b[A-Za-z_]\\w*\\b(?=\\s*<)",
+          "name": "entity.name.type.raptor"
+        },
+        { "include": "#type-arg-list" },
+        {
+          "match": "\\b[A-Za-z_]\\w*\\b",
+          "name": "entity.name.type.raptor"
+        },
+        {
+          "match": "\\*",
+          "name": "keyword.operator.pointer.raptor"
+        },
+        {
+          "match": "\\[|\\]",
+          "name": "punctuation.definition.array.raptor"
+        },
+        {
+          "match": "[+^]",
+          "name": "keyword.operator.raptor"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.raptor"
+        },
+        { "include": "#numbers" }
+      ]
+    },
+    "function-call-name": {
+      "match": "\\b[A-Za-z_]\\w*\\b(?=\\s*\\()",
+      "name": "entity.name.function.raptor"
+    },
+    "type-name-before-brace": {
+      "match": "\\b[A-Za-z_]\\w*\\b(?=\\s*\\{)",
+      "name": "entity.name.type.raptor"
+    },
+    "enum-variant-with-fields": {
+      "match": "\\b[A-Za-z_]\\w*\\b(?=\\s*\\{\\s*[A-Za-z_]\\w*\\s+[A-Za-z_])",
+      "name": "variable.other.raptor"
+    },
+    "field-label": {
+      "match": "\\b[A-Za-z_]\\w*\\b(?=\\s*:(?!:))",
+      "name": "variable.parameter.raptor"
+    },
+    "function-return-type": {
+      "match": "(?<=\\))\\s+\\b(?!(?:where|fn)\\b)([A-Za-z_]\\w*)\\b(?=\\s*(?:$|//|where\\b|mut\\b|[*;{]))",
+      "captures": {
+        "1": { "name": "entity.name.type.raptor" }
+      }
+    },
+    "declaration-name-before-var": {
+      "match": "\\b[A-Za-z_]\\w*\\b(?=\\s+var\\b)",
+      "name": "variable.other.raptor"
+    },
+    "declaration-name-and-type": {
+      "match": "\\b([A-Za-z_]\\w*)\\b(\\s+)(?:(fn)(?=!<)|(void|bool|i8|i16|i32|i64|f32|f64|string)\\b|(?!(?:if|else|while|for|in|switch|case|default|break|continue|return|defer|panic|module|using|struct|enum|constraint|fn|extern|operator|pub|get|export|mut|unsafe|var|as|where|typeof|sizeof|and|or|bitAnd|bitOr|bitXor|bitNot|bitShiftLeft|bitShiftRight|true|false|context)\\b)([A-Za-z_]\\w*)\\b)",
+      "captures": {
+        "1": { "name": "variable.other.raptor" },
+        "3": { "name": "storage.type.function.raptor" },
+        "4": { "name": "support.type.builtin.raptor" },
+        "5": { "name": "entity.name.type.raptor" }
+      }
+    },
+    "cast-target-type": {
+      "match": "\\b(as)\\b(\\s+)(?:(fn)(?=!<)|(void|bool|i8|i16|i32|i64|f32|f64|string)\\b|([A-Za-z_]\\w*)\\b)",
+      "captures": {
+        "1": { "name": "keyword.operator.wordlike.raptor" },
+        "3": { "name": "storage.type.function.raptor" },
+        "4": { "name": "support.type.builtin.raptor" },
+        "5": { "name": "entity.name.type.raptor" }
+      }
+    },
+    "operators": {
+      "match": "==|!=|<=|>=|\\+=|-=|\\*=|/=|\\+\\+|--|\\.\\.\\.|\\.\\.|::|[=+\\-*/%<>!&]",
+      "name": "keyword.operator.raptor"
+    },
+    "punctuation": {
+      "match": "[(){}\\[\\];,.:]",
+      "name": "punctuation.raptor"
+    },
+    "variable-reference": {
+      "match": "\\b[A-Za-z_]\\w*\\b",
+      "name": "variable.other.raptor"
+    }
+  }
+}

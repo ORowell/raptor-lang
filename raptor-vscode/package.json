@@ -1,0 +1,36 @@
+{
+  "name": "raptor-language",
+  "displayName": "Raptor Language",
+  "description": "Syntax highlighting for the Raptor programming language (.raptor files).",
+  "version": "0.1.0",
+  "publisher": "raptor-lang",
+  "private": true,
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "raptor",
+        "aliases": [
+          "Raptor",
+          "raptor"
+        ],
+        "extensions": [
+          ".raptor"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "raptor",
+        "scopeName": "source.raptor",
+        "path": "./syntaxes/raptor.tmLanguage.json"
+      }
+    ]
+  }
+}

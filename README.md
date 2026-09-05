@@ -19,6 +19,8 @@ Download the compiler and add the directory to your $PATH.
 
 `Meta.raptor` controls the project and compile settings, while the other file acts as a starting point for your source code.
 
+To setup syntax highlighting in VS Code, see [raptor-vscode](raptor-vscode).
+
 ## Primitive Types
 | Type | Description                      |
 |------|----------------------------------|
