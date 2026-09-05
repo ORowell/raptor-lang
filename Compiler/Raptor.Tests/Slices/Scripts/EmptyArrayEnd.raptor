@@ -1,0 +1,11 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32[0] = [] as i32[0];
+	slice i32[] = arr[:0];
+
+	printf(CStr("%d"), len(&slice));
+}

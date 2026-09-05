@@ -1,0 +1,20 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Get() i32
+{
+	return 1;
+}
+
+fn Main()
+{
+	x i32 = 5;
+
+	for (i in x..Get())
+	{
+		printf(CStr("%d"), i);
+	}
+
+	printf(CStr("Done"), 0);
+}

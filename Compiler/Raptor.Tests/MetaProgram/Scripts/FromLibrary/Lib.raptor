@@ -1,0 +1,8 @@
+module metaLib.MetaLib;
+
+extern printf(str i8*, param0 i32);
+
+export fn PrintValue(x i32)
+{
+    printf(CStr("Value: %d\n"), x);
+}

@@ -1,0 +1,12 @@
+module Main;
+
+fn Main()
+{}
+
+struct Wrapper
+{
+	pub T Test;
+}
+
+struct Test
+{}

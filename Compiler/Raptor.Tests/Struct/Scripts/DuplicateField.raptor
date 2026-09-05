@@ -1,0 +1,13 @@
+module Main;
+
+struct Test
+{
+	x i32;
+	x i8*;
+}
+
+fn Main()
+{
+	t Test;
+	t2 Test;
+}

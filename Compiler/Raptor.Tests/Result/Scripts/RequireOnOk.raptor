@@ -1,0 +1,11 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	r Result!<i32, i32> = Result!<i32, i32>::Ok { val: 10 };
+	val i32 = Require!<i32, i32>(r, "operation failed");
+	printf(CStr("%d\n"), val);
+}
+

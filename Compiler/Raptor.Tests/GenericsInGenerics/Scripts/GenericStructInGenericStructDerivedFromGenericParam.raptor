@@ -1,0 +1,22 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+struct Test1!<T>
+{
+	val Test2!<T>;
+}
+
+struct Test2!<T>
+{
+	val T;
+
+}
+
+fn Main()
+{
+	test2 Test2!<i32> = Test2!<i32> { val: 36 };
+	test1 Test1!<i32> = Test1!<i32> { val: test2 };
+
+	printf(CStr("%d\n"), test1.val.val);
+}

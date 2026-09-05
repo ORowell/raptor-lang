@@ -1,0 +1,38 @@
+module testLib;
+
+extern printf(str i8*, ...);
+
+export fn Test!<T>()
+{
+	ms var = MyStruct { value: 42 };
+	Print(&ms);
+	Print!<i32>();
+
+	ms2 var = MyStruct2!<i32> { value: 43 };
+	Print(ms2.value);
+}
+
+fn Print(ms MyStruct*)
+{
+	printf(CStr("Print: %d\n"), ms.value);
+}
+
+fn Print(v i32)
+{
+	printf(CStr("Print i32: %d\n"), v);
+}
+
+fn Print!<T>()
+{
+	printf(CStr("Generic\n"));
+}
+
+struct MyStruct
+{
+	value i32;
+}
+
+export struct MyStruct2<T>
+{
+	value T;
+}

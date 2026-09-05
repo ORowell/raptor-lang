@@ -1,0 +1,19 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+    x i32 = 5;
+	y i32 = 6;
+
+	x or y;
+
+	b1 bool = true;
+	b2 bool = false;
+
+	b1Ptr bool* = &b1;
+	b2Ptr bool* = &b2;
+
+	b1Ptr or b2Ptr;
+}

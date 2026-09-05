@@ -1,0 +1,11 @@
+module Main;
+
+enum Test
+{
+	One
+}
+
+enum Test
+{
+	Two
+}

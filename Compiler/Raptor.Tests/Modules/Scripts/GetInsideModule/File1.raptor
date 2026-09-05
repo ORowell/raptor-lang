@@ -1,0 +1,9 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	t Test = NewTest(15);
+	Print(t);
+}

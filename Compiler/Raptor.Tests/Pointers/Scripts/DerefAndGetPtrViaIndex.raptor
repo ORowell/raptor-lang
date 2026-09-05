@@ -1,0 +1,19 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	x i32 = 5;
+	test Test = Test { ptr: &x };
+
+	printf(CStr("%d\n"), *test.ptr);
+
+	ptrPtr i32** = &test.ptr;
+	printf(CStr("%d\n"), **ptrPtr);
+}
+
+struct Test
+{
+	ptr i32*;
+}

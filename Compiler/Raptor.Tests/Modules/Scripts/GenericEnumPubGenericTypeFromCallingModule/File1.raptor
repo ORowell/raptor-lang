@@ -1,0 +1,28 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	w Wrapper!<Integer> = Wrapper!<Integer>::One { val: Integer { x: 100 }};
+
+	Print(w);
+	printf(CStr("Done\n"), 0);
+}
+
+fn Print(w Wrapper!<Integer>)
+{
+	switch (w)
+	{
+		case .One(val):
+			printf(CStr("Integer value: %d\n"), val.x);
+	}
+}
+
+pub struct Integer
+{
+	x i32;
+
+}

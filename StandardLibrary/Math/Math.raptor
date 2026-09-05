@@ -1,0 +1,181 @@
+module Raptor.Math;
+
+export fn Min(x i8, y i8) i8
+{
+    if (x < y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Min(x i16, y i16) i16
+{
+    if (x < y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Min(x i32, y i32) i32
+{
+    if (x < y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Min(x i64, y i64) i64
+{
+    if (x < y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Min(x f32, y f32) f32
+{
+    if (x < y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Min(x f64, y f64) f64
+{
+    if (x < y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Max(x i8, y i8) i8
+{
+    if (x > y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Max(x i16, y i16) i16
+{
+    if (x > y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Max(x i32, y i32) i32
+{
+    if (x > y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Max(x i64, y i64) i64
+{
+    if (x > y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Max(x f32, y f32) f32
+{
+    if (x > y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Max(x f64, y f64) f64
+{
+    if (x > y)
+    {
+        return x;
+    }
+
+    return y;
+}
+
+export fn Abs(x i8) i8
+{
+    if (x < 0 as i8)
+    {
+        return -x;
+    }
+
+    return x;
+}
+
+export fn Abs(x i16) i16
+{
+    if (x < 0 as i16)
+    {
+        return -x;
+    }
+
+    return x;
+}
+
+export fn Abs(x i32) i32
+{
+    if (x < 0)
+    {
+        return -x;
+    }
+
+    return x;
+}
+
+export fn Abs(x i64) i64
+{
+    if (x < 0 as i64)
+    {
+        return -x;
+    }
+
+    return x;
+}
+
+export fn Abs(x f32) f32
+{
+    if (x < 0.0)
+    {
+        return -x;
+    }
+
+    return x;
+}
+
+export fn Abs(x f64) f64
+{
+    if (x < 0.0 as f64)
+    {
+        return -x;
+    }
+
+    return x;
+}

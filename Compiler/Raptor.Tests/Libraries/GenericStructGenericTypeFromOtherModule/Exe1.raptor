@@ -1,0 +1,18 @@
+module Main;
+
+using testLib.Other;
+using test.OtherOther;
+using test.Printing;
+
+fn Main()
+{
+	w Wrapper!<Integer> = Wrapper!<Integer> { val: Integer { x: 100 }};
+
+	Print(w);
+	Print(CStr("Done\n"), 0);
+}
+
+fn Print(w Wrapper!<Integer>)
+{
+	Print(CStr("Integer value: %d\n"), w.val.x);
+}

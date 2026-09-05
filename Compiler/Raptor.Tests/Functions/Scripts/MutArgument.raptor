@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{}
+
+fn DoThing(x i32 mut)
+{}

@@ -1,0 +1,11 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	ms MyStruct!<i32>;
+}
+
+struct MyStruct!<T>
+{}

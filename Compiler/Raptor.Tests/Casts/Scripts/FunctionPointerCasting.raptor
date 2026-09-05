@@ -1,0 +1,43 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	logData LogData = LogData { val: 5 };
+	logger Logger = NewLogger(&logData);
+	Log(&logger, "Hello, world! %d\n");
+}
+
+struct LogData
+{
+	val i32;
+}
+
+struct Logger
+{
+	data i8*;
+	log fn!<i8*, string, void>;
+}
+
+fn Log(logger Logger*, msg string)
+{
+	logger.log(logger.data, msg);
+}
+
+fn NewLogger(logData LogData*) Logger
+{
+	unsafe(PointerCast)
+	{
+		return Logger
+		{
+			data: logData as i8*,
+			log: CustomLogFunc as fn!<i8*, string, void>
+		};
+	}
+}
+
+fn CustomLogFunc(logData LogData*, str string)
+{
+	printf(CStr(str), logData.val);
+}

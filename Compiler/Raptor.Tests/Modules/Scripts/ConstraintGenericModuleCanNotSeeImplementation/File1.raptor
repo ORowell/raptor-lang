@@ -1,0 +1,21 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	testWrapper var = GetTestWrapper!<MyStruct>(MyStruct{ val: 42 });
+	PrintWrapper!<MyStruct>(&testWrapper);
+}
+
+struct MyStruct
+{
+	val i32;
+}
+
+fn Print(val MyStruct*)
+{
+	printf(CStr("MyStruct: %d\n"), val.val);
+}

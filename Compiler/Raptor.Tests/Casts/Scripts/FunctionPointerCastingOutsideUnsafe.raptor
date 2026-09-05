@@ -1,0 +1,12 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	funcPtr fn!<i32*, void> = DoThing;
+	cast fn!<i32*, void> = funcPtr as fn!<i32*, void>;
+}
+
+fn DoThing(ptr i32*)
+{}

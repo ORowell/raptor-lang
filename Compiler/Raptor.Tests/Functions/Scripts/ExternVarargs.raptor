@@ -1,0 +1,10 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	printf(CStr("%d %d %d\n"), 1, 2, 3);
+	printf(CStr("%d\n"), 42);
+	printf(CStr("Done"));
+}

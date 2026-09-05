@@ -1,0 +1,8 @@
+module test.Printing;
+
+extern printf(str i8*);
+
+pub fn Print(str i8*)
+{
+    printf(str);
+}

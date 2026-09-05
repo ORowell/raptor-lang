@@ -1,0 +1,96 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	StandardFunction();
+	Return();
+	Break();
+	Continue();
+}
+
+fn StandardFunction()
+{
+	PrintContext();
+
+	using NewContext("StandardFunction", 1)
+	{
+		PrintContext();
+	}
+
+	PrintContext();
+}
+
+fn Return()
+{
+	PrintContext();
+
+	using NewContext("Return", 1)
+	{
+		PrintContext();
+		return;
+	}
+}
+
+fn Break()
+{
+	PrintContext();
+
+	for (i in 0..5)
+	{
+		using NewContext("Break", 1)
+		{
+			PrintContext();
+			break;
+		}
+	}
+
+	PrintContext();
+}
+
+fn Continue()
+{
+	PrintContext();
+
+	for (i in 0..1)
+	{
+		using NewContext("Continue", 1)
+		{
+			PrintContext();
+			continue;
+		}
+	}
+
+	PrintContext();
+}
+
+fn NewContext(applicationName string, majorVersion i32) Context
+{
+	return Context
+	{
+		applicationName: applicationName,
+		applicationVersion:
+			ApplicationVersion 
+			{
+				major: majorVersion,
+				minor: majorVersion + 1,
+				patch: majorVersion + 2,
+				description: applicationName
+			},
+		panicHandler: context.panicHandler,
+		globalAllocator: context.globalAllocator
+	};
+}
+
+fn PrintContext()
+{
+	printf(CStr(context.applicationName), 0);
+	printf(CStr(" "), 0);
+
+	printf(CStr("%d."), context.applicationVersion.major);
+	printf(CStr("%d."), context.applicationVersion.minor);
+	printf(CStr("%d-"), context.applicationVersion.patch);
+	printf(CStr(context.applicationVersion.description), 0);
+	printf(CStr("\n"), 0);
+}

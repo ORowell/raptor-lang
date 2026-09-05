@@ -1,0 +1,36 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	v1 Vec2 = Vec2 { x: 5, y: 10 };
+	v2 Vec2 = Vec2 { x: 10, y: 30 };
+
+	result bool = DoMaths!<Vec2>(&v1, &v2);
+	
+	if (result)
+	{
+		printf(CStr("True"));
+	}
+	else
+	{
+		printf(CStr("False"));
+	}
+}
+
+fn DoMaths!<T>(val1 T*, val2 T*) bool where comparison<T>
+{
+	return val1 != val2;
+}
+
+struct Vec2
+{
+	x i32;
+	y i32;
+
+	fn operator==(v1 Vec2*, v2 Vec2*) bool
+	{
+		return v1.x == v2.x and v1.y == v2.y;
+	}
+}

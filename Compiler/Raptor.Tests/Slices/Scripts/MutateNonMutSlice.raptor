@@ -1,0 +1,10 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32[3] = [10, 20, 30];
+	slice i32[] = arr[:];
+	slice[0] = 0;
+}

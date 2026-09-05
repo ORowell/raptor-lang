@@ -1,0 +1,10 @@
+module Main;
+
+struct Test
+{}
+
+fn Main()
+{
+	x i32 = 5;
+	test Test = x as Test;
+}

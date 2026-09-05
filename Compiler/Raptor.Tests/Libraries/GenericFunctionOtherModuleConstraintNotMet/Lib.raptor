@@ -1,0 +1,13 @@
+module testLib.Other;
+
+export fn Print!<T>(val T) where Printable<T>
+{
+    Print(&val);
+}
+
+export constraint Printable<T>
+{
+    fn Print(val T*);
+}
+
+

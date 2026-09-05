@@ -1,0 +1,47 @@
+module __internal_base_module;
+
+export fn HashCode(val bool*) i32
+{
+    if(*val)
+    {
+        return 1;
+    }
+
+    return 0;
+}
+
+export fn HashCode(val i8*) i32
+{
+    return (*val) as i32;
+}
+
+export fn HashCode(val i16*) i32
+{
+    return (*val) as i32;
+}
+
+export fn HashCode(val i32*) i32
+{
+    return *val;
+}
+
+export fn HashCode(val i64*) i32
+{
+    return (*val) as i32;
+}
+
+export fn HashCode(val f32*) i32
+{
+    unsafe(PointerCast)
+    {
+        return *(val as i32*);
+    }
+}
+
+export fn HashCode(val f64*) i32
+{
+    unsafe(PointerCast)
+    {
+        return (*(val as i64*)) as i32;
+    }
+}

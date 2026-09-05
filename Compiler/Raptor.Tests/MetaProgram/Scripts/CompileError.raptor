@@ -1,0 +1,25 @@
+module Main;
+
+using Meta;
+
+fn GetProject() Project*
+{
+    #error "Meta program encountered a compile error";
+
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    return Make!<Project>(Project
+    {
+        name: Clone("test"),
+        version: ProjectVersion { major: 0, minor: 1, patch: 0, description: Clone("test") },
+        outputType: OutputType::Exe,
+        debugSymbols: false,
+        optimisationLevel: OptimisationLevel::None,
+        externUnsafe: false,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false
+    });
+}
+

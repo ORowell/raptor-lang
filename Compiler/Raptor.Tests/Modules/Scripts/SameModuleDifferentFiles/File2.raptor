@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Print(str MyString)
+{
+	printf(str.data);
+}
+
+struct MyString
+{
+	data i8*;
+}

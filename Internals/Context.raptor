@@ -1,0 +1,18 @@
+module __internal_base_module;
+
+// If you're updating this, you also need to update the C# to match
+export struct Context
+{
+    get applicationName string;
+    get applicationVersion ApplicationVersion;
+    get panicHandler PanicHandler;
+    get globalAllocator Allocator;
+}
+
+export struct ApplicationVersion
+{
+    get major i32;
+    get minor i32;
+    get patch i32;
+    get description string;
+}

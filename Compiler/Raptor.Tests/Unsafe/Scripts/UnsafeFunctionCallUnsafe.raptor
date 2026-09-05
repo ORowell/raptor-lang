@@ -1,0 +1,24 @@
+module Main;
+
+extern printf(str i8*);
+
+fn unsafe A()
+{
+	printf(CStr("Running."));
+}
+
+fn unsafe Run()
+{
+	unsafe(CallUnsafe)
+	{
+		A();
+	}
+}
+
+fn Main()
+{
+	unsafe(CallUnsafe)
+	{
+		Run();
+	}
+}

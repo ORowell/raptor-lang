@@ -1,0 +1,9 @@
+module Main;
+
+fn Run()
+{
+	enum Test
+	{
+		One
+	}
+}

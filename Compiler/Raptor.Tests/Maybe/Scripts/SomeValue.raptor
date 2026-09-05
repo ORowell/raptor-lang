@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	m Maybe!<i32> = Maybe!<i32>::Some { val: 5 };
+
+	switch (m)
+	{
+		case .Some(val):
+			printf(CStr("Some: %d\n"), val);
+		case .None:
+			printf(CStr("None\n"), 0);
+	}
+}

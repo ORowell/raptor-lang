@@ -1,0 +1,10 @@
+module Main;
+
+using test.Mod1;
+using test.Mod2;
+using test.Mod3;
+
+fn Main()
+{
+	t Test1!<Test2!<Test3>> = NewTest1();
+}

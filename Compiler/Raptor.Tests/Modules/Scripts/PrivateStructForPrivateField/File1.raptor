@@ -1,0 +1,10 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	r Result = GetResult(5);
+	Print(&r);
+	
+}

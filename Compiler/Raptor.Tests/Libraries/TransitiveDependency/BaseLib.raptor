@@ -1,0 +1,6 @@
+module baseLib.BaseLib;
+
+export fn GetValue() i32
+{
+	return 10;
+}

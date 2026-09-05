@@ -1,0 +1,11 @@
+module Main;
+
+fn Main()
+{
+
+}
+
+struct Test!<T>
+{
+	x void;
+}

@@ -1,0 +1,27 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Branch(val i32) i32
+{
+    defer printf(CStr("cleanup %d\n"), val);
+
+    if(val < 0)
+    {
+        return -1;
+    }
+
+    if(val == 0)
+    {
+        return 0;
+    }
+
+    return 1;
+}
+
+fn Main()
+{
+    printf(CStr("%d\n"), Branch(-5));
+    printf(CStr("%d\n"), Branch(0));
+    printf(CStr("%d\n"), Branch(9));
+}

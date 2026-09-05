@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, param1 i32, param2 i32);
+
+fn Main()
+{
+    v Vec2!<i32, i64> = Vec2!<i32, i64> { x: 5, y: 7 as i64 };
+	printf(CStr("%d, %d\n"), v.x, v.y as i32);
+}
+
+struct Vec2!<T1, T2>
+{
+	x T1;
+	y T2;
+}

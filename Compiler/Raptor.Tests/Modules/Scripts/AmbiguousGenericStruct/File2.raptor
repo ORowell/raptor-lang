@@ -1,0 +1,4 @@
+module test.Other;
+
+pub struct MyStruct!<T>
+{}

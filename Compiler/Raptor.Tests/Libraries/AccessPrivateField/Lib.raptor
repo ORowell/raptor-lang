@@ -1,0 +1,12 @@
+module testLib.MyLib;
+
+export struct Vec2
+{
+	X i32;
+	Y i32;
+}
+
+export fn NewVec2(x i32, y i32) Vec2
+{
+	return Vec2 { X: x, Y: y };
+}

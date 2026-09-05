@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "Raptor.Console": {
+      "commandName": "Project",
+      "commandLineArgs": "Meta.raptor -debugSymbols -noUnsafeExtern /meta",
+      "workingDirectory": "../../TestProject"
+    }
+  }
+}

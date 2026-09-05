@@ -1,0 +1,9 @@
+module Main;
+
+extern printf(str i8*);
+
+#function;
+
+fn Main()
+{
+}

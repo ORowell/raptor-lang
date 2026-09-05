@@ -1,0 +1,14 @@
+module Main;
+
+using testLib.Lib;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	t Test = Test{ X: 5 };
+	t2 Test = t;
+	
+	printf(CStr("%d\n"), t.X);
+	printf(CStr("%d\n"), t2.X);
+}

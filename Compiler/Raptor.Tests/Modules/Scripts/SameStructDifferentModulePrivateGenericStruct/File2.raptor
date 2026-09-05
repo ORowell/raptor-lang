@@ -1,0 +1,18 @@
+module test.Other;
+
+extern printf(str i8*, val i32);
+
+struct Test!<T>
+{
+	val T;
+}
+
+pub fn Print(val i32)
+{
+	Print(Test!<i32> { val: val });
+}
+
+fn Print(t Test!<i32>)
+{
+	printf(CStr("%d\n"), t.val);
+}

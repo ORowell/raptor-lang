@@ -1,0 +1,14 @@
+module libB.LibB;
+
+using baseLib.BaseLib;
+
+export fn AddTwo() Value
+{
+	v Value = GetValue();
+	return Value { x: v.x + 2 };
+}
+
+export fn ReadX(v Value) i32
+{
+	return v.x;
+}

@@ -1,0 +1,20 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(), globalAllocator: context.globalAllocator }
+	{
+		r Result!<i32, i32> = Result!<i32, i32>::Error { err: 7 };
+		val i32 = Require!<i32, i32>(r, "operation failed");
+		printf(CStr("%d\n"), val);
+	}
+}
+
+fn GetPanicHandler() PanicHandler
+{
+	state i8 mut = 0 as i8;
+	return PanicHandler!<i8>(&state, __handlePanicDefault, PanicStrategy::Exit);
+}
+

@@ -1,0 +1,422 @@
+﻿using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Modules;
+
+namespace Raptor.Compilation;
+
+public class ReflectionRepo
+{
+    private readonly Dictionary<TypeRef, ValueRef> _reflectionPointers = new();
+
+    public CompTimeValue GetCompTimeReflection(TypeRef type, ModuleContext moduleContext, BuildState buildState)
+    {
+        Struct? typeStruct = moduleContext.GetStruct(type);
+
+
+        // This is missing kind and size
+        var dict = new Dictionary<string, CompTimeValue>
+        {
+            ["id"] = new CompTimeValue(type.GetHashCode(), moduleContext.I32),
+            ["name"] = new CompTimeValue(type.Name, moduleContext.StringType()),
+            ["moduleName"] = new CompTimeValue(type.ModuleName.Name, moduleContext.StringType()),
+            ["fullName"] = new CompTimeValue(type.FullName, moduleContext.StringType()),
+            ["accessModifier"] = new CompTimeValue(typeStruct?.Access ?? AccessModifier.Public, moduleContext.BaseModule().GetAccessModifierEnum().Type),
+            ["isExported"] = new CompTimeValue(typeStruct?.Export ?? true, moduleContext.Bool),
+        };
+
+        return new CompTimeValue(dict, moduleContext.BaseModule().GetReflectionStruct().Type.PointerType());
+    }
+
+    public ValueRef GetReflectionPointer(
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        TypeRef type,
+        StringRepo stringRepo)
+    {
+        if(_reflectionPointers.TryGetValue(type, out ValueRef? pointer))
+        {
+            return pointer;
+        }
+
+        Struct reflectionStruct = moduleContext.BaseModule().GetReflectionStruct();
+        Struct accessModifierEnum = moduleContext.BaseModule().GetAccessModifierEnum();
+        Struct typeKindEnum = moduleContext.BaseModule().GetTypeKindEnum();
+
+        string name = $"{type.FullName}-reflection";
+        pointer = InitialiseReflectionStruct(
+            builder,
+            moduleContext,
+            buildState,
+            accessModifierEnum,
+            typeKindEnum,
+            type,
+            name,
+            stringRepo);
+
+        _reflectionPointers.Add(type, pointer);
+        return pointer.PointerCast(builder, reflectionStruct.Type.PointerType(), $"{name}-cast", builder.LlvmInfo);
+    }
+
+    private ValueRef InitialiseReflectionStruct(
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        Struct accessModifierEnum,
+        Struct typeKindEnum,
+        TypeRef type,
+        string name,
+        StringRepo stringRepo)
+    {
+        Struct? typeStruct = moduleContext.GetStruct(type);
+
+        var fields = new ValueRef[]
+        {
+            ValueRef.ConstI32(type.GetHashCode(), builder.LlvmInfo),
+            stringRepo.Get(builder, type.Name),
+            stringRepo.Get(builder, type.ModuleName.Name),
+            stringRepo.Get(builder, type.FullName),
+            ConstStructForAccessModifier(accessModifierEnum, typeStruct?.Access ?? AccessModifier.Public, builder),
+            ConstStructForTypeKind(typeKindEnum, type, typeStruct, builder, moduleContext, buildState, stringRepo),
+            ValueRef.ConstI32((int)type.AbiSize(builder.LlvmInfo), builder.LlvmInfo),
+            ValueRef.ConstBool(typeStruct?.Export ?? true, builder.LlvmInfo),
+        };
+
+        ValueRef constStruct = ValueRef.ConstAnonymousStruct(fields, builder.LlvmInfo);
+
+        ValueRef pointer = constStruct.Type.Global(builder.LlvmInfo, name);
+        pointer.SetInitializer(constStruct);
+        return pointer;
+    }
+
+    private ValueRef ConstStructForTypeKind(
+        Struct typeKindEnum,
+        TypeRef type,
+        Struct? typeStruct,
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        StringRepo stringRepo)
+    {
+        // Minus 4 for the enum value itself
+        int paddedVariantSize = (int)typeKindEnum.Size - 4;
+        TypeRef fullPaddingType = moduleContext.I8.ArrayType(paddedVariantSize);
+
+        TypeKind typeKind;
+        ValueRef variantData;
+
+        if(type.IsSlice())
+        {
+            typeKind = TypeKind.Slice;
+            variantData = ConstStructForSliceOrPointerVariant(type, builder, moduleContext, buildState, paddedVariantSize, false, stringRepo);
+        }
+        else if(typeStruct != null)
+        {
+            if (typeStruct.IsArray())
+            {
+                typeKind = TypeKind.Array;
+                variantData = ConstStructForArrayVariant(typeStruct, builder, moduleContext, buildState, paddedVariantSize, stringRepo);
+            }
+            else if (typeStruct.StructType == StructType.Struct)
+            {
+                typeKind = TypeKind.Struct;
+                variantData = ConstStructForStructVariant(typeStruct, builder, moduleContext, buildState, paddedVariantSize, stringRepo);
+            }
+            else
+            {
+                typeKind = TypeKind.Enum;
+                variantData = ConstStructForEnumVariant(typeStruct, builder, moduleContext, buildState, paddedVariantSize, stringRepo);
+            }
+        }
+        else if(type.IsPointer())
+        {
+            typeKind = TypeKind.Pointer;
+            variantData = ConstStructForSliceOrPointerVariant(type, builder, moduleContext, buildState, paddedVariantSize, true, stringRepo);
+        }
+        else if (type == moduleContext.I8)
+        {
+            typeKind = TypeKind.I8;
+            variantData = fullPaddingType.ConstArrayZero(builder.LlvmInfo);
+        }
+        else if (type == moduleContext.I16)
+        {
+            typeKind = TypeKind.I16;
+            variantData = fullPaddingType.ConstArrayZero(builder.LlvmInfo);
+        }
+        else if (type == moduleContext.I32)
+        {
+            typeKind = TypeKind.I32;
+            variantData = fullPaddingType.ConstArrayZero(builder.LlvmInfo);
+        }
+        else if (type == moduleContext.I64)
+        {
+            typeKind = TypeKind.I64;
+            variantData = fullPaddingType.ConstArrayZero(builder.LlvmInfo);
+        }
+        else if (type == moduleContext.F32)
+        {
+            typeKind = TypeKind.F32;
+            variantData = fullPaddingType.ConstArrayZero(builder.LlvmInfo);
+        }
+        else if (type == moduleContext.F64)
+        {
+            typeKind = TypeKind.F64;
+            variantData = fullPaddingType.ConstArrayZero(builder.LlvmInfo);
+        }
+        else if(type.IsFunction())
+        {
+            typeKind = TypeKind.Function;
+            variantData = ConstStructForFunctionVariant(type, builder, moduleContext, buildState, paddedVariantSize, stringRepo);
+        }
+        else
+        {
+            typeKind = TypeKind.Void;
+            variantData = fullPaddingType.ConstArrayZero(builder.LlvmInfo);
+        }
+
+        return ValueRef.ConstAnonymousStruct(
+            [ValueRef.ConstI32((int)typeKind, builder.LlvmInfo), variantData],
+            builder.LlvmInfo,
+            packed: true);
+    }
+
+    private ValueRef ConstStructForSliceOrPointerVariant(
+        TypeRef type,
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        int paddedVariantSize,
+        bool isPointer,
+        StringRepo stringRepo)
+    {
+        Struct sliceVariant = moduleContext.BaseModule().GetTypeKindVariantType(isPointer ? TypeKind.Pointer : TypeKind.Slice);
+
+        TypeRef dereferenceType = type.DereferenceType()
+            ?? throw new CompilerException("Missing dereference type for reflection");
+
+        ValueRef[] variantFields =
+        [
+            GetReflectionPointer(builder, moduleContext, buildState, dereferenceType, stringRepo),
+            ValueRef.ConstBool(dereferenceType.Mut, builder.LlvmInfo),
+            Padding(paddedVariantSize, (int)sliceVariant.Size, builder),
+        ];
+
+        return ValueRef.ConstAnonymousStruct(variantFields, builder.LlvmInfo);
+    }
+
+    private ValueRef ConstStructForEnumVariant(
+        Struct typeStruct,
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        int paddedVariantSize,
+        StringRepo stringRepo)
+    {
+        Struct enumVariant = moduleContext.BaseModule().GetTypeKindVariantType(TypeKind.Enum);
+        Struct structFieldStruct = moduleContext.BaseModule().GetStructField();
+
+        Dictionary<string, EnumVariant> variants = typeStruct.EnumItems;
+        ValueRef arr = ConstStructForEnumVariantArray(typeStruct.Name, variants, builder, moduleContext, buildState, stringRepo);
+        ValueRef slice = ConstStructForSlice(arr, structFieldStruct.Type, variants.Count, builder);
+
+        ValueRef[] variantFields =
+        [
+            slice,
+            Padding(paddedVariantSize, (int)enumVariant.Size, builder)
+        ];
+
+        return ValueRef.ConstAnonymousStruct(variantFields, builder.LlvmInfo);
+    }
+
+    private ValueRef ConstStructForStructVariant(
+        Struct typeStruct,
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        int paddedVariantSize,
+        StringRepo stringRepo)
+    {
+        Struct structVariant = moduleContext.BaseModule().GetTypeKindVariantType(TypeKind.Struct);
+        Struct structFieldStruct = moduleContext.BaseModule().GetStructField();
+
+        StructField[] fields = typeStruct.Fields;
+        ValueRef arr = ConstStructForStructFieldArray(typeStruct.Name, fields, builder, moduleContext, buildState, stringRepo);
+        ValueRef slice = ConstStructForSlice(arr, structFieldStruct.Type, fields.Length, builder);
+
+        ValueRef[] variantFields =
+        [
+            slice,
+            Padding(paddedVariantSize, (int)structVariant.Size, builder)
+        ];
+
+        return ValueRef.ConstAnonymousStruct(variantFields, builder.LlvmInfo);
+    }
+
+    private ValueRef ConstStructForFunctionVariant(
+        TypeRef type,
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        int paddedVariantSize,
+        StringRepo stringRepo)
+    {
+        Struct functionVariant = moduleContext.BaseModule().GetTypeKindVariantType(TypeKind.Function);
+        Struct reflectionStruct = moduleContext.BaseModule().GetReflectionStruct();
+
+        TypeFunctionDetails funcDetails = type.GetFunctionDetails();
+
+        TypeRef arrType = reflectionStruct.Type.PointerType().ArrayType(funcDetails.Args.Length);
+        ValueRef argsArrPtr = arrType.Global(builder.LlvmInfo, $"{Guid.NewGuid()}-args");
+
+        TypeRef[] args = funcDetails.Args;
+        
+        // Skip first context for functions, otherwise it ends up in an endless loop since Context contains a function
+        if(funcDetails.Args.Length > 0 && funcDetails.Args[0] == moduleContext.MutContextPtr())
+        {
+            args = args.Skip(1).ToArray();
+        }
+
+        argsArrPtr.SetInitializer(
+            ValueRef.ConstArray(
+                args
+                    .Select(x => GetReflectionPointer(builder, moduleContext, buildState, x, stringRepo))
+                    .ToList(),
+            arrType,
+            builder.LlvmInfo));
+
+        ValueRef[] variantFields =
+        [
+            GetReflectionPointer(builder, moduleContext, buildState, funcDetails.ReturnType, stringRepo),
+            ConstStructForSlice(argsArrPtr, reflectionStruct.Type.PointerType(), args.Length, builder),
+            ValueRef.ConstBool(funcDetails.IsVarArg, builder.LlvmInfo),
+            Padding(paddedVariantSize, (int)functionVariant.Size, builder)
+        ];
+
+        return ValueRef.ConstAnonymousStruct(variantFields, builder.LlvmInfo);
+    }
+
+    private ValueRef ConstStructForArrayVariant(
+        Struct typeStruct,
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        int paddedVariantSize,
+        StringRepo stringRepo)
+    {
+        Struct arrayVariant = moduleContext.BaseModule().GetTypeKindVariantType(TypeKind.Array);
+
+        TypeArrayDetails arrDetails = typeStruct.Fields[0].Type.ArrayDetails()
+            ?? throw new CompilerException("Array details missing for array");
+
+        ValueRef[] variantFields =
+        [
+            GetReflectionPointer(builder, moduleContext, buildState, arrDetails.ElementType, stringRepo),
+            ValueRef.ConstI32(arrDetails.Count, builder.LlvmInfo),
+            Padding(paddedVariantSize, (int)arrayVariant.Size, builder),
+        ];
+
+        return ValueRef.ConstAnonymousStruct(variantFields, builder.LlvmInfo);
+    }
+
+    private ValueRef Padding(int paddedVariantSize, int actualVariantSize, IrBuilder builder)
+    {
+        return builder.LlvmInfo.Primitives.I8.ArrayType(paddedVariantSize - actualVariantSize)
+            .ConstArrayZero(builder.LlvmInfo);
+    }
+
+    private ValueRef ConstStructForAccessModifier(Struct accessModifierEnum, AccessModifier access, IrBuilder builder)
+    {
+        return ValueRef.ConstStruct(
+            [ValueRef.ConstI32((int)access, builder.LlvmInfo)],
+            accessModifierEnum.Type,
+            builder.LlvmInfo);
+    }
+
+    private ValueRef ConstStructForStructFieldArray(
+        string structName,
+        StructField[] structFields,
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        StringRepo stringRepo)
+    {
+        Struct structFieldStruct = moduleContext.BaseModule().GetStructField();
+
+        var values = new List<ValueRef>();
+        foreach (StructField field in structFields)
+        {
+            ValueRef[] elementFields =
+            [
+                stringRepo.Get(builder, field.Name),
+                GetReflectionPointer(builder, moduleContext, buildState, field.Type, stringRepo),
+                ConstStructForAccessModifier(moduleContext.BaseModule().GetAccessModifierEnum(), field.Access, builder),
+            ];
+
+            ValueRef fieldStruct = ValueRef.ConstStruct(elementFields, structFieldStruct.Type, builder.LlvmInfo);
+            values.Add(fieldStruct);
+        }
+
+        TypeRef arrType = structFieldStruct.Type.ArrayType(structFields.Length);
+        ValueRef glob = arrType.Global(builder.LlvmInfo, $"{structName}-fields");
+        glob.SetInitializer(ValueRef.ConstArray(values, arrType, builder.LlvmInfo));
+
+        return glob;
+    }
+
+    private ValueRef ConstStructForEnumVariantArray(
+        string enumName,
+        Dictionary<string, EnumVariant> variants,
+        IrBuilder builder,
+        ModuleContext moduleContext,
+        BuildState buildState,
+        StringRepo stringRepo)
+    {
+        Struct enumVariantStruct = moduleContext.BaseModule().GetEnumVariant();
+        Struct structFieldStruct = moduleContext.BaseModule().GetStructField();
+
+        var values = new List<ValueRef>();
+        foreach (KeyValuePair<string, EnumVariant> pair in variants)
+        {
+            string variantName = Struct.GetVariantTypeName(enumName, pair.Key);
+
+            ValueRef structFieldsArr = ConstStructForStructFieldArray(
+                $"{enumName}-{pair.Key}",
+                pair.Value.Fields,
+                builder,
+                moduleContext,
+                buildState,
+                stringRepo);
+
+            ValueRef structFieldsSlice = ConstStructForSlice(
+                structFieldsArr,
+                structFieldStruct.Type,
+                pair.Value.Fields.Length,
+                builder);
+
+            ValueRef[] elementFields =
+            [
+                stringRepo.Get(builder, pair.Key),
+                ValueRef.ConstI32(pair.Value.Value, builder.LlvmInfo),
+                structFieldsSlice,
+            ];
+
+            ValueRef fieldStruct = ValueRef.ConstStruct(elementFields, enumVariantStruct.Type, builder.LlvmInfo);
+            values.Add(fieldStruct);
+        }
+
+        TypeRef arrType = enumVariantStruct.Type.ArrayType(variants.Count);
+        ValueRef glob = arrType.Global(builder.LlvmInfo, $"{enumName}-variants");
+        glob.SetInitializer(ValueRef.ConstArray(values, arrType, builder.LlvmInfo));
+
+        return glob;
+    }
+
+    private ValueRef ConstStructForSlice(ValueRef arrayPtr, TypeRef elementType, int length, IrBuilder builder)
+    {
+        return ValueRef.ConstStruct(
+            [arrayPtr, ValueRef.ConstI32(length, builder.LlvmInfo)],
+            elementType.SliceType(),
+            builder.LlvmInfo);
+    }
+}

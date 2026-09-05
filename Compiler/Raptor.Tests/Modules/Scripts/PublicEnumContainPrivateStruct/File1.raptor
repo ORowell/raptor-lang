@@ -1,0 +1,12 @@
+module Main;
+
+fn Main()
+{}
+
+pub enum Wrapper
+{
+	One { val Test },
+}
+
+struct Test
+{}

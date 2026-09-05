@@ -1,0 +1,56 @@
+module Main;
+
+extern printf(str i8*, param1 i32, param2 i32, param3 i32);
+
+enum Test!<T>
+{
+	One { A T, B T, C T } = 4,
+	Two { Val T } = 5
+}
+
+fn Main()
+{
+	test Test!<i32> = Test!<i32>::One { A: 1, B: 2, C: 3 };
+	Print(&test);
+	printf(CStr("%d\n"), test as i32, 0, 0);
+
+	test2 Test!<bool> = Test!<bool>::Two { Val: true };
+	Print(&test2);
+	printf(CStr("%d\n"), test2 as i32, 0, 0);
+}
+
+fn Print(t Test!<i32>*)
+{
+	switch (*t)
+	{
+		case .One(a, b, c):
+			printf(CStr("%d, %d, %d\n"), a, b, c);
+		case .Two(val):
+			printf(CStr("%d\n"), val, 0, 0);
+	}
+}
+
+fn Print(t Test!<bool>*)
+{
+	switch (*t)
+	{
+		case .One(a, b, c):
+			PrintBool(a);
+			PrintBool(b);
+			PrintBool(c);
+		case .Two(val):
+			PrintBool(val);
+	}
+}
+
+fn PrintBool(b bool)
+{
+	if (b)
+	{
+		printf(CStr("true\n"), 0, 0, 0);
+	}
+	else
+	{
+		printf(CStr("false\n"), 0, 0, 0);
+	}
+}

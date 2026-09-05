@@ -1,0 +1,11 @@
+module test.Other;
+
+pub enum Test!<T> where Printable<T>
+{
+    One { val T }
+}
+
+pub constraint Printable<T>
+{
+    fn Print(val T*);
+}

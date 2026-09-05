@@ -1,0 +1,36 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	Run("Hello\n");
+}
+
+fn Run(str string)
+{
+	printf(CStr(str), 0);
+
+	printf(CStr(context.applicationName), 0);
+	printf(CStr("\n"), 0);
+
+	printf(CStr("%d."), context.applicationVersion.major);
+	printf(CStr("%d."), context.applicationVersion.minor);
+	printf(CStr("%d-"), context.applicationVersion.patch);
+	printf(CStr(context.applicationVersion.description), 0);
+	printf(CStr("\n"), 0);
+
+	RunSimple();
+}
+
+fn RunSimple()
+{
+	printf(CStr(context.applicationName), 0);
+	printf(CStr("\n"), 0);
+
+	printf(CStr("%d."), context.applicationVersion.major);
+	printf(CStr("%d."), context.applicationVersion.minor);
+	printf(CStr("%d-"), context.applicationVersion.patch);
+	printf(CStr(context.applicationVersion.description), 0);
+	printf(CStr("\n"), 0);
+}

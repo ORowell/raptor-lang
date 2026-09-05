@@ -1,0 +1,46 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	x i32 = 11;
+	toPrint ToPrint!<i32> = ToPrint!<i32> { val: x };
+	SayHelloThenPrint!<i32>(toPrint);
+}
+
+fn Print(i i32*)
+{
+	printf(CStr("%d\n"), *i);
+}
+
+fn Print(i1 i32*, i2 i32*)
+{
+	printf(CStr("%d, "), *i1);
+	printf(CStr("%d\n"), *i2);
+}
+
+fn SayHelloThenPrint!<T>(printable ToPrint!<T>) where Printable<T>, SimplePrintable<T>
+{
+	printf(CStr("Hello!\n"), 0);
+	Print(&(printable.val));
+	Print(&(printable.val), &(printable.val));
+}
+
+struct ToPrint!<T> where Printable<T>, SimplePrintable<T>
+{
+	val T;
+}
+
+constraint SimplePrintable<U>
+{
+	fn Print(val U*);
+}
+
+constraint Printable<U>
+{
+	fn Print(val U*);
+
+	fn Print(val1 U*, val2 U*);
+}
+

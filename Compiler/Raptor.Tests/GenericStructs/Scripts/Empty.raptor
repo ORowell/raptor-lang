@@ -1,0 +1,12 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+    t Test!<i32> = Test!<i32>{};
+    printf(CStr("Done"));
+}
+
+struct Test!<T>
+{ }

@@ -1,0 +1,7 @@
+module test.Other;
+
+pub struct Test
+{
+    x i32;
+    get y i32;
+}

@@ -1,0 +1,36 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+enum TestEnum!<T>
+{
+	One { val T },
+}
+
+struct TestStruct!<T>
+{
+	val T;
+	val2 TestEnum!<bool>;
+
+}
+
+fn Main()
+{
+	testEnum TestEnum!<bool> = TestEnum!<bool>::One { val: true };
+	testStruct TestStruct!<i32> = TestStruct!<i32> { val: 5, val2: testEnum };
+
+	printf(CStr("%d\n"), testStruct.val);
+	
+	switch (testStruct.val2)
+	{
+		case .One(innerVal):
+			if (innerVal)
+			{
+				printf(CStr("true\n"), 0);
+			}
+			else
+			{
+				printf(CStr("false\n"), 0);
+			}
+	}
+}

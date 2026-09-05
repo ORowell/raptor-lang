@@ -1,0 +1,18 @@
+module test.Other;
+
+extern printf(str i8*);
+
+struct Result
+{
+    b bool;
+}
+
+pub fn Run() Result
+{
+    return Result { b: true };
+}
+
+pub fn Print(str i8*)
+{
+    printf(str);
+}

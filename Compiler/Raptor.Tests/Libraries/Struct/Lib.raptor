@@ -1,0 +1,36 @@
+module testLib.MyLib;
+
+extern printf(str i8*, param1 i32, param2 i32);
+
+export struct Vec2
+{
+	pub X i32;
+	pub Y i32;
+}
+
+export struct Wrapper
+{
+	pub Vec Vec2;
+}
+
+export struct IndirectWrapper
+{
+	pub W Wrapper*;
+}
+
+export fn NewWrapper() Wrapper
+{
+	v Vec2 = Vec2 { X: 5, Y: 10 };
+	return Wrapper { Vec: v };
+}
+
+export fn Print(iw IndirectWrapper)
+{
+	Print(&(iw.W.Vec));
+}
+
+export fn Print(v Vec2*)
+{
+	printf(CStr("%d, %d\n"), v.X, v.Y);
+}
+

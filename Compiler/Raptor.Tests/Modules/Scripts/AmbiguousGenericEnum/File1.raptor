@@ -1,0 +1,13 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	ms MyEnum!<i32>;
+}
+
+enum MyEnum!<T>
+{
+	One,
+}

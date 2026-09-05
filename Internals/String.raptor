@@ -1,0 +1,130 @@
+module __internal_base_module;
+
+extern strlen(ptr i8*) i32;
+
+// If you're updating this, you also need to update the C# to match
+export struct string
+{
+    allocator Allocator;
+	data i8*;
+	get length i32;
+    shouldDestroy bool;
+
+    fn operator+(str1 string*, str2 string*) string
+    {
+        allocator Allocator;
+        if(str1.shouldDestroy)
+        {
+            allocator = str1.allocator;
+        }
+        else if(str2.shouldDestroy)
+        {
+            allocator = str2.allocator;
+        }
+        else
+        {
+            allocator = GetDefaultAllocator();
+        }
+
+        // newBufferLength is +1 to included a single null terminator
+        newStringLength i32 = str1.length + str2.length;
+        newBufferLength i32 = newStringLength + 1;
+
+        unsafe(PointerCast)
+        {
+            newBuffer i8 mut[] = AllocArr!<i8>(newBufferLength, allocator);
+            
+            memcpy(&(newBuffer[0]) as i8*, str1.data, str1.length);
+            memcpy(&(newBuffer[str1.length]) as i8*, str2.data, str2.length);
+            newBuffer[newBufferLength - 1] = 0 as i8;
+
+            return string { allocator: allocator, data: &(newBuffer[0]) as i8*, length: newStringLength, shouldDestroy: true };
+        }
+    }
+
+	fn operator[](this string*, index i32, forStore bool) i8*
+	{
+        if (index < 0 or index >= this.length)
+        {
+            panic "Index out of bounds";
+        }
+        
+        unsafe(CallUnsafe)
+        {
+            slice i8[] = SliceFromPointer(this.data, this.length);
+            return &(slice[index]);
+        }
+	}
+
+    fn operator==(str1 string*, str2 string*) bool
+    {
+        if(str1.length != str2.length)
+        {
+            return false;
+        }
+        
+        unsafe(CallUnsafe)
+        {
+            // Skips making a new slice every time
+            slice1 i8[] = SliceFromPointer(str1.data, str1.length);
+            slice2 i8[] = SliceFromPointer(str2.data, str2.length);
+
+            for(i in 0..str1.length)
+            {
+                if(slice1[i] != slice2[i])
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+}
+
+export fn WrapCStr(ptr i8*) string
+{
+    length i32 = strlen(ptr);
+    return string { data: ptr, length: length, allocator: context.globalAllocator, shouldDestroy: false };
+}
+
+export fn CStr(str string*) i8*
+{
+    return str.data;
+}
+
+export fn CStr(str string) i8*
+{
+    return str.data;
+}
+
+export fn Clone(str string) string
+{
+    return Clone(&str, context.globalAllocator);
+}
+
+export fn Clone(str string, allocator Allocator) string
+{
+    return Clone(&str, allocator);
+}
+
+export fn Clone(str string*) string
+{
+    return Clone(str, context.globalAllocator);
+}
+
+export fn Clone(str string*, allocator Allocator) string
+{
+    unsafe(PointerCast)
+    {
+        // length + 1 to include the null terminator
+        bufferLength i32 = str.length + 1;
+
+        newData i8 mut[] = AllocArr!<i8>(bufferLength, allocator);
+        newDataPtr i8* = *(&newData as i8 mut**);
+
+        memcpy(newDataPtr, str.data, bufferLength);
+
+        return string { data: newDataPtr, length: str.length, allocator: allocator, shouldDestroy: true };
+    }
+}

@@ -1,0 +1,31 @@
+module Main;
+
+using Meta;
+
+fn GetProject() Project*
+{
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/MetaProgram/Scripts/FromLibrary/Exe.raptor"));
+    Add!<IncludedLibrary>(&libs, IncludedLibrary { name: Clone("metaLib"), minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion() });
+
+    return Make!<Project>(Project
+    {
+        name: Clone("test"),
+        version: ProjectVersion { major: 0, minor: 1, patch: 0, description: Clone("test") },
+        outputType: OutputType::Exe,
+        debugSymbols: false,
+        optimisationLevel: OptimisationLevel::None,
+        externUnsafe: false,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false
+    });
+}
+
+fn OnSuccess(buildLogs BuildLog[])
+{}
+
+fn OnFailure(buildLogs BuildLog[])
+{}

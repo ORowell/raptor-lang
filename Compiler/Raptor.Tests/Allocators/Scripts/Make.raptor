@@ -1,0 +1,11 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	ptr i32 mut* = Make!<i32>(42);
+	printf(CStr("%d\n"), *ptr);
+	Free!<i32>(ptr);
+}
+

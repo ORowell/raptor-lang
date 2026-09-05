@@ -1,0 +1,44 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+constraint DoThing<T>
+{
+    fn DoThing(val T*) i32;
+}
+
+struct Test1!<T> where DoThing<T>
+{
+    val T;
+}
+
+fn DoThing!<T>(test Test1!<T>*) where DoThing<T>
+{ 
+	DoThing(&test.val);
+}
+
+struct Test2!<T>
+{
+    val T;
+}
+
+fn DoThing!<T>(test Test2!<T>*)
+{ 
+    printf(CStr("Test2 do thing\n"));
+}
+
+fn Main()
+{
+    t1 Test1!<i32> = Test1!<i32>{ val: 5 };
+    t2 Test2!<i32> = Test2!<i32>{ val: 10 };
+    
+    DoThing!<i32>(&t1);
+    DoThing!<i32>(&t2);
+    printf(CStr("%d, %d\n"), t1.val, t2.val);
+}
+
+fn DoThing(val i32*)
+{
+	printf(CStr("Doing thing...\n"));
+}
+

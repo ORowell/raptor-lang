@@ -1,0 +1,11 @@
+module Main;
+
+fn Main()
+{
+    unsafe(PointerCast)
+    {
+        x i32 = 5;
+        ptr i32* = &x;
+        cast i32 = ptr as i32;
+    }
+}

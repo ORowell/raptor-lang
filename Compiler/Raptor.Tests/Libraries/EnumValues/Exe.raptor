@@ -1,0 +1,14 @@
+module Main;
+
+using testLib.MyLib;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	t1 Test = Test::One;
+	t2 Test = Test::Two;
+	
+	printf(CStr("%d\n"), t1 as i32);
+	printf(CStr("%d\n"), t2 as i32);
+}

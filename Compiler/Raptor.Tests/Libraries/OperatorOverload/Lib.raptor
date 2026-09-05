@@ -1,0 +1,12 @@
+module testLib.MyLib;
+
+export struct Vec2
+{
+	pub x i32;
+	pub y i32;
+
+	fn operator+(v1 Vec2*, v2 Vec2*) Vec2
+	{
+		return Vec2 { x: v1.x + v2.x, y: v1.y + v2.y }; 
+	}
+}

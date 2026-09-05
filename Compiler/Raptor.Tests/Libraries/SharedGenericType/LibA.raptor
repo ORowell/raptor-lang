@@ -1,0 +1,8 @@
+module libA.LibA;
+
+using baseLib.BaseLib;
+
+export fn GetFromA() Test!<i32>
+{
+	return MakeTest(1);
+}

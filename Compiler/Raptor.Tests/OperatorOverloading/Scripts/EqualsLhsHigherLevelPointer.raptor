@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+struct Vec2
+{
+	x i32;
+	y i32;
+
+	fn operator==(v Vec2**, v2 Vec2*) bool
+	{
+		return false;
+	}
+}

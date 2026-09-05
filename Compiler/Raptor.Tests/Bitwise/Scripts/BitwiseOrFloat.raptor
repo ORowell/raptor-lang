@@ -1,0 +1,8 @@
+module Main;
+
+fn Main()
+{
+	x f32 = 5.0;
+	y f32 = 3.0;
+	bitOr(x, y);
+}

@@ -1,0 +1,8 @@
+module Main;
+
+fn Main()
+{
+	a bool = true;
+	b bool = false;
+	bitAnd(a, b);
+}

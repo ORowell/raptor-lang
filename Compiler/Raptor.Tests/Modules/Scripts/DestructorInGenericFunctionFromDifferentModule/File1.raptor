@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	t Test = Test{};
+	Drop!<Test>(t);
+	printf(CStr("Done\n"));
+}
+
+struct Test
+{
+}
+

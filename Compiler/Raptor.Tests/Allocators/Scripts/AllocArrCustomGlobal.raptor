@@ -1,0 +1,59 @@
+module Main;
+
+extern printf(str i8*, param i32);
+extern malloc(size i32) i8 mut*;
+
+struct State
+{
+	allocCount i32;
+}
+
+fn CustomAlloc(action AllocatorAction, state State mut*, numberOfBytes i32, toFree i8*) i8 mut*
+{
+	switch(action)
+	{
+		case .Alloc:
+			state.allocCount = state.allocCount + 1;
+			printf(CStr("alloc called\n"), 0);
+			return malloc(numberOfBytes);
+		case .Free:
+		case .FreeAll:
+			// Invalid. Should not be used.
+			fake i8 mut = 0 as i8;
+			return &fake;
+	}
+}
+
+fn MakeContext(s State mut*) Context
+{
+	return Context
+	{
+		applicationName: context.applicationName,
+		applicationVersion: context.applicationVersion,
+		panicHandler: context.panicHandler,
+		globalAllocator: Allocator!<State>(s, CustomAlloc)
+	};
+}
+
+fn Main()
+{
+	s State mut = State { allocCount: 0 };
+
+	using MakeContext(&s)
+	{
+		arr i32 mut[] = AllocArr!<i32>(3);
+		arr[0] = 1;
+		arr[1] = 2;
+		arr[2] = 3;
+
+		printf(CStr("%d\n"), len(&arr));
+
+		for (i in 0..3)
+		{
+			printf(CStr("%d\n"), arr[i]);
+		}
+	}
+
+	printf(CStr("alloc count: %d\n"), s.allocCount);
+}
+

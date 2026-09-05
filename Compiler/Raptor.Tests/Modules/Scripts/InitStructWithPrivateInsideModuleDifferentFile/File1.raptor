@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{
+	t Test = Test { x: 10 };
+	Print(t);
+}

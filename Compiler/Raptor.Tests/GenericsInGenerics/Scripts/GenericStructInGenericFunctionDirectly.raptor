@@ -1,0 +1,37 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	t Test!<i32> = Test!<i32>{ val: 5 };	
+
+	x Marker = Identity!<Marker>(Marker{}, &t);
+	printf(CStr("%d\n"), t.val);
+
+	Drop!<Marker>(x, &t);
+
+	printf(CStr("Done\n"), 0);
+}
+
+fn Identity!<T>(val1 T, val2 Test!<i32>*) T
+{
+	printf(CStr("Identity: %d\n"), val2.val);
+	return val1;
+}
+
+fn Drop!<T>(val1 T, val2 Test!<i32>*)
+{
+	printf(CStr("Drop: %d\n"), val2.val);
+}
+
+struct Test!<T>
+{
+	val T;
+
+}
+
+struct Marker
+{
+}
+

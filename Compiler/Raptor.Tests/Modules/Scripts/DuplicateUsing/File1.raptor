@@ -1,0 +1,9 @@
+module Main;
+
+using test.Other;
+using test.Other;
+
+fn Main()
+{
+	Print("Hello, world!");
+}

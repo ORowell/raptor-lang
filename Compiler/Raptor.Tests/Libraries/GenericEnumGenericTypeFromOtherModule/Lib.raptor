@@ -1,0 +1,6 @@
+module testLib.Other;
+
+export enum Wrapper!<T>
+{
+	One { val T }
+}

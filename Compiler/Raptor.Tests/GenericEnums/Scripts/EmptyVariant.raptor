@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*);
+
+enum Test!<T>
+{
+	One {}
+}
+
+fn Main()
+{
+	t Test!<i32> = Test!<i32>::One;
+	printf(CStr("Done"));
+}

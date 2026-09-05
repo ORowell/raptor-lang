@@ -1,0 +1,20 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	t Test = Test::One;
+	switch (t)
+	{
+		case .One:
+			printf(CStr("Un\n"));
+	}
+}
+
+pub enum Test
+{
+	One,
+}

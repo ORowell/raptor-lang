@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{ 
+	x Test!<i32>;
+}
+
+enum Test!<T1, T2>
+{
+	One { a T1, b T2 },
+}

@@ -1,0 +1,17 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+    defer printf(CStr("outer-1\n"));
+    defer printf(CStr("outer-2\n"));
+
+    {
+        defer printf(CStr("inner-1\n"));
+        defer printf(CStr("inner-2\n"));
+        printf(CStr("mid\n"));
+    }
+
+    printf(CStr("end\n"));
+}

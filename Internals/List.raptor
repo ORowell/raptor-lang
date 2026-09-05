@@ -1,0 +1,91 @@
+module __internal_base_module;
+
+// If you're updating this, you also need to update the C# to match
+export struct List<T>
+{
+    data T mut[];
+    get count i32;
+
+    allocator Allocator;
+
+	fn operator[](this List!<T> mut*, index i32*, forStore bool) T mut*
+	{
+        if (*index < 0 or *index >= this.count)
+        {
+            panic "Index out of bounds";
+        }
+
+        return &(this.data[*index]);
+	}
+
+	fn operator[](this List!<T>*, index i32*, forStore bool) T*
+	{
+        if (*index < 0 or *index >= this.count)
+        {
+            panic "Index out of bounds";
+        }
+        
+        return &(this.data[*index]);
+	}
+}
+
+export fn List!<T>(allocator Allocator) List!<T>
+{
+    unsafe(CallUnsafe, PointerCast)
+    {
+        placeholder i32 mut = 0;
+        
+        emptyData T mut[] = SliceFromPointer(&placeholder as T mut*, 0);
+        return List!<T> { data: emptyData, count: 0, allocator: allocator };
+    }
+}
+
+export fn List!<T>() List!<T>
+{
+    return List!<T>(context.globalAllocator);
+}
+
+export fn FreeList!<T>(list List!<T> mut*)
+{
+    unsafe(PointerCast, CallUnsafe)
+    {
+        ptr T* = *(&(list.data) as T**);
+        FreeArr!<T>(SliceFromPointer(ptr, list.count), list.allocator);
+    }
+}
+
+export fn Add!<T>(list List!<T> mut*, element T)
+{
+    unsafe(CallUnsafe, PointerCast)
+    {
+        capacity i32 mut = len(&list.data);
+
+        if (capacity == 0)
+        {
+            initialCapacity i32 = 4;
+
+            size i32 = sizeof!<T>() * initialCapacity;
+            ptr T mut* = Alloc(size, list.allocator) as T mut*;
+
+            list.data = SliceFromPointer(ptr, initialCapacity);
+            capacity = initialCapacity;
+        }
+
+        if (list.count == capacity)
+        {
+            size i32 = sizeof!<T>() * capacity * 2;
+            ptr T mut* = Alloc(size, list.allocator) as T mut*;
+
+            newData T mut[] = SliceFromPointer(ptr, capacity * 2);
+
+            Memcpy(*(&newData as i8 mut**), *(&(list.data) as i8**), sizeof!<T>() * capacity);
+            Free!<i8>(*(&(list.data) as i8**));
+
+            list.data = newData;
+        }
+
+        ptr T mut* = &(list.data[list.count]);
+        Memcpy(ptr as i8 mut*, &element as i8*, sizeof!<T>());
+        list.count++;
+    }
+}

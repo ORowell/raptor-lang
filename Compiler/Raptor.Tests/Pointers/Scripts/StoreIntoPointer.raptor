@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+	x i32 mut = 5;
+	xPtr i32 mut* = &x;
+
+	*xPtr = 6;
+
+	printf(CStr("%d"), *xPtr);
+}

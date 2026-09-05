@@ -1,0 +1,7 @@
+module testLib.MyLib;
+
+export struct Vec2
+{
+	pub X i32;
+	pub Y i32;
+}

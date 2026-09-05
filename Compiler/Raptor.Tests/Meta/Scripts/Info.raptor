@@ -1,0 +1,10 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	#info "This is some info";
+
+	printf(CStr("Done"));
+}

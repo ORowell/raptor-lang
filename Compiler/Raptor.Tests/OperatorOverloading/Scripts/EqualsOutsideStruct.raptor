@@ -1,0 +1,29 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	v Vec2 = Vec2 { x: 5, y: 6 };
+	v2 Vec2 = Vec2 { x: 5, y: 6 };
+
+	if (&v != &v2)
+	{
+		printf(CStr("Not Equal\n"), 0);
+	}
+	else
+	{
+		printf(CStr("Equal\n"), 0);
+	}
+}
+
+struct Vec2
+{
+	x i32;
+	y i32;
+}
+
+fn operator==(v Vec2*, v2 Vec2*) bool
+{
+	return v.x == v2.x and v.y == v2.y;
+}

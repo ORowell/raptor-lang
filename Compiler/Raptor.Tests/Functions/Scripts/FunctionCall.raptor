@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Hello()
+{
+	printf(CStr("Hello\n"));
+	return;
+}
+
+fn Main()
+{
+	Hello();
+	printf(CStr("Done"));
+}

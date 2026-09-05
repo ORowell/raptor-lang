@@ -1,0 +1,15 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	Print(MyString{ data: CStr("This is my string") });
+}
+
+fn Print(str MyString)
+{
+	printf(str.data);
+}

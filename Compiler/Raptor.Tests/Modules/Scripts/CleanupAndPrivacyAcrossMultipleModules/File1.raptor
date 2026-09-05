@@ -1,0 +1,10 @@
+module Main;
+
+using test.Mod1;
+using test.Printing;
+
+fn Main()
+{
+	t Test1 = NewTest1();
+	Print(CStr("Done\n"));
+}

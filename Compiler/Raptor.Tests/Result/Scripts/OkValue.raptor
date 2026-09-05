@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	r Result!<i32, i32> = Result!<i32, i32>::Ok { val: 5 };
+
+	switch (r)
+	{
+		case .Ok(val):
+			printf(CStr("Ok: %d\n"), val);
+		case .Error(err):
+			printf(CStr("Error: %d\n"), err);
+	}
+}

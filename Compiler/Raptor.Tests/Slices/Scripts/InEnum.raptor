@@ -1,0 +1,30 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32[3] = [4, 5, 6];
+	t Test = Test::One { slice: arr[:] };
+
+	slice i32[] = Extract(&t);
+
+	for (i in 0..len(&slice))
+	{
+		printf(CStr("%d\n"), slice[i]);
+	}
+}
+
+fn Extract(t Test*) i32[]
+{
+	switch (*t)
+	{
+		case .One(slice):
+			return slice;
+	}
+}
+
+enum Test
+{
+	One { slice i32[] },
+}

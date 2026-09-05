@@ -1,0 +1,22 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	list List!<i32> mut = List!<i32>();
+
+	Add!<i32>(&list, 1);
+	Add!<i32>(&list, 2);
+	Add!<i32>(&list, 3);
+
+	list[0] = 10;
+	list[1] = 20;
+	list[2] = 30;
+
+	for (i in 0..list.count)
+	{
+		printf(CStr("%d\n"), list[i]);
+	}
+}
+

@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	printf(CStr("%d\n"), 5 % 2);
+	printf(CStr("%d\n"), 71 % 9);
+	
+	printf(CStr("%d\n"), -1 % 2);
+	printf(CStr("%d\n"), 3 % -4);
+	printf(CStr("%d\n"), 5 % -6);
+}

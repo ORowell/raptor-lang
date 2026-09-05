@@ -1,0 +1,18 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Inner(v i32)
+{
+    defer printf(CStr("inner defer %d\n"), v);
+    printf(CStr("inner body %d\n"), v);
+}
+
+fn Main()
+{
+    defer printf(CStr("main defer 1\n"));
+    defer Inner(7);
+    defer printf(CStr("main defer 2\n"));
+
+    printf(CStr("main body\n"));
+}

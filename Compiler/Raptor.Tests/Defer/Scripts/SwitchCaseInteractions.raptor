@@ -1,0 +1,54 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn ReturnFromSwitch(x i32)
+{
+    defer printf(CStr("fn defer %d\n"), x);
+
+    switch(x)
+    {
+        case 1:
+            printf(CStr("one\n"));
+        case 2:
+            defer printf(CStr("case2 defer\n"));
+            printf(CStr("two\n"));
+        case 3:
+            printf(CStr("three\n"));
+            return;
+        default:
+            printf(CStr("default\n"));
+    }
+
+    printf(CStr("after switch\n"));
+}
+
+fn LoopBreakFromSwitch()
+{
+    i i32 mut = 0;
+    while(i < 3)
+    {
+        defer printf(CStr("loop defer %d\n"), i);
+
+        switch(i)
+        {
+            case 0:
+                i++;
+                continue;
+            case 1:
+                i++;
+                break;
+            default:
+                i++;
+        }
+    }
+
+    printf(CStr("after loop\n"));
+}
+
+fn Main()
+{
+    ReturnFromSwitch(2);
+    ReturnFromSwitch(4);
+    LoopBreakFromSwitch();
+}

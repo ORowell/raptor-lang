@@ -1,0 +1,305 @@
+module Raptor.Collections;
+
+using Raptor.Math;
+
+export struct HashMapPair!<K, V>
+{
+    get key K;
+    pub value V;
+}
+
+export struct HashMap!<K, V> where HashCode<K>, comparison<K>
+{
+    data LinkedList!<HashMapPair!<K, V>> mut[];
+    alloc Allocator;
+    get count i32;
+
+    fn operator[](map HashMap!<K, V>*, key K*, forStore bool) V*
+    {
+        hash i32 = Abs(HashCode(key)) % len(&map.data);
+        linkedList LinkedList!<HashMapPair!<K, V>> mut* = &map.data[hash];
+        
+        linkedListIterator MutableLinkedListIterator!<HashMapPair!<K, V>> mut = GetIterator!<HashMapPair!<K, V>>(linkedList);
+        currentMaybe Maybe!<HashMapPair!<K, V> mut*> mut;
+        while(true)
+        {
+            currentMaybe = Next!<HashMapPair!<K, V>>(&linkedListIterator);
+            switch(currentMaybe)
+            {
+                case .None:
+                    // We're at the end of the linked list and couldn't find a pair with a key that matched, so add carry on and add a new pair
+                    break;
+                case .Some(current):
+                    // The keys match, so panic
+                    if(current.key == *key)
+                    {
+                        return &current.value;
+                    }
+            }
+        }
+
+        // TODO: use forStore?
+        panic "Item not present in HashMap";
+    }
+
+    // Lot of duplication. Can probably think of a way to cut this down
+    fn operator[](map HashMap!<K, V> mut*, key K*, forStore bool) V mut*
+    {
+        hash i32 = Abs(HashCode(key)) % len(&map.data);
+        linkedList LinkedList!<HashMapPair!<K, V>> mut* = &map.data[hash];
+
+        linkedListIterator MutableLinkedListIterator!<HashMapPair!<K, V>> mut = GetIterator!<HashMapPair!<K, V>>(linkedList);
+        currentMaybe Maybe!<HashMapPair!<K, V> mut*> mut;
+        while(true)
+        {
+            currentMaybe = Next!<HashMapPair!<K, V>>(&linkedListIterator);
+            switch(currentMaybe)
+            {
+                case .None:
+                    // We're at the end of the linked list and couldn't find a pair with a key that matched, so add carry on and add a new pair
+                    break;
+                case .Some(current):
+                    // The keys match, so panic
+                    if(current.key == *key)
+                    {
+                        return &current.value;
+                    }
+            }
+        }
+
+        // TODO: use forStore?
+        panic "Item not present in HashMap";
+    }
+}
+
+export fn FreeHashMap!<K, V>(this HashMap!<K, V> mut*) where HashCode<K>, comparison<K>
+{
+    for(i in 0..len(&this.data))
+    {
+        list LinkedList!<HashMapPair!<K, V>> mut* = &(this.data[i]);
+        FreeLinkedList!<HashMapPair!<K, V>>(list);
+    }
+
+    FreeArr!<LinkedList!<HashMapPair!<K, V>>>(this.data, this.alloc);
+}
+
+export fn HashMap!<K, V>() HashMap!<K, V> where HashCode<K>, comparison<K>
+{
+    return HashMap!<K, V>(context.globalAllocator);
+}
+
+export fn HashMap!<K, V>(alloc Allocator) HashMap!<K, V> where HashCode<K>, comparison<K>
+{
+    // TODO: probably want to update this to not allocate anything until the first item is added
+    initSlots i32 = 16;
+    data LinkedList!<HashMapPair!<K, V>> mut[] = AllocArr!<LinkedList!<HashMapPair!<K, V>>>(initSlots, alloc);
+
+    for(i in 0..initSlots)
+    {
+        data[i] = LinkedList!<HashMapPair!<K, V>>(alloc);
+    }
+
+    return HashMap!<K, V> { data: data, alloc: alloc, count: 0 };
+}
+
+export fn Add!<K, V>(map HashMap!<K, V> mut*, key K, value V) where HashCode<K>, comparison<K>
+{
+    hash i32 = Abs(HashCode(&key)) % len(&map.data);
+    linkedList LinkedList!<HashMapPair!<K, V>> mut* = &map.data[hash];
+
+    linkedListIterator MutableLinkedListIterator!<HashMapPair!<K, V>> mut = GetIterator!<HashMapPair!<K, V>>(linkedList);
+    currentMaybe Maybe!<HashMapPair!<K, V> mut*> mut;
+    while(true)
+    {
+        currentMaybe = Next!<HashMapPair!<K, V>>(&linkedListIterator);
+        switch(currentMaybe)
+        {
+            case .None:
+                // We're at the end of the linked list and couldn't find a pair with a key that matched, so add carry on and add a new pair
+                break;
+            case .Some(current):
+                // The keys match, so panic
+                if(current.key == key)
+                {
+                    panic "Duplicate key detected in HashMap";
+                }
+        }
+    }
+
+    currentSlotCount i32 = len(&map.data);
+    if(map.count > (currentSlotCount * 3) / 4)
+    {
+        newSlotCount i32 = 2 * currentSlotCount;
+        unsafe(CallUnsafe)
+        {
+            ResizeHashMap!<K, V>(map, newSlotCount);
+        }
+
+        // Try to add it again now it's been resized, and then immediately return.
+        // linkedList will be pointing to the wrong thing after the resize, but doing the resize after the Contains check prevents needless reallocation
+        Add!<K, V>(map, key, value);
+        return;
+    }
+    
+    Add!<HashMapPair!<K, V>>(linkedList, HashMapPair!<K, V> { key: key, value: value });
+    map.count++;
+}
+
+export fn unsafe ResizeHashMap!<K, V>(map HashMap!<K, V> mut*, newSlotCount i32) where HashCode<K>, comparison<K>
+{
+    currentSlotCount i32 = len(&map.data);
+
+    data LinkedList!<HashMapPair!<K, V>> mut[] = AllocArr!<LinkedList!<HashMapPair!<K, V>>>(newSlotCount, map.alloc);
+
+    for(i in 0..newSlotCount)
+    {
+        data[i] = LinkedList!<HashMapPair!<K, V>>(map.alloc);
+    }
+
+    for (i in 0..currentSlotCount)
+    {
+        oldLinkedList LinkedList!<HashMapPair!<K, V>>* = &(map.data[i]);
+        oldLinkedListIt ImmutableLinkedListIterator!<HashMapPair!<K, V>> mut = GetIterator!<HashMapPair!<K, V>>(oldLinkedList);
+        oldItemMaybe Maybe!<HashMapPair!<K, V>*> mut;
+        while(true)
+        {
+            oldItemMaybe = Next!<HashMapPair!<K, V>>(&oldLinkedListIt);
+            switch(oldItemMaybe)
+            {
+                case .None:
+                    break;
+                case .Some(oldItem):
+                    unsafe(PointerCast, CallUnsafe, Default)
+                    {
+                        newHash i32 = Abs(HashCode(&oldItem.key)) % newSlotCount;
+                        newBucket LinkedList!<HashMapPair!<K, V>> mut* = &data[newHash];
+                        newItem var mut = default!<HashMapPair!<K, V>>();
+                        Memcpy(&newItem as i8 mut*, oldItem as i8*, sizeof!<HashMapPair!<K, V>>());
+                        Add!<HashMapPair!<K, V>>(newBucket, newItem);
+                    }
+            }
+        }
+    }
+
+    for(i in 0..len(&map.data))
+    {
+        list LinkedList!<HashMapPair!<K, V>> mut* = &map.data[i];
+        FreeLinkedList!<HashMapPair!<K, V>>(list);
+    }
+
+    unsafe(PointerCast)
+    {
+        // First element of a slice is to the pointer, so take the memory address of the slice and that is the memory address to that pointer
+        // Have to do this as trying to get the first element would fail for empty slices
+        toFreeCast i8** = (&map.data) as i8**;
+        Free!<i8>(*toFreeCast);
+
+        map.data = data;
+    }
+}
+
+export struct ImmutableHashMapIterator!<K, V> where HashCode<K>, comparison<K>
+{
+    bucket i32;
+    bucketIterator ImmutableLinkedListIterator!<HashMapPair!<K, V>>;
+    hashset HashMap!<K, V>*;
+}
+
+export struct MutableHashMapIterator!<K, V> where HashCode<K>, comparison<K>
+{
+    bucket i32;
+    bucketIterator MutableLinkedListIterator!<HashMapPair!<K, V>>;
+    hashset HashMap!<K, V>*;
+}
+
+export fn GetIterator!<K, V>(hashset HashMap!<K, V>*) ImmutableHashMapIterator!<K, V> where HashCode<K>, comparison<K>
+{
+    bucket LinkedList!<HashMapPair!<K, V>>* = &(hashset.data[0]);
+    return ImmutableHashMapIterator!<K, V> { bucket: 0, bucketIterator: GetIterator!<HashMapPair!<K, V>>(bucket), hashset: hashset };
+}
+
+export fn GetIterator!<K, V>(hashset HashMap!<K, V> mut*) MutableHashMapIterator!<K, V> where HashCode<K>, comparison<K>
+{
+    bucket LinkedList!<HashMapPair!<K, V>> mut* = &(hashset.data[0]);
+    return MutableHashMapIterator!<K, V> { bucket: 0, bucketIterator: GetIterator!<HashMapPair!<K, V>>(bucket), hashset: hashset };
+}
+
+export fn Next!<K, V>(iterator ImmutableHashMapIterator!<K, V> mut*) Maybe!<HashMapPair!<K, V>*> where HashCode<K>, comparison<K>
+{
+    while(iterator.bucket < len(&iterator.hashset.data))
+    {
+        bucketNextMaybe Maybe!<HashMapPair!<K, V>*> = Next!<HashMapPair!<K, V>>(&iterator.bucketIterator);
+        
+        switch (bucketNextMaybe)
+        {
+            case .Some(bucketNext):
+                return bucketNextMaybe;
+            case .None:
+                iterator.bucket++;
+                
+                if(iterator.bucket >= len(&iterator.hashset.data))
+                {
+                    return Maybe!<HashMapPair!<K, V>*>::None;
+                }
+                
+                bucket LinkedList!<HashMapPair!<K, V>>* = &(iterator.hashset.data[iterator.bucket]);
+                iterator.bucketIterator = GetIterator!<HashMapPair!<K, V>>(bucket);
+
+                return Next!<K, V>(iterator);
+        }
+    }
+
+    return Maybe!<HashMapPair!<K, V>*>::None;
+}
+
+export fn Next!<K, V>(iterator MutableHashMapIterator!<K, V> mut*) Maybe!<HashMapPair!<K, V> mut*> where HashCode<K>, comparison<K>
+{
+    while(iterator.bucket < len(&iterator.hashset.data))
+    {
+        bucketNextMaybe Maybe!<HashMapPair!<K, V> mut*> = Next!<HashMapPair!<K, V>>(&iterator.bucketIterator);
+        
+        switch (bucketNextMaybe)
+        {
+            case .Some(bucketNext):
+                return bucketNextMaybe;
+            case .None:
+                iterator.bucket++;
+                
+                if(iterator.bucket >= len(&iterator.hashset.data))
+                {
+                    return Maybe!<HashMapPair!<K, V> mut*>::None;
+                }
+                
+                bucket LinkedList!<HashMapPair!<K, V>> mut* = &(iterator.hashset.data[iterator.bucket]);
+                iterator.bucketIterator = GetIterator!<HashMapPair!<K, V>>(bucket);
+
+                return Next!<K, V>(iterator);
+        }
+    }
+
+    return Maybe!<HashMapPair!<K, V> mut*>::None;
+}
+
+export fn Contains!<K, V>(hashset HashMap!<K, V>*, key K*) bool where HashCode<K>, comparison<K>
+{
+    it ImmutableHashMapIterator!<K, V> mut = GetIterator!<K, V>(hashset);
+	current Maybe!<HashMapPair!<K, V>*> mut;
+	while(true)
+	{
+		current = Next!<K, V>(&it);
+
+		switch(current)
+		{
+			case .None:
+                break;
+			case .Some(currentVal):
+                if(currentVal.key == *key)
+                {
+                    return true;
+                }
+		}
+	}
+
+    return false;
+}
+

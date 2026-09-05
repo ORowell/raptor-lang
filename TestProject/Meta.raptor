@@ -1,0 +1,62 @@
+module Main;
+
+using Meta;
+
+extern printf(str i8*, ...);
+
+fn GetProject() Project*
+{
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    Add!<string>(&files, "Test.raptor");
+    Add!<string>(&files, "Test2.raptor");
+    
+    Add!<IncludedLibrary>(&libs, IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion() });
+
+    return Make!<Project>(Project
+    {
+        name: "test",
+        version: ProjectVersion { major: 0, minor: 0, patch: 1, description: "prerelease" },
+        outputType: OutputType::Exe,
+        debugSymbols: true,
+        optimisationLevel: OptimisationLevel::None,
+        externUnsafe: false,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false
+    });
+}
+
+fn OnSuccess(buildLogs BuildLog[])
+{
+    printf(CStr("Success\n"));
+    PrintBuildLogs(buildLogs);
+}
+
+fn OnFailure(buildLogs BuildLog[])
+{
+    printf(CStr("Failure\n"));
+    PrintBuildLogs(buildLogs);
+}
+
+fn PrintBuildLogs(buildLogs BuildLog[])
+{
+    printf(CStr("Build logs: %d\n"), len(&buildLogs));
+
+    for(i in 0..len(&buildLogs))
+    {
+        currentLog BuildLog* = &(buildLogs[i]);
+
+        printf(CStr(&(currentLog.code)));
+        printf(CStr(" - "));
+        printf(CStr(&(currentLog.description)));
+        printf(CStr(" - "));
+        printf(CStr(&(currentLog.location.file)));
+        printf(CStr(" - "));
+        printf(CStr("%d"), currentLog.location.line);
+        printf(CStr(" - "));
+        printf(CStr("%d"), currentLog.level as i32);
+        printf(CStr("\n"));
+    }
+}

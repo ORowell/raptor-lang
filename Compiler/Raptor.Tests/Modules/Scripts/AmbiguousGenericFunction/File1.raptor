@@ -1,0 +1,11 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	Func!<i32>(5);
+}
+
+fn Func!<T>(val T)
+{}

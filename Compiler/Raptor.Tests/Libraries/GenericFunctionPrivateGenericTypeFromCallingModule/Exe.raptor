@@ -1,0 +1,16 @@
+module Main;
+
+using testLib.Other;
+
+fn Main()
+{
+	Drop!<Integer>(Integer { x: 200 });
+	Print(CStr("Done\n"), 0);
+}
+
+struct Integer
+{
+	x i32;
+
+}
+

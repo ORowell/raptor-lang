@@ -1,0 +1,17 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+struct Foo
+{
+	x i32;
+}
+
+fn Main()
+{
+	#if (!(typeof!<Foo>().isExported))
+	{
+		printf(CStr("StructReflection\n"));
+	}
+}
+

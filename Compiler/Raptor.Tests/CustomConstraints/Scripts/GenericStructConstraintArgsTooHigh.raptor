@@ -1,0 +1,13 @@
+module Main;
+
+fn Main()
+{
+}
+
+struct Test!<T> where Printable<T, T>
+{
+}
+
+constraint Printable<U>
+{
+}

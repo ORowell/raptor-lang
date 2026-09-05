@@ -1,0 +1,11 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	t Test = Test { x: 25 };
+	printf(CStr("%d\n"), t.x);
+}

@@ -1,0 +1,21 @@
+module Main;
+
+using testLib.Other;
+
+fn Main()
+{
+	w Wrapper!<Integer> = Wrapper!<Integer> { val: Integer { x: 200 }};
+
+	Print(w);
+	Print(CStr("Done\n"), 0);
+}
+
+fn Print(w Wrapper!<Integer>)
+{
+	Print(CStr("Integer value: %d\n"), w.val.x);
+}
+
+struct Integer
+{
+	x i32;
+}

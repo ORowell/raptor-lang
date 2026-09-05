@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*);
+
+fn DoNothing!<T>()
+{
+	// Do nothing
+}
+
+fn Main()
+{
+	DoNothing!<i32>();
+	printf(CStr("Done"));
+}

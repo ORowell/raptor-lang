@@ -1,0 +1,22 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+enum Test
+{
+	One { x i32, y i32 },
+	Two
+}
+
+fn Main()
+{
+	t Test = Test::Two;
+
+	switch (t)
+	{
+		case .One(x, y, z):
+			printf(CStr("One\n"), 0);
+		default:
+			printf(CStr("Default\n"), 0);
+	}
+}

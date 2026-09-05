@@ -1,0 +1,29 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	v Vec2 = Vec2 { x: 5, y: 6 };
+	i Integer = Integer { i: 2 };
+
+	v2 Vec2 = v - i;
+	printf(CStr("%d,"), v2.x);
+	printf(CStr("%d"), v2.y);
+}
+
+struct Vec2
+{
+	x i32;
+	y i32;
+
+	fn operator-(v Vec2*, i Integer*) Vec2
+	{
+		return Vec2 { x: v.x - i.i, y: v.y - i.i };
+	}
+}
+
+struct Integer
+{
+	i i32;
+}

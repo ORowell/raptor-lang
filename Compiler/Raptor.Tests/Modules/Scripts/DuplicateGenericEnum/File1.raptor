@@ -1,0 +1,11 @@
+module Main;
+
+enum MyEnum!<T>
+{
+	One,
+}
+
+enum MyEnum!<T>
+{
+	One,
+}

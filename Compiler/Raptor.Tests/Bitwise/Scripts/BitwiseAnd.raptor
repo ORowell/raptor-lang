@@ -1,0 +1,25 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	a8 i8 = 12 as i8;
+	b8 i8 = 10 as i8;
+	printf(CStr("%d\n"), bitAnd(a8, b8) as i32);
+
+	a16 i16 = 300 as i16;
+	b16 i16 = 100 as i16;
+	printf(CStr("%d\n"), bitAnd(a16, b16) as i32);
+
+	a32 i32 = 9;
+	b32 i32 = 7;
+	printf(CStr("%d\n"), bitAnd(a32, b32));
+	c32 i32 = 255;
+	d32 i32 = 15;
+	printf(CStr("%d\n"), bitAnd(c32, d32));
+
+	a64 i64 = 9 as i64;
+	b64 i64 = 7 as i64;
+	printf(CStr("%d\n"), bitAnd(a64, b64) as i32);
+}

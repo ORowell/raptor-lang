@@ -1,0 +1,17 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+    unsafe(StructInternals)
+    {
+        t Test mut = Test { x: 5, y: 10 };
+        t.x += 1;
+        t.y += 2;
+        printf(CStr("%d\n"), t.x);
+        printf(CStr("%d\n"), t.y);
+    }
+}

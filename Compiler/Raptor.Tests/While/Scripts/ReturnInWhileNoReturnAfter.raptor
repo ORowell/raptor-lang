@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn GetX() i32
+{
+	x i32 mut = 0;
+	while (x < 5)
+	{
+		return 6;
+	}
+}
+
+fn Main()
+{}

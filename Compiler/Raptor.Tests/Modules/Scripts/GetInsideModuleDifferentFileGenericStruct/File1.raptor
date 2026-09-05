@@ -1,0 +1,12 @@
+module Main;
+
+fn Main()
+{
+	t Test!<i32> = Test!<i32> { x: 21 };
+	Print(t);
+}
+
+pub fn Print(t Test!<i32>)
+{
+    printf(CStr("%d\n"), t.x);
+}

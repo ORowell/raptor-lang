@@ -1,0 +1,6 @@
+module test.Other;
+
+constraint Printable<T>
+{
+    fn Print(val T*);
+}

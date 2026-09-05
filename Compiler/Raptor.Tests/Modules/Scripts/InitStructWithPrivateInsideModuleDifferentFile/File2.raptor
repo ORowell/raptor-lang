@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+pub struct Test
+{
+    x i32;
+}
+
+pub fn Print(t Test)
+{
+    printf(CStr("%d\n"), t.x);
+}

@@ -1,0 +1,14 @@
+module Main;
+
+fn Main()
+{
+	x i32 = 5;
+	c Container mut = Container{ data: &x };
+	ptr i32 mut* = c.data;
+	*ptr = 10;
+}
+
+struct Container
+{
+	data i32*;
+}

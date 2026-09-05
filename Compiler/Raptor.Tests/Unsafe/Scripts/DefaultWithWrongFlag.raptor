@@ -1,0 +1,9 @@
+module Main;
+
+fn Main()
+{
+	unsafe(CallUnsafe)
+	{
+		x i32 = default!<i32>();
+	}
+}

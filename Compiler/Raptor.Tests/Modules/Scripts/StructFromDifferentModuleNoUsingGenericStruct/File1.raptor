@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	Print(MyString!<i8*>{ data: "This is my generic string" });
+}
+
+fn Print(str MyString!<i8*>)
+{
+	printf(str.data);
+}

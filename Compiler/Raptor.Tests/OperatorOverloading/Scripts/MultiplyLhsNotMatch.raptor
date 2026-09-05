@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+struct Vec2
+{
+	x i32;
+	y i32;
+
+	fn operator*(s string*, v2 Vec2*) Vec2
+	{
+		return Vec2 { x: 42, y: 42 };
+	}
+}

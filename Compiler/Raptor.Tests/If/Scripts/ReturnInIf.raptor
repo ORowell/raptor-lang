@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	if (true)
+	{
+		return;
+	}
+	else
+	{
+	}
+
+	printf(CStr("Done"));
+}

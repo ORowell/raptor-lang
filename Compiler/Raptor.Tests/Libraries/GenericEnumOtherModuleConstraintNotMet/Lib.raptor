@@ -1,0 +1,12 @@
+module testLib.Other;
+
+export enum Test!<T> where Printable<T>
+{
+    One { val T }
+}
+
+export constraint Printable<T>
+{
+    fn Print(val T*);
+}
+

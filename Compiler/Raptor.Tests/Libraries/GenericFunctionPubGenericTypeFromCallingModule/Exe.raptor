@@ -1,0 +1,19 @@
+module Main;
+
+using testLib.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	Drop!<Integer>(Integer { x: 100 });
+
+	printf(CStr("Done\n"), 0);
+}
+
+pub struct Integer
+{
+	x i32;
+
+}
+

@@ -1,0 +1,8 @@
+module Main;
+
+using testLib.MyLib;
+
+fn Main()
+{
+	PrintNumbers(1, 2, 3);
+}

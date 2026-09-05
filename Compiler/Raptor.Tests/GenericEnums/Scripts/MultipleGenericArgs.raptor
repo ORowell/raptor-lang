@@ -1,0 +1,29 @@
+module Main;
+
+extern printf(str i8*, param1 i32, param2 i32);
+
+fn Main()
+{
+    v Vec2!<i32, i64> = Vec2!<i32, i64>::One { x: 10, y: 20 as i64 };
+	Print(v);
+
+	v2 Vec2!<i32, i64> = Vec2!<i32, i64>::Two { x: 30 as i64 };
+	Print(v2);
+}
+
+fn Print(v Vec2!<i32, i64>)
+{
+	switch ((v))
+	{
+		case .One(x, y):
+			printf(CStr("%d, %d\n"), x, y as i32);
+		case .Two(x):
+			printf(CStr("%d\n"), x as i32, 0);
+	}
+}
+
+enum Vec2!<T1, T2>
+{
+	One { x T1, y T2 },
+	Two { x T2 },
+}

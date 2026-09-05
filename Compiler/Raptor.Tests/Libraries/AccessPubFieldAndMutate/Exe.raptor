@@ -1,0 +1,13 @@
+module Main;
+
+using testLib.MyLib;
+
+extern printf(str i8*, param0 i32, param1 i32);
+
+fn Main()
+{
+	v Vec2 mut = Vec2 { X: 5, Y: 10 };
+	v.X = 4;
+	v.Y = 9;
+	printf(CStr("%d, %d\n"), v.X, v.Y);
+}

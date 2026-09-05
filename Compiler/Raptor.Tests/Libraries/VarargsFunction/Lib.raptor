@@ -1,0 +1,11 @@
+module testLib.MyLib;
+
+extern printf(str i8*, ...);
+
+export fn PrintNumbers(nums i32...)
+{
+	for (i in 0..len(&nums))
+	{
+		printf(CStr("%d\n"), nums[i]);
+	}
+}

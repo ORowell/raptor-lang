@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+	t Test mut = Test { X: 5 };
+	t.X++;
+
+	printf(CStr("%d"), t.X);
+}
+
+struct Test
+{
+	pub X i32;
+}

@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	x i32 = 2;
+	switch (x)
+	{
+		case 1:
+			printf(CStr("One\n"));
+		case 2:
+			printf(CStr("Two\n"));
+	}
+}

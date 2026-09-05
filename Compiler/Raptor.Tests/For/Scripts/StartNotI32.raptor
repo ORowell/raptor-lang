@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	for (i in false..5)
+	{
+		printf(CStr("%d"), i);
+	}
+
+	printf(CStr("Done"), 0);
+}

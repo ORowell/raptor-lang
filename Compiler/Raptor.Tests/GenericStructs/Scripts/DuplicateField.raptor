@@ -1,0 +1,13 @@
+module Main;
+
+struct Test!<T>
+{
+	x i32;
+	x i8*;
+}
+
+fn Main()
+{
+	test Test!<i32>;
+	test2 Test!<bool>;
+}

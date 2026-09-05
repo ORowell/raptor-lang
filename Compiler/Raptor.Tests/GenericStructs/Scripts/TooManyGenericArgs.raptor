@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{ 
+	x Test!<i32, i64, bool>;
+}
+
+struct Test!<T1, T2>
+{
+	x T1;
+	y T2;
+}

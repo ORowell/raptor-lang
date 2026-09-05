@@ -1,0 +1,11 @@
+module baseLib.BaseLib;
+
+export struct Test!<T>
+{
+	pub val T;
+}
+
+export fn MakeTest(val i32) Test!<i32>
+{
+	return Test!<i32> { val: val };
+}

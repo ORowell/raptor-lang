@@ -1,0 +1,17 @@
+module testLib.Other;
+
+export struct Wrapper!<T>
+{
+	pub val T;
+}
+
+export fn WrapInt(val i32) Wrapper!<i32>
+{
+	return Wrap!<i32>(val);
+}
+
+export fn Wrap!<T>(val T) Wrapper!<T>
+{
+	return Wrapper!<T> { val: val };
+}
+

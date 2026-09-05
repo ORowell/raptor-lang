@@ -1,0 +1,9 @@
+module Main;
+
+enum Test!<T> where Printable<i32>
+{
+	One,
+}
+
+constraint Printable<T>
+{}

@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+enum Test!<T>
+{
+	One = 1,
+	Two = 2,
+}
+
+fn Main()
+{
+	t Test!<i32> = Test!<i32>::Two;
+	printf(CStr("%d"), t as i32);
+}

@@ -1,0 +1,11 @@
+module Main;
+
+fn Hello!<T>() bool
+{
+	return 5;
+}
+
+fn Main()
+{
+	return;
+}

@@ -1,0 +1,12 @@
+module Main;
+
+fn Main()
+{}
+
+struct Wrapper
+{
+	get T Test!<i32>;
+}
+
+struct Test!<T>
+{}

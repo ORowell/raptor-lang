@@ -1,0 +1,7 @@
+module testLib.Other;
+
+export constraint Printable<T>
+{
+    fn Print(val T*);
+}
+

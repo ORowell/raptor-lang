@@ -1,0 +1,7 @@
+module testLib.MyLib;
+
+export enum Test
+{
+	One = 100,
+	Two = 200,
+}

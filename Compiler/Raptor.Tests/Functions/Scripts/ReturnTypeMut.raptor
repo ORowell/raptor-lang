@@ -1,0 +1,6 @@
+module Main;
+
+fn Test() i32 mut
+{
+	return 5;
+}

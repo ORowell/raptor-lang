@@ -1,0 +1,19 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32[3] = [1, 2, 3];
+
+	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(), globalAllocator: context.globalAllocator }
+	{
+		arr[-1];
+	}
+}
+
+fn GetPanicHandler() PanicHandler
+{
+	state i8 mut = 0 as i8;
+	return PanicHandler!<i8>(&state, __handlePanicDefault, PanicStrategy::Exit);
+}

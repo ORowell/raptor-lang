@@ -1,0 +1,8 @@
+module test.OtherOther;
+
+using test.Printing;
+
+pub struct Integer
+{
+	get x i32;
+}

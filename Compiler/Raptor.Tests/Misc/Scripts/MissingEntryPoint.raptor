@@ -1,0 +1,6 @@
+module Main;
+
+fn DoThing()
+{
+	// Stuff would probably go here.
+}

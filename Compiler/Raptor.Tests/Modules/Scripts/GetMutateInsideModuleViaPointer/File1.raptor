@@ -1,0 +1,9 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	t Test mut = Test { x: 1 };
+	Print(&t);
+}

@@ -1,0 +1,40 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	v Vec2 mut = Vec2 { x: 5, y: 10 };
+
+	v[0] = 6;
+	printf(CStr("%d\n"), v[0]);
+
+	v2 Vec2 = Vec2 { x: 1, y: 2 };
+	printf(CStr("%d\n"), v2[1]);
+}
+
+struct Vec2
+{
+	x i32;
+	y i32;
+}
+
+fn operator[](this Vec2*, i i32, forStore bool) i32*
+{
+	if (i == 0)
+	{
+		return &(this.x);
+	}
+
+	return &(this.y);
+}
+
+fn operator[](this Vec2 mut*, i i32, forStore bool) i32 mut*
+{
+	if (i == 0)
+	{
+		return &(this.x);
+	}
+
+	return &(this.y);
+}

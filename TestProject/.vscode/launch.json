@@ -1,0 +1,13 @@
+{
+    "configurations": [
+        {
+            "type": "cppvsdbg",
+            "request": "launch",
+            "name": "Launch",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/bin/test.exe",
+        }
+
+    ]
+}

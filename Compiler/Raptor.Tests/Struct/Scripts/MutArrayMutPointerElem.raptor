@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+	x i32 mut = 5;
+	y i32 mut = 10;
+	arr i32 mut*[2] mut = [&x, &y];
+	ptr i32 mut* = arr[0];
+	*ptr = 20;
+	result i32 mut* = arr[0];
+	printf(CStr("%d"), *result);
+}

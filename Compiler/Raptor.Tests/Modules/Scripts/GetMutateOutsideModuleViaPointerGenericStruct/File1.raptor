@@ -1,0 +1,12 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	t Test!<i32> mut = Test!<i32> { x: 2 };
+	ptr Test!<i32> mut* = &t;
+    ptr.x = ptr.x + 1;
+
+	Print(t);
+}

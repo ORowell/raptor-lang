@@ -1,0 +1,13 @@
+module libB.LibB;
+
+using baseLib.BaseLib;
+
+export fn GetFromB() Test!<i32>
+{
+	return MakeTest(2);
+}
+
+export fn ReadVal(t Test!<i32>) i32
+{
+	return t.val;
+}

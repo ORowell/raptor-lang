@@ -1,0 +1,10 @@
+module Main;
+
+using testLib.Lib;
+
+fn Main()
+{
+	arr i32[3] = [1, 2, 3];
+	slice i32[] = ToSlice(&arr);
+	PrintSlice(slice);
+}

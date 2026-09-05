@@ -1,0 +1,6 @@
+module testLib.Other;
+
+export struct Wrapper!<T>
+{
+	get val T;
+}

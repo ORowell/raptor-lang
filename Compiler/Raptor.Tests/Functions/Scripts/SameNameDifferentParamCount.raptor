@@ -1,0 +1,20 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	Print(1);
+	Print(2, 3);
+}
+
+fn Print(val i32)
+{
+	printf(CStr("%d\n"), val);
+}
+
+fn Print(val1 i32, val2 i32)
+{
+	printf(CStr("%d\n"), val1);
+	printf(CStr("%d\n"), val2);
+}

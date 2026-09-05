@@ -1,0 +1,12 @@
+module Main;
+
+using testLib.MyLib;
+
+fn Main()
+{
+	w Wrapper = NewWrapper();
+	iw IndirectWrapper = IndirectWrapper { W: &w };
+
+	Print(&(w.Vec));
+	Print(iw);
+}

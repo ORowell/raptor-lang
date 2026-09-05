@@ -1,0 +1,11 @@
+module testLib.Other;
+
+export enum Wrapper!<T>
+{
+	One { val T },
+}
+
+export fn Wrap(val i32) Wrapper!<i32>
+{
+	return Wrapper!<i32>::One { val: val };
+}

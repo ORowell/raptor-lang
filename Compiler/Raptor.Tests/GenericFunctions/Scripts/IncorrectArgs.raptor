@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn IdentityWithPrint!<T>(val T, toPrint i32) T
+{
+	printf(CStr("%d"), toPrint);
+	return val;
+}
+
+fn Main()
+{
+	IdentityWithPrint!<i32>(false, 5);
+	IdentityWithPrint!<i32>(5, true);
+	return;
+}

@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{
+	PrintType(typeof!<i32 mut*>());
+}
+

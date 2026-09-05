@@ -1,0 +1,144 @@
+﻿using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Modules;
+
+namespace Raptor.Compilation;
+
+public static class EntryPoint
+{
+    public static void GenerateEntryPoint(
+        LlvmInfo llvmInfo,
+        BuildState buildState,
+        IrBuilder builder,
+        CompileOptions compileOptions,
+        string moduleName,
+        string entryPointName,
+        string toCallName,
+        TypeRef expectedReturnType,
+        TypeRef[] inputArgs,
+        Func<IrBuilder, ValueRef, TypeRef[], TypeRef[], ValueRef, ModuleRegistry, ValueRef[]> getArgsToPass,
+        TypeRef[] expectedArgs,
+        TypeRef[]? backupExpectedArgs,
+        StringRepo stringRepo,
+        ModuleRegistry moduleRegistry)
+    {
+        Module module = moduleRegistry.Get(moduleName, false);
+        if (!module.Declared)
+        {
+            buildState.Add(LogRepo.MissingEntryPoint, $"Could not find entry point '{toCallName}' in module '{moduleName}'.");
+            return;
+        }
+
+        FunctionLookupResult toCall = module.GetInternalFunction(toCallName, expectedArgs, moduleRegistry);
+
+        if (toCall.Result == FunctionLookupResultType.NoMatch)
+        {
+            buildState.Add(LogRepo.MissingEntryPoint, $"Could not find entry point '{toCallName}' in module '{moduleName}'.");
+            return;
+        }
+        else if (backupExpectedArgs != null && toCall.Result == FunctionLookupResultType.IncorrectArgs)
+        {
+            toCall = module.GetInternalFunction(toCallName, backupExpectedArgs, moduleRegistry);
+        }
+
+        if (toCall.Result == FunctionLookupResultType.IncorrectArgs)
+        {
+            buildState.Add(LogRepo.MissingEntryPoint, "Invalid arguments for entry point");
+            return;
+        }
+
+        Function main = toCall.ExtractFunction();
+
+        if(main.ReturnType != expectedReturnType)
+        {
+            buildState.Add(LogRepo.MissingEntryPoint, $"Entry point must have return type '{expectedReturnType.DisplayString()}'.");
+            return;
+        }
+
+        ValueRef entryPoint = ValueRef.AddFunction(
+            llvmInfo,
+            entryPointName,
+            moduleRegistry.Primitives.Void,
+            inputArgs,
+            new ModuleName(string.Empty),
+            ExternSource.None,
+            true,
+            false,
+            moduleRegistry.Primitives);
+
+        builder.PositionBuilderAtEnd(entryPoint.AppendBasicBlock("entry"));
+
+        ValueRef context = Internals.CreateContext(
+            builder,
+            compileOptions.Name,
+            compileOptions.Version,
+            stringRepo,
+            moduleRegistry);
+
+        ValueRef[] args = getArgsToPass(builder, context, inputArgs, main.Args.Select(x => x.Type).ToArray(), entryPoint, moduleRegistry);
+        ValueRef result = main.Call(builder, args);
+
+        if (expectedReturnType == moduleRegistry.Primitives.Void)
+        {
+            builder.CreateRetVoid();
+        }
+        else
+        {
+            result.Return(builder);
+        }
+    }
+
+    public static ValueRef[] GetArgsForMain(
+        IrBuilder builder,
+        ValueRef context,
+        TypeRef[] entryPointArgs,
+        TypeRef[] toCallArgs,
+        ValueRef entryPoint,
+        ModuleRegistry moduleRegistry)
+    {
+        if(toCallArgs.Length == 1)
+        {
+            return [context];
+        }
+
+        Function func = moduleRegistry.BaseModule
+                .GetInternalFunction(
+                    "__extract_command_line_args",
+                    [moduleRegistry.Primitives.I32, moduleRegistry.Primitives.I8.PointerType().PointerType()],
+                    moduleRegistry)
+                .ExtractFunction();
+
+        ValueRef[] paramArr = entryPoint.GetParams(entryPointArgs);
+        ValueRef argsLength = paramArr[0];
+        ValueRef cArgs = paramArr[1];
+
+        return [context, func.Call(builder, [context, argsLength, cArgs])];
+    }
+
+    // Unused parameters are required for the signature to match the delegate type used in GenerateEntryPoint
+#pragma warning disable IDE0060 // Remove unused parameter
+    public static ValueRef[] GetArgsForOnSuccess(
+        IrBuilder builder,
+        ValueRef context,
+        TypeRef[] entryPointArgs,
+        TypeRef[] toCallArgs,
+        ValueRef entryPoint,
+        ModuleRegistry moduleRegistry)
+    {
+        ValueRef[] paramArr = entryPoint.GetParams(entryPointArgs);
+
+        return [context, paramArr[0].Load(builder)];
+    }
+
+    public static ValueRef[] GetArgsJustContext(
+        IrBuilder builder,
+        ValueRef context,
+        TypeRef[] entryPointArgs,
+        TypeRef[] toCallArgs,
+        ValueRef entryPoint,
+        ModuleRegistry moduleRegistry)
+    {
+        return [context];
+    }
+#pragma warning restore IDE0060 // Remove unused parameter
+}

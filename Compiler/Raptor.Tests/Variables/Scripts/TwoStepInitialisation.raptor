@@ -1,0 +1,10 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+	x i32;
+	x = 5;
+	printf(CStr("%d"), x);
+}

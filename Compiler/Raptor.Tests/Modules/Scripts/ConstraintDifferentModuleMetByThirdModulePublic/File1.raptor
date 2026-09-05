@@ -1,0 +1,15 @@
+module Main;
+
+using test.Other;
+using test.Other2;
+
+fn Main()
+{
+	w Wrapper!<i32> = Wrapper!<i32> { val: 6 };
+}
+
+struct Wrapper!<T> where Printable<T>
+{
+	val T;
+
+}

@@ -1,0 +1,31 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+struct Test1
+{
+	t Test2;
+	x i32;
+}
+
+struct Test2
+{
+	ptr i32*;
+	slice i32[];
+}
+
+fn Main()
+{
+	unsafe(Default)
+	{
+		test1 Test1 = default!<Test1>();
+
+		printf(CStr("x: %d\n"), test1.x);
+		printf(CStr("ptr: %d\n"), test1.t.ptr);
+		printf(CStr("slice: %d\n"), len(&test1.t.slice));
+
+		printf(CStr("%d\n"), default!<i32>());
+	}
+	
+	printf(CStr("Done\n"));
+}

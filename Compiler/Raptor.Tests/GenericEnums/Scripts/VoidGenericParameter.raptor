@@ -1,0 +1,11 @@
+module Main;
+
+fn Main()
+{
+	t Test!<void>;
+}
+
+enum Test!<T>
+{
+	One,
+}

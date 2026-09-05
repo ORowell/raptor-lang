@@ -1,0 +1,14 @@
+module Main;
+
+enum Bar
+{
+	One = 5,
+	Two { val i32 } = 10,
+	Three = 15,
+}
+
+fn Main()
+{
+	PrintType(typeof!<Bar>());
+}
+

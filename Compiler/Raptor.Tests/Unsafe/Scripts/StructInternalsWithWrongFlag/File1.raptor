@@ -1,0 +1,11 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	unsafe(Default)
+	{
+		t Test = Test { x: 5, y: 10 };
+	}
+}

@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	printf(Identity!<i8*>(CStr("Done")));
+}
+
+fn Identity!<T>(val T) T
+{
+	return val;
+}

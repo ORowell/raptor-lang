@@ -1,0 +1,31 @@
+module test.Other;
+
+pub constraint Printable<T>
+{
+    fn Print(val T*);
+}
+
+pub struct Test!<T> where Printable<T>
+{ 
+    pub val T;
+}
+
+pub enum TestWrapper!<T> where Printable<T>
+{
+    One { val Test!<T> },
+}
+
+pub fn GetTestWrapper!<T>(val T) TestWrapper!<T> where Printable<T>
+{
+    return TestWrapper!<T>::One { val: Test!<T>{ val: val } };
+}
+
+pub fn PrintWrapper!<T>(val TestWrapper!<T>*) where Printable<T>
+{
+    switch(val)
+    {
+        case .One(inner):
+            Print(&inner.val);
+    }
+}
+

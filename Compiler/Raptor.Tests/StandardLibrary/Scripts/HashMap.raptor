@@ -1,0 +1,87 @@
+module Main;
+
+using Raptor.Collections;
+
+extern printf(str i8*, ...);
+extern malloc(size i32) i8 mut*;
+
+struct AllocState
+{
+    allocCount i32;
+    freeCount i32;
+}
+
+fn CountingAlloc(action AllocatorAction, state AllocState mut*, numberOfBytes i32, toFree i8*) i8 mut*
+{
+    switch(action)
+    {
+        case .Alloc:
+            state.allocCount = state.allocCount + 1;
+            return malloc(numberOfBytes);
+        case .Free:
+            state.freeCount = state.freeCount + 1;
+            fake i8 mut = 0 as i8;
+            return &fake;
+        case .FreeAll:
+            fake i8 mut = 0 as i8;
+            return &fake;
+    }
+}
+
+fn Main()
+{
+    TestHashMap();
+
+    printf(CStr("HashMap tests passed\n"));
+}
+
+fn TestHashMap()
+{
+    map var mut = HashMap!<i32, i32>();
+
+    Add!<i32, i32>(&map, 1, 100);
+    Add!<i32, i32>(&map, 2, 200);
+
+    keyOne i32 = 1;
+    if(!Contains!<i32, i32>(&map, &keyOne))
+    {
+        panic "HashMap should contain key 1";
+    }
+
+    keyTwo i32 = 2;
+    if(!Contains!<i32, i32>(&map, &keyTwo))
+    {
+        panic "HashMap should contain key 2";
+    }
+
+    keyThree i32 = 3;
+    if(Contains!<i32, i32>(&map, &keyThree))
+    {
+        panic "HashMap should not contain key 3";
+    }
+
+    if(map[keyOne] != 100)
+    {
+        panic "HashMap value for key 1 should be 100";
+    }
+
+    if(map[keyTwo] != 200)
+    {
+        panic "HashMap value for key 2 should be 200";
+    }
+
+    // Verify that HashMap buckets/items are freed on scope exit.
+    freeState AllocState mut = AllocState { allocCount: 0, freeCount: 0 };
+    allocator Allocator mut = Allocator!<AllocState>(&freeState, CountingAlloc);
+    {
+        freeMap var mut = HashMap!<i32, i32>(allocator);
+        Add!<i32, i32>(&freeMap, 1, 100);
+        Add!<i32, i32>(&freeMap, 2, 200);
+        FreeHashMap!<i32, i32>(&freeMap);
+    }
+
+    if(freeState.freeCount <= 0)
+    {
+        panic "HashMap should issue Free calls on scope exit";
+    }
+}

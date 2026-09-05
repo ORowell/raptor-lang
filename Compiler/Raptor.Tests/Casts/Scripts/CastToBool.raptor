@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{
+	x i32 = 0;
+	y bool = x as bool;
+}

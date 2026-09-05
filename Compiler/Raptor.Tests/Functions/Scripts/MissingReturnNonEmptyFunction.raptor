@@ -1,0 +1,11 @@
+module Main;
+
+fn Hello() bool
+{
+	x bool = false;
+}
+
+fn Main()
+{
+	return;
+}

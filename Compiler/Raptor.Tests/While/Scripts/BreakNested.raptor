@@ -1,0 +1,28 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+	x i32 mut = 0;
+	y i32 mut = 0;
+
+	while (y < 3)
+	{
+		while (x < 5)
+		{
+			if (x == 3)
+			{
+				break;
+			}
+
+			printf(CStr("%d"), x);
+			x = x + 1;
+		}
+
+		printf(CStr("%d"), y);
+		y = y + 1;
+	}
+
+	printf(CStr("Done\n"), 0);
+}

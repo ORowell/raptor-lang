@@ -1,0 +1,27 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{ 
+	t1 Test!<i32> = GetTest(5);
+	t2 Test!<i64> = GetTest(6 as i64);
+
+	printf(CStr("%d\n"), t1.val);
+	printf(CStr("%d\n"), t2.val as i32);
+}
+
+fn GetTest(x i32) Test!<i32>
+{
+	return Test!<i32> { val: x };
+}
+
+struct Test!<T>
+{
+	val T;
+}
+
+fn GetTest(x i64) Test!<i64>
+{
+	return Test!<i64> { val: x };
+}

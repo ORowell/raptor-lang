@@ -1,0 +1,12 @@
+module Main;
+
+using testLib.MyLib;
+
+fn Main()
+{
+	unsafe(CallUnsafe)
+	{
+		x i32 = GetNumber();
+		Print(x);
+	}
+}

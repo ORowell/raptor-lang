@@ -1,0 +1,10 @@
+module Main;
+
+fn Main()
+{}
+
+fn Get() i32 mut*
+{
+	x i32 = 5;
+	return &x;
+}

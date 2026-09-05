@@ -1,0 +1,11 @@
+module Main;
+
+enum Test!<T>
+{
+	One
+}
+
+enum Test!<T>
+{
+	Two
+}

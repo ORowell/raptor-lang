@@ -1,0 +1,77 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn PrintBool(b bool)
+{
+	if (b)
+	{
+		printf(CStr("true\n"));
+	}
+	else
+	{
+		printf(CStr("false\n"));
+	}
+}
+
+fn PrintType(type Type*)
+{
+	printf(CStr(type.name));
+	printf(CStr("\n"));
+	printf(CStr(type.moduleName));
+	printf(CStr("\n"));
+	printf(CStr(type.fullName));
+	printf(CStr("\n"));
+	printf(CStr("%d\n"), type.accessModifier as i32);
+	printf(CStr("%d\n"), type.kind as i32);
+	printf(CStr("%d\n"), type.size);
+	PrintBool(type.isExported);
+	switch (type.kind)
+	{
+		case .Pointer(derefType, derefMut):
+			PrintType(derefType);
+			PrintBool(derefMut);
+		case .Struct(fields):
+			printf(CStr("%d\n"), len(&fields));
+			for (i in 0..len(&fields))
+			{
+				printf(CStr(fields[i].name));
+				printf(CStr("\n"));
+				PrintType(fields[i].type);
+				printf(CStr("%d\n"), fields[i].access as i32);
+			}
+		case .Enum(variants):
+			printf(CStr("%d\n"), len(&variants));
+			for (i in 0..len(&variants))
+			{
+				printf(CStr(variants[i].name));
+				printf(CStr("\n"));
+				printf(CStr("%d\n"), variants[i].value);
+				printf(CStr("%d\n"), len(&(variants[i].fields)));
+				for (j in 0..len(&(variants[i].fields)))
+				{
+					printf(CStr(variants[i].fields[j].name));
+					printf(CStr("\n"));
+					PrintType(variants[i].fields[j].type);
+					printf(CStr("%d\n"), variants[i].fields[j].access as i32);
+				}
+			}
+		case .Array(elementType, count, elementMut):
+			PrintType(elementType);
+			printf(CStr("%d\n"), count);
+			PrintBool(elementMut);
+		case .Slice(elementType, elementMut):
+			PrintType(elementType);
+			PrintBool(elementMut);
+		case .Function(returnType, args, isVarArgs):
+			PrintType(returnType);
+			printf(CStr("%d\n"), len(&args));
+			for (i in 0..len(&args))
+			{
+				argType Type* = args[i];
+				PrintType(argType);
+			}
+			PrintBool(isVarArgs);
+		default: {}
+	}
+}

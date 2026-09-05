@@ -1,0 +1,21 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn unsafe Run()
+{
+	printf(CStr("Running.\n"));
+}
+
+fn Main()
+{
+	unsafe(CallUnsafe, PointerCast, Default)
+	{
+		Run();
+
+		x i32 = default!<i32>();
+		ptr i32* = &x;
+		castPtr i8* = ptr as i8*;
+		printf(CStr("%d\n"), *castPtr as i32);
+	}
+}

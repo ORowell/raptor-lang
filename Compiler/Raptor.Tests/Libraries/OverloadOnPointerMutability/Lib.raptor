@@ -1,0 +1,13 @@
+module testLib.Lib;
+
+extern printf(str i8*);
+
+export fn DoThing(x i32*)
+{
+	printf(CStr("i32*\n"));
+}
+
+export fn DoThing(x i32 mut*)
+{
+	printf(CStr("i32 mut*\n"));
+}

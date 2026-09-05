@@ -1,0 +1,18 @@
+module testLib.Other;
+
+extern printf(str i8*, param i32);
+
+export enum Wrapper!<T>
+{
+	One { val T },
+}
+
+fn GetNumber() i32
+{
+    return 42;
+}
+
+export fn Print(str i8*, param i32)
+{
+	printf(str, param);
+}

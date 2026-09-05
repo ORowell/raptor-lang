@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{
+	b bool = true;
+	bitNot(b);
+}

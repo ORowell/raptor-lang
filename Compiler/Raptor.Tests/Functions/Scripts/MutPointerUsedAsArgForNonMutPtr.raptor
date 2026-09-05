@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	x i32 mut = 5;
+	ptr i32 mut* = &x;
+	DoThing(ptr);
+}
+
+fn DoThing(x i32*)
+{
+	printf(CStr("%d"), *x);
+}

@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn PrintAll(args i32...)
+{
+	for (i in 0..len(&args))
+	{
+		printf(CStr("%d\n"), args[i]);
+	}
+}
+
+fn Main()
+{
+	PrintAll(1, 2, 3);
+}

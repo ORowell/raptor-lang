@@ -1,0 +1,96 @@
+﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.CodeGen.Abstractions;
+using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Modules;
+using Raptor.Compilation.Variables;
+
+namespace Raptor.Compilation.CodeGen;
+
+public class StructInitCodeGen : ICodeGen
+{
+    private readonly Struct _struct;
+    private readonly FieldInit[] _fields;
+
+    private readonly string _variableName;
+    private readonly BuildState _buildState;
+
+    public StructInitCodeGen(Struct @struct, FieldInit[] fields, string variableName, BuildState buildState)
+    {
+        _struct = @struct;
+        _fields = fields;
+        _variableName = variableName;
+        _buildState = buildState;
+    }
+
+    public ValueRef CodeGen(CodeGenContext context)
+    {
+        context.Builder.EmitLocation(_buildState.Location, context.DebugScope);
+
+        if (!context.Scope.ContainsVariable(_variableName))
+        {
+            context.Scope.AddVariable(_variableName, _buildState);
+        }
+
+        Variable var = context.Scope[_variableName];
+        if (var.Ptr != null)
+        {
+            return var.Ptr.Load(context.Builder);
+        }
+
+        Struct @struct = _struct;
+
+        ValueRef alloca = @struct.Type.Alloca(context.Builder, _variableName);
+
+        for (uint i = 0; i < @struct.Fields.Length; i++)
+        {
+            StructField field = @struct.Fields[i];
+
+            ICodeGen expr = _fields.First(x => x.Name == field.Name).Value;
+            ValueRef val = expr.CodeGen(context);
+
+            ValueRef fieldGep = alloca.StructGep(context.Builder, i, field.Type);
+            fieldGep.Store(context.Builder, val);
+        }
+
+        context.Scope[_variableName].Ptr = alloca;
+
+        return alloca.Load(context.Builder);
+    }
+
+    public ValueRef? GetAddress(CodeGenContext context)
+    {
+        if (!context.Scope.ContainsVariable(_variableName) || context.Scope[_variableName].Ptr == null)
+        {
+            CodeGen(context);
+        }
+
+        return context.Scope[_variableName].Ptr;
+    }
+
+    public TypeRef Type(AnalysisContext context)
+    {
+        return _struct.Type;
+    }
+
+    public VariableInfo? GetVarInfo(AnalysisContext context)
+    {
+        // This is just to handle error scenarios, where we exit before creating the value
+        if (!context.VarInfos.Contains(_variableName))
+        {
+            return null;
+        }
+
+        return context.VarInfos.Get(_variableName);
+    }
+
+
+    public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext) => null;
+
+    public bool Returns(Primitives primitives) => false;
+
+    public bool Branches(Primitives primitives) => false;
+
+    public bool IsAddressable() => true;
+}

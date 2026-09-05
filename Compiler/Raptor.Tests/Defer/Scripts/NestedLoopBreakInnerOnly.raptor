@@ -1,0 +1,31 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+    outer i32 mut = 0;
+    while(outer < 2)
+    {
+        outerSnapshot i32 = outer;
+        defer printf(CStr("outer defer %d\n"), outerSnapshot);
+
+        inner i32 mut = 0;
+        while(inner < 3)
+        {
+            inner++;
+            innerSnapshot i32 = inner;
+            defer printf(CStr("inner defer %d-%d\n"), outerSnapshot, innerSnapshot);
+
+            if(inner == 2)
+            {
+                break;
+            }
+
+            printf(CStr("inner body %d-%d\n"), outerSnapshot, innerSnapshot);
+        }
+
+        printf(CStr("after inner %d\n"), outerSnapshot);
+        outer++;
+    }
+}

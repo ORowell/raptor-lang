@@ -1,0 +1,12 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32 mut[] = AllocArr!<i32>(0);
+	printf(CStr("%d\n"), len(&arr));
+	FreeArr!<i32>(arr);
+	printf(CStr("done\n"), 0);
+}
+

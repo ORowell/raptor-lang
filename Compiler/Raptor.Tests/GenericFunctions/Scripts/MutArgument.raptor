@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{}
+
+fn DoThing!<T>(x T mut)
+{}

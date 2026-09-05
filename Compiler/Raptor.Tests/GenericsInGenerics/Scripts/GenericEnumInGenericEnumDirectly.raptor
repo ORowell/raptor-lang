@@ -1,0 +1,31 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+enum Test1!<T>
+{
+	One { val Test2!<i32>, val2 T }
+}
+
+enum Test2!<T>
+{
+	Two { val T }
+}
+
+fn Main()
+{
+	test2 Test2!<i32> = Test2!<i32>::Two { val: 25 };
+	test1 Test1!<i32> = Test1!<i32>::One { val: test2, val2: 26 };
+
+	switch (test1)
+	{
+		case .One(val, val2):
+			switch (val)
+			{
+				case .Two(innerVal):
+					printf(CStr("%d\n"), innerVal);
+			}
+
+			printf(CStr("%d\n"), val2);
+	}
+}

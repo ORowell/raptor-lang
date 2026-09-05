@@ -1,0 +1,18 @@
+module test.Other;
+
+extern printf(str i8*, param i32);
+
+pub fn Drop!<T>(val T)
+{
+    Print(CStr("Here's an arbitrary number: %d\n"), GetNumber());
+}
+
+fn GetNumber() i32
+{
+    return 42;
+}
+
+pub fn Print(str i8*, param i32)
+{
+	printf(str, param);
+}

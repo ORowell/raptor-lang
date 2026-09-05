@@ -1,0 +1,9 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	Run();
+	Print(CStr("Done\n"));
+}

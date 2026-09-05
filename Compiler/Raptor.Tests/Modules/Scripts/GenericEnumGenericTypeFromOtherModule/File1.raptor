@@ -1,0 +1,22 @@
+module Main;
+
+using test.Other;
+using test.OtherOther;
+using test.Printing;
+
+fn Main()
+{
+	w Wrapper!<Integer> = Wrapper!<Integer>::One { val: Integer { x: 100 }};
+
+	Print(w);
+	Print(CStr("Done\n"), 0);
+}
+
+fn Print(w Wrapper!<Integer>)
+{
+	switch (w)
+	{
+		case .One(val):
+			Print(CStr("Integer value: %d\n"), val.x);
+	}
+}

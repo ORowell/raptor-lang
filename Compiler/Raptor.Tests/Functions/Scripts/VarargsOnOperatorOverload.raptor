@@ -1,0 +1,11 @@
+module Main;
+
+struct Test
+{
+	x i32;
+
+	fn operator+(lhs Test*, rhs Test*, extra i32...) Test
+	{
+		return Test { x: lhs.x + rhs.x };
+	}
+}

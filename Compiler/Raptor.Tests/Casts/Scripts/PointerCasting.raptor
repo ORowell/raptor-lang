@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	unsafe(PointerCast)
+	{
+		x i32 = 1000;
+		ptr i32* = &x;
+		castPtr i8* = ptr as i8*;
+		printf(CStr("%d"), *castPtr as i32);
+	}
+}

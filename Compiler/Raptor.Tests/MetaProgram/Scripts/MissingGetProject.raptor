@@ -1,0 +1,11 @@
+module Main;
+
+using Meta;
+
+fn OnSuccess(buildLogs BuildLog[])
+{
+}
+
+fn OnFailure(buildLogs BuildLog[])
+{
+}

@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+    v Vec2!<i32> = Vec2!<i32>{ x: 1, y: 2 };
+    ptr Vec2!<i32>* = &v;
+    ptr.x = ptr.x + 1;
+}
+
+struct Vec2!<T>
+{
+    x T;
+    y T;
+}

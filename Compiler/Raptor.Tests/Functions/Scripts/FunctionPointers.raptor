@@ -1,0 +1,51 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	func fn!<i32, void> = Get(true);
+	func(1);
+
+	t Test = Test { func: func };
+	t.func(2);
+
+	Get(false)(3);
+
+	double fn!<i32, i32> = Double;
+	Get(true)(double(4));
+}
+
+struct Test
+{
+	func fn!<i32, void>;
+}
+
+
+fn Get(b bool) fn!<i32, void>
+{
+	if (b)
+	{
+		return Print;
+	}
+	else
+	{
+		return PrintTwice;
+	}
+}
+
+fn Double(x i32) i32
+{
+	return x * 2;
+}
+
+fn Print(x i32)
+{
+	printf(CStr("%d\n"), x);
+}
+
+fn PrintTwice(x i32)
+{
+	printf(CStr("%d\n"), x);
+	printf(CStr("%d\n"), x);
+}

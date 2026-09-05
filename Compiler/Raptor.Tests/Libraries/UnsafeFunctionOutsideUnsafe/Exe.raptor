@@ -1,0 +1,8 @@
+module Main;
+
+using testLib.MyLib;
+
+fn Main()
+{
+	x i32 = GetNumber();
+}

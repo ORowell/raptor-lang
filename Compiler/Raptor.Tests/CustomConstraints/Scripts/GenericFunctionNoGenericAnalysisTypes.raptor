@@ -1,0 +1,7 @@
+module Main;
+
+fn Test!<T>() where Printable<i32>
+{}
+
+constraint Printable<T>
+{}

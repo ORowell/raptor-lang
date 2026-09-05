@@ -1,0 +1,13 @@
+module Main;
+
+fn Main()
+{
+    t Test!<i32> = Test!<i32>{ x: 5 };
+    t.y;
+}
+
+
+struct Test!<T>
+{
+    x T;
+}

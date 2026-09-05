@@ -1,0 +1,28 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	Print(CStr("Hola!\n"));
+}
+
+fn Print(str i8*)
+{
+	PrintMyString(MyString { data: str });
+}
+
+pub struct MyString
+{
+	pub data i8*;
+}
+
+pub fn Add(x i32, y i32) i32
+{
+	return x + y;
+}
+
+pub fn Identity!<T>(val T) T
+{
+	return val;
+}

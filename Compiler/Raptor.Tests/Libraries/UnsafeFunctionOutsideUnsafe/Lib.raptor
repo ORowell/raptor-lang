@@ -1,0 +1,8 @@
+module testLib.MyLib;
+
+extern printf(str i8*, param0 i32);
+
+export fn unsafe GetNumber() i32
+{
+	return 5;
+}

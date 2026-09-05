@@ -1,0 +1,4 @@
+module test.Other;
+
+pub fn Func!<T>(val T)
+{}

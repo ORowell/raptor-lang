@@ -1,0 +1,11 @@
+module baseLib.BaseLib;
+
+export struct Value
+{
+	pub x i32;
+}
+
+export fn GetValue() Value
+{
+	return Value { x: 10 };
+}

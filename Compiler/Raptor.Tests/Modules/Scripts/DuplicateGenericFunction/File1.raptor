@@ -1,0 +1,10 @@
+module Main;
+
+fn Func!<T>(val T)
+{}
+
+fn Func!<T>(val T)
+{}
+
+fn Main()
+{}

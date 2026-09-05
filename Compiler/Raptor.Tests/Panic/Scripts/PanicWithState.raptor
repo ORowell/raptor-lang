@@ -1,0 +1,28 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	panicState PanicState mut = PanicState { prefaceMessage: "Preface message: " };
+	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(&panicState), globalAllocator: context.globalAllocator }
+	{
+		panic "PanicWithState";
+	}
+}
+
+fn GetPanicHandler(panicState PanicState mut*) PanicHandler
+{
+	return PanicHandler!<PanicState>(panicState, PrintPanic, PanicStrategy::Exit);
+}
+
+fn PrintPanic(state PanicState mut*, ex Exception*)
+{
+	printf(CStr(state.prefaceMessage));
+	printf(CStr(ex.message));
+}
+
+struct PanicState
+{
+	prefaceMessage string;
+}

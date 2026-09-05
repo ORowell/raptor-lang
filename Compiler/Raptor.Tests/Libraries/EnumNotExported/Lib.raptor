@@ -1,0 +1,12 @@
+module testLib.MyLib;
+
+extern printf(str i8*, param1 i32, param2 i32);
+
+pub enum Test
+{
+	One,
+	Two,
+}
+
+export fn DoNothing()
+{}

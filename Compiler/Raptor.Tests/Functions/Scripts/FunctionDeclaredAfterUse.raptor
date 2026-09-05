@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	Print("Done");
+}
+
+fn Print(str string)
+{
+	printf(CStr(str));
+}

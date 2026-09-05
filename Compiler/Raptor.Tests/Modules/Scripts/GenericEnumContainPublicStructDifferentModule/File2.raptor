@@ -1,0 +1,6 @@
+module test.Other;
+
+pub struct MyStruct
+{
+	get x i32;
+}

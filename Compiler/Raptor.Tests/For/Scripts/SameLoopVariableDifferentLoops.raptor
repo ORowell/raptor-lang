@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	for (i in 0..3)
+	{
+		printf(CStr("%d"), i);
+	}
+
+	for (i in 0..3)
+	{
+		printf(CStr("%d"), i*2);
+	}
+}

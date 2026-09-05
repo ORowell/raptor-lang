@@ -1,0 +1,8 @@
+module topLib.TopLib;
+
+using middleLib.MiddleLib;
+
+export fn AddFive() i32
+{
+	return AddTen() + 5;
+}

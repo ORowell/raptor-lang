@@ -1,0 +1,17 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn PrintValue!<T>(val T, extra i32...)
+{
+	for (i in 0..len(&extra))
+	{
+		printf(CStr("%d\n"), extra[i]);
+	}
+}
+
+fn Main()
+{
+	PrintValue!<i32>(5, 1, 2, 3);
+}
+

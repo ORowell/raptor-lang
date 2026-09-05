@@ -1,0 +1,4 @@
+module testLib.Other;
+
+export fn Drop!<T>(val T)
+{}

@@ -1,0 +1,13 @@
+module Main;
+
+using testLib.Lib;
+
+fn Main()
+{
+	x i32 mut = 5;
+	ptr i32* = &x;
+	ptr2 i32 mut* = &x;
+
+	DoThing(ptr);
+	DoThing(ptr2);
+}

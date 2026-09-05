@@ -1,0 +1,14 @@
+module Main;
+
+fn Main()
+{
+}
+
+enum Test!<T> where Printable<T, T>
+{
+    One
+}
+
+constraint Printable<U>
+{
+}

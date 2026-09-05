@@ -1,0 +1,18 @@
+module __internal_base_module;
+
+export enum Result!<T, E>
+{
+    Ok { val T },
+    Error { err E },
+}
+
+export fn Require!<T, E>(maybe Result!<T, E>, error string) T
+{
+    switch (maybe)
+    {
+        case .Ok(val):
+            return val;
+        case .Error(err):
+            panic error;
+    }
+}

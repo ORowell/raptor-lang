@@ -1,0 +1,95 @@
+module Main;
+
+using Raptor.Collections;
+
+extern printf(str i8*, ...);
+extern malloc(size i32) i8 mut*;
+
+struct AllocState
+{
+    allocCount i32;
+    freeCount i32;
+}
+
+fn CountingAlloc(action AllocatorAction, state AllocState mut*, numberOfBytes i32, toFree i8*) i8 mut*
+{
+    switch(action)
+    {
+        case .Alloc:
+            state.allocCount = state.allocCount + 1;
+            return malloc(numberOfBytes);
+        case .Free:
+            state.freeCount = state.freeCount + 1;
+            fake i8 mut = 0 as i8;
+            return &fake;
+        case .FreeAll:
+            fake i8 mut = 0 as i8;
+            return &fake;
+    }
+}
+
+fn Main()
+{
+    TestLinkedList();
+
+    printf(CStr("LinkedList tests passed\n"));
+}
+
+fn TestLinkedList()
+{
+    list var mut = LinkedList!<i32>();
+
+    Add!<i32>(&list, 10);
+    Add!<i32>(&list, 20);
+    Add!<i32>(&list, 30);
+
+    containsVal i32 = 10;
+    if(!Contains!<i32>(&list, &containsVal))
+    {
+        panic "LinkedList should contain 10";
+    }
+
+    missingVal i32 = 99;
+    if(Contains!<i32>(&list, &missingVal))
+    {
+        panic "LinkedList should not contain 99";
+    }
+
+    sum i32 mut = 0;
+    it var mut = GetIterator!<i32>(&list);
+    current Maybe!<i32 mut*> mut;
+    while(true)
+    {
+        current = Next!<i32>(&it);
+
+        switch(current)
+        {
+            case .None:
+                break;
+            case .Some(item):
+                sum += *item;
+        }
+    }
+
+    if(sum != 60)
+    {
+        panic "LinkedList iterator sum should be 60";
+    }
+
+    // Verify that LinkedList nodes are freed on scope exit.
+    freeState AllocState mut = AllocState { allocCount: 0, freeCount: 0 };
+    allocator Allocator mut = Allocator!<AllocState>(&freeState, CountingAlloc);
+    {
+        freeList var mut = LinkedList!<i32>(allocator);
+        Add!<i32>(&freeList, 1);
+        Add!<i32>(&freeList, 2);
+        Add!<i32>(&freeList, 3);
+        FreeLinkedList!<i32>(&freeList);
+    }
+
+    if(freeState.freeCount <= 0)
+    {
+        panic "LinkedList should issue Free calls on scope exit";
+    }
+}
+

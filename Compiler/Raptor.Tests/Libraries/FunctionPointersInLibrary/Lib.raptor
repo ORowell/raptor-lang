@@ -1,0 +1,21 @@
+module testLib.Lib;
+
+export struct DoThing
+{
+	pub val fn!<Integer, i32>;
+}
+
+export struct Integer
+{
+	pub x i32;
+}
+
+export fn GetPrintInteger() fn!<Integer, i32>
+{
+	return ExtractInteger;
+}
+
+fn ExtractInteger(integer Integer) i32
+{
+	return integer.x;
+}

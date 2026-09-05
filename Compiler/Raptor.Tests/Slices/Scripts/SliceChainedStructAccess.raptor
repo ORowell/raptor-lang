@@ -1,0 +1,24 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr Outer[3] = [Outer { x: Inner { y: 10 } }, Outer { x: Inner { y: 20 } }, Outer { x: Inner { y: 30 } }];
+	slice Outer[] = arr[:];
+
+	for (i in 0..len(&slice))
+	{
+		printf(CStr("%d\n"), slice[i].x.y);
+	}
+}
+
+struct Inner
+{
+	y i32;
+}
+
+struct Outer
+{
+	x Inner;
+}

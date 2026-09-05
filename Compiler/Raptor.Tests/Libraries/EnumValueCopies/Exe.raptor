@@ -1,0 +1,23 @@
+module Main;
+
+using testLib.Lib;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	t Test = Test::One { x: 5 };
+	t2 Test = t;
+	
+	Print(t);
+	Print(t2);
+}
+
+fn Print(t Test)
+{
+	switch (t)
+	{
+		case .One(val):
+			printf(CStr("%d\n"), val);
+	}
+}

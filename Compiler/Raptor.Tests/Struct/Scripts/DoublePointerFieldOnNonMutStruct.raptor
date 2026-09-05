@@ -1,0 +1,21 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+	x i32 mut = 5;
+	inner i32 mut* mut = &x;
+	c Container = Container{ data: &inner };
+	outerPtr i32 mut* mut* = c.data;
+	innerPtr i32 mut* = *outerPtr;
+	*innerPtr = 10;
+	resultOuter i32 mut* mut* = c.data;
+	resultInner i32 mut* = *resultOuter;
+	printf(CStr("%d"), *resultInner);
+}
+
+struct Container
+{
+	data i32 mut* mut*;
+}

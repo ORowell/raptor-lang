@@ -1,0 +1,8 @@
+module testLib.Other;
+
+fn Run!<T>()
+{}
+
+// So the module exists in the exe
+export fn A()
+{}

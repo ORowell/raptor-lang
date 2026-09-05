@@ -1,0 +1,30 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	x Wrapper!<i32> = Get();
+}
+
+struct Wrapper!<T> where Printable<T>
+{
+	val T;
+}
+
+fn Get() Wrapper!<i32>
+{
+	x Wrapper!<i32> = Wrapper!<i32> { val: 6 };
+	Print(&(x.val));
+	return x;
+}
+
+constraint Printable<U>
+{
+	fn Print(val U*);
+}
+
+fn Print(val i32*)
+{
+	printf(CStr("%d\n"), *val);
+}

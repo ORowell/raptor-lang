@@ -1,0 +1,20 @@
+module test.Other;
+
+extern printf(str i8*, param i32);
+
+pub struct Test!<T>
+{
+    get x T;
+}
+
+pub fn NewTest(x i32) Test!<i32>
+{
+    t Test!<i32> mut = Test!<i32> { x: x };
+    t.x = t.x + 1;
+    return t;
+}
+
+pub fn Print(t Test!<i32>*)
+{
+    printf(CStr("%d\n"), t.x);
+}

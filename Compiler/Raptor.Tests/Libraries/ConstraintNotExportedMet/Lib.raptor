@@ -1,0 +1,10 @@
+module testLib.Other;
+
+constraint Printable<T>
+{
+    fn Print(val T*);
+}
+
+// So the module exists in the exe
+export fn A()
+{}

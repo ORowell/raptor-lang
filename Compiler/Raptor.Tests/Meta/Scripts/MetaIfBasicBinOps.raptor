@@ -1,0 +1,17 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	#if (1 + 2 == 3)
+	{
+		str string = "Hello\n";
+	}
+	#else
+	{
+		str string = "World\n";
+	}
+
+	printf(CStr(str));
+}

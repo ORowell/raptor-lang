@@ -1,0 +1,18 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+    x i32 mut = 1;
+
+    defer printf(CStr("A %d\n"), x);
+
+    defer
+    {
+        x = x + 10;
+        printf(CStr("B %d\n"), x);
+    }
+
+    defer printf(CStr("C %d\n"), x);
+}

@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Sum(x i32, y i32) i32
+{
+	return x + y;
+}
+
+fn Main()
+{
+	printf(CStr("%d"), Sum(1, 2));
+	
+	return;
+}

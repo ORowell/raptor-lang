@@ -1,0 +1,12 @@
+module Main;
+
+fn Main()
+{
+    t Test = Test{ x: 5 };
+}
+
+struct Test
+{
+    x i32;
+    y i32;
+}

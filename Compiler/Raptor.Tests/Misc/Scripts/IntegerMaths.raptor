@@ -1,0 +1,21 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	x i32 = -5;
+	y i32 = -x;
+
+	printf(CStr("%d\n"), x);
+	printf(CStr("%d\n"), y);
+
+	z i32 = -y * -(-2) + (42 / 2 - 7) * 2;
+	printf(CStr("%d\n"), z);
+
+	min i32 = -2147483648;
+	printf(CStr("%d\n"), min - 1);
+
+	max i32 = 2147483647;
+	printf(CStr("%d\n"), max + 1);
+}

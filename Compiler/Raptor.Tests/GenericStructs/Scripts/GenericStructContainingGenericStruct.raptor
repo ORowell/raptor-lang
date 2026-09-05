@@ -1,0 +1,31 @@
+module Main;
+
+extern printf(str i8*, param1 i32, param2 i32);
+
+fn Main()
+{
+    v Vec2!<i32> = Vec2!<i32> { x: 10, y: 20 };
+    w Wrapper!<Vec2!<i32>> = Wrapper!<Vec2!<i32>> { vec: v };
+    PrintWrapper(w);
+}
+
+fn PrintWrapper(w Wrapper!<Vec2!<i32>>)
+{
+    PrintVec(w.vec);
+}
+
+fn PrintVec(v Vec2!<i32>)
+{
+    printf(CStr("%d, %d"), v.x, v.y);
+}
+
+struct Wrapper!<T>
+{
+    vec T;
+}
+
+struct Vec2!<T>
+{
+    x T;
+    y T;
+}

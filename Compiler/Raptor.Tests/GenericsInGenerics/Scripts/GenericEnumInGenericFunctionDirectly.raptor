@@ -1,0 +1,48 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	t Test!<i32> = Test!<i32>::One { val: 51 };
+
+	x Marker = Identity!<Marker>(Marker{}, &t);
+	switch (t)
+	{
+		case .One(v):
+			printf(CStr("%d\n"), v);
+	}
+
+	Drop!<Marker>(x, &t);
+
+	printf(CStr("Done\n"), 0);
+}
+
+fn Identity!<T>(val1 T, val2 Test!<i32>*) T
+{
+	switch (*val2)
+	{
+		case .One(v):
+			printf(CStr("Identity: %d\n"), v);
+	}
+	return val1;
+}
+
+fn Drop!<T>(val1 T, val2 Test!<i32>*)
+{
+	switch (*val2)
+	{
+		case .One(v):
+			printf(CStr("Drop: %d\n"), v);
+	}
+}
+
+enum Test!<T>
+{
+	One { val T }
+}
+
+struct Marker
+{
+}
+

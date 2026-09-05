@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	x bool = false;
+	switch (x)
+	{
+		case true:
+			printf(CStr("One\n"));
+		default:
+			printf(CStr("Something else\n"));
+	}
+}

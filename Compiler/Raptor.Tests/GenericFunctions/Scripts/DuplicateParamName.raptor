@@ -1,0 +1,4 @@
+module Main;
+
+fn Run!<T>(x T, x T)
+{}

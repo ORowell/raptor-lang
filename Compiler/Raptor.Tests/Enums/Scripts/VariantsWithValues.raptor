@@ -1,0 +1,31 @@
+module Main;
+
+extern printf(str i8*, param1 i32, param2 i32, param3 i32);
+
+enum Test
+{
+	One { A i32, B i32, C i32 } = 4,
+	Two { Val i32 } = 5,
+}
+
+fn Main()
+{
+	test Test = Test::One { A: 1, B: 2, C: 3 };
+	Print(&test);
+	printf(CStr("%d\n"), test as i32, 0, 0);
+
+	test2 Test = Test::Two { Val: 4 };
+	Print(&test2);
+	printf(CStr("%d\n"), test2 as i32, 0, 0);
+}
+
+fn Print(t Test*)
+{
+	switch (*t)
+	{
+		case .One(a, b, c):
+			printf(CStr("%d, %d, %d\n"), a, b, c);
+		case .Two(val):
+			printf(CStr("%d\n"), val, 0, 0);
+	}
+}

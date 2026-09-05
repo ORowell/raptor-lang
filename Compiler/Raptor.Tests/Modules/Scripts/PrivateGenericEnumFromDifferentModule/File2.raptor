@@ -1,0 +1,8 @@
+module test.Other;
+
+// Nothing actually in here
+
+enum MyEnum!<T>
+{
+	One,
+}

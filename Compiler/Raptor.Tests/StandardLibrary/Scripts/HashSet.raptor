@@ -1,0 +1,84 @@
+module Main;
+
+using Raptor.Collections;
+
+extern printf(str i8*, ...);
+extern malloc(size i32) i8 mut*;
+
+struct AllocState
+{
+    allocCount i32;
+    freeCount i32;
+}
+
+fn CountingAlloc(action AllocatorAction, state AllocState mut*, numberOfBytes i32, toFree i8*) i8 mut*
+{
+    switch(action)
+    {
+        case .Alloc:
+            state.allocCount = state.allocCount + 1;
+            return malloc(numberOfBytes);
+        case .Free:
+            state.freeCount = state.freeCount + 1;
+            fake i8 mut = 0 as i8;
+            return &fake;
+        case .FreeAll:
+            fake i8 mut = 0 as i8;
+            return &fake;
+    }
+}
+
+fn Main()
+{
+    TestHashSet();
+
+    printf(CStr("HashSet tests passed\n"));
+}
+
+fn TestHashSet()
+{
+    set var mut = HashSet!<i32>();
+
+    Add!<i32>(&set, 5);
+    Add!<i32>(&set, 5);
+    Add!<i32>(&set, 9);
+
+    five i32 = 5;
+    if(!Contains!<i32>(&set, &five))
+    {
+        panic "HashSet should contain 5";
+    }
+
+    nine i32 = 9;
+    if(!Contains!<i32>(&set, &nine))
+    {
+        panic "HashSet should contain 9";
+    }
+
+    fortyTwo i32 = 42;
+    if(Contains!<i32>(&set, &fortyTwo))
+    {
+        panic "HashSet should not contain 42";
+    }
+
+    if(set.count != 2)
+    {
+        panic "HashSet should have count 2 after duplicate add";
+    }
+
+    // Verify that HashSet buckets/items are freed on scope exit.
+    freeState AllocState mut = AllocState { allocCount: 0, freeCount: 0 };
+    allocator Allocator mut = Allocator!<AllocState>(&freeState, CountingAlloc);
+    {
+        freeSet var mut = HashSet!<i32>(allocator);
+        Add!<i32>(&freeSet, 5);
+        Add!<i32>(&freeSet, 5);
+        Add!<i32>(&freeSet, 9);
+        FreeHashSet!<i32>(&freeSet);
+    }
+
+    if(freeState.freeCount <= 0)
+    {
+        panic "HashSet should issue Free calls on scope exit";
+    }
+}

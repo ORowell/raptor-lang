@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{
+	x i32 = 5;
+	y i16 = x as 5;
+}

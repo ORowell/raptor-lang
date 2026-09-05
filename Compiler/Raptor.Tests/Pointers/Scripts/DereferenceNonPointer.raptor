@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{
+	ptr i32 = 5;
+	*ptr;
+}

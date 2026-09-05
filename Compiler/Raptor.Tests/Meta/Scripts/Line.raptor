@@ -1,0 +1,9 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	line i32 = #line;
+	printf(CStr("%d"), line);
+}

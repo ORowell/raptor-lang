@@ -1,0 +1,9 @@
+module Main;
+
+fn Main()
+{
+	#if (typeof!<i32>().size == 4)
+	{
+	}
+}
+

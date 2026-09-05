@@ -1,0 +1,6 @@
+module Main;
+
+fn Main()
+{
+	arr void[1];
+}

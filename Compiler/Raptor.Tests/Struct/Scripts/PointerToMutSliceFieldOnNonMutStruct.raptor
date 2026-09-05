@@ -1,0 +1,21 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+	arr i32[3] mut = [10, 20, 30];
+	slice i32 mut[] mut = arr[:];
+	c Container = Container{ data: &slice };
+	slicePtr i32 mut[] mut* = c.data;
+	s i32 mut[] = *slicePtr;
+	s[0] = 5;
+	resultPtr i32 mut[] mut* = c.data;
+	resultSlice i32 mut[] = *resultPtr;
+	printf(CStr("%d"), resultSlice[0]);
+}
+
+struct Container
+{
+	data i32 mut[] mut*;
+}

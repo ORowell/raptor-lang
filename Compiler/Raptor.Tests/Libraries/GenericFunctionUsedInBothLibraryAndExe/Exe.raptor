@@ -1,0 +1,15 @@
+module Main;
+
+using testLib.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	wrapped Wrapper!<i32> = WrapInt(30);
+	printf(CStr("Wrapped value: %d\n"), wrapped.val);
+
+	wrapped2 Wrapper!<i32> = Wrap!<i32>(40);
+	printf(CStr("Wrapped value: %d\n"), wrapped2.val);
+}
+

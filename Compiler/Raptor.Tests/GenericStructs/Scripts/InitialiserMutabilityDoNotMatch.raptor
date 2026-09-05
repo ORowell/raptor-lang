@@ -1,0 +1,13 @@
+module Main;
+
+fn Main()
+{
+	x i32 = 5;
+	ptr i32* = &x;
+	t Test!<i32> = Test!<i32> { x: ptr };
+}
+
+struct Test!<T>
+{
+	x T mut*;
+}

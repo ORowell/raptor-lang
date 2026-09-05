@@ -1,0 +1,83 @@
+module Meta;
+
+// If you're updating this, you also need to update the C# to match
+export enum OutputType
+{
+	Exe = 0,
+	Lib = 1,
+}
+
+// If you're updating this, you also need to update the C# to match
+export enum OptimisationLevel
+{
+	None = 0,
+	Less = 1,
+	Default = 2,
+	Full = 3,
+}
+
+// If you're updating this, you also need to update the C# to match
+export struct ProjectVersion
+{
+    get major i32;
+    get minor i32;
+    get patch i32;
+    get description string;
+}
+
+export fn MinProjectVersion() ProjectVersion
+{
+	return ProjectVersion { major: 0, minor: 0, patch: 0, description: Clone("") };
+}
+
+export fn MaxProjectVersion() ProjectVersion
+{
+	maxI32 i32 = 2147483647;
+	return ProjectVersion { major: maxI32, minor: maxI32, patch: maxI32, description: Clone("") };
+}
+
+// If you're updating this, you also need to update the C# to match
+export struct IncludedLibrary
+{
+	get name string;
+	get minimumVersion ProjectVersion;
+	get maximumVersion ProjectVersion;
+}
+
+// If you're updating this, you also need to update the C# to match
+export struct Project
+{
+	get outputType OutputType;
+	get debugSymbols bool;
+	get name string;
+	get version ProjectVersion;
+	get optimisationLevel OptimisationLevel;
+	get externUnsafe bool;
+	get files string[+];
+	get libraries IncludedLibrary[+];
+    get isMetaProgram bool;
+}
+
+// If you're updating this, you also need to update the C# to match
+export struct CodeLocation
+{
+	get file string;
+	get line i32;
+}
+
+// If you're updating this, you also need to update the C# to match
+export enum BuildLogLevel
+{
+	Info = 0,
+	Warn = 1,
+	Error = 2,
+}
+
+// If you're updating this, you also need to update the C# to match
+export struct BuildLog
+{
+	get code string;
+	get description string;
+	get location CodeLocation;
+	get level BuildLogLevel;
+}

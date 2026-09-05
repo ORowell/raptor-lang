@@ -1,0 +1,10 @@
+module Main;
+
+fn Main()
+{
+    x i32 = 5;
+    DoThing!<i32>(&x);
+}
+
+fn DoThing!<T>(x T mut*)
+{}

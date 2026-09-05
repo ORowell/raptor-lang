@@ -1,0 +1,12 @@
+module Main;
+
+fn Main()
+{
+	switch (2)
+	{
+		case 1 { X: 5 }:
+			return;
+		default:
+			return;
+	}
+}

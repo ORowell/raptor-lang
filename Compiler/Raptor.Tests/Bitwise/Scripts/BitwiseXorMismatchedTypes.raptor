@@ -1,0 +1,8 @@
+module Main;
+
+fn Main()
+{
+	x i32 = 9;
+	y i8 = 3 as i8;
+	bitXor(x, y);
+}

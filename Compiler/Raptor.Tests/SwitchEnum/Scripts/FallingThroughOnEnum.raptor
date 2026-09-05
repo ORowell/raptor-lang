@@ -1,0 +1,36 @@
+module Main;
+
+extern printf(str i8*);
+
+enum Test
+{
+	One,
+	Two,
+	Three
+}
+
+fn Main()
+{
+	test Test = Test::Two;
+	switch (test)
+	{
+		case .One:
+		case .Two:
+			printf(CStr("One or two\n"));
+		case .Three:
+			printf(CStr("Three\n"));
+		default:
+			printf(CStr("Something else\n"));
+	}
+
+	switch (test)
+	{
+		case .One:
+			printf(CStr("One\n"));
+		case .Two:
+		case .Three:
+			printf(CStr("Two or three\n"));
+		default:
+			printf(CStr("Something else\n"));
+	}
+}

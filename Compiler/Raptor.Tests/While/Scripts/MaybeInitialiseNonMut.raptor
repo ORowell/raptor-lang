@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+	x i32;
+	while (true)
+	{
+		x = 0;
+	}
+
+	x = 1;
+
+	printf(CStr("Done"), 0);
+}

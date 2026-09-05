@@ -1,0 +1,17 @@
+module Main;
+
+using baseLib.BaseLib;
+using libA.LibA;
+using libB.LibB;
+
+extern printf(str i8*, param0 i32);
+
+fn Main()
+{
+	fromA Value = AddOne();
+	fromB Value = AddTwo();
+
+	printf(CStr("%d\n"), fromA.x);
+	printf(CStr("%d\n"), fromB.x);
+	printf(CStr("%d\n"), ReadX(fromA));
+}

@@ -1,0 +1,21 @@
+module testLib.Other;
+
+extern printf(str i8*, ...);
+
+export fn PrintStr(str i8*)
+{
+	printf(str);
+}
+
+export fn PrintInt(str i8*, val i32)
+{
+	printf(str, val);
+}
+
+export fn PrintValues!<T>(prefix i8*, values T...)
+{
+	PrintStr(prefix);
+	PrintInt(CStr("%d "), len(&values));
+	PrintStr(CStr("\n"));
+}
+

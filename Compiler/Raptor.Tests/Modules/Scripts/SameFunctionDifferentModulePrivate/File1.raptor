@@ -1,0 +1,19 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	Print(Identity(5));
+}
+
+fn Print(x i32)
+{
+	Write(x);
+}
+
+fn Identity(x i32) i32
+{
+	printf(CStr("Identity 1\n"), 0);
+	return x;
+}

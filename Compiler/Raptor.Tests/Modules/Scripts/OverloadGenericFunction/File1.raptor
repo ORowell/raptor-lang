@@ -1,0 +1,17 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	a i32 = Identity!<i32>(5);
+	Print(CStr("%d\n"), a);
+
+	b i32 = Identity!<i32>(10, 20);
+	Print(CStr("%d\n"), b);
+}
+
+fn Identity!<T>(val T) T
+{
+	return val;
+}

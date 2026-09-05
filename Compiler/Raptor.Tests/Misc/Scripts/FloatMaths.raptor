@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	x f32 = -5.0;
+	y f32 = -x;
+
+	printf(CStr("%f\n"), x as f64);
+	printf(CStr("%f\n"), y as f64);
+
+	z f32 = -y * -(-2.4) + (42.9 / 2.1 - 7.3) * 2.69;
+	printf(CStr("%f\n"), z as f64);
+}

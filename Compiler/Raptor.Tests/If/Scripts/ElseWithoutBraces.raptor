@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	if (true)
+	{
+		printf(CStr("It's 1"));
+	}
+	else
+		printf(CStr("It's 2"));
+
+	printf(CStr("Done"));
+}

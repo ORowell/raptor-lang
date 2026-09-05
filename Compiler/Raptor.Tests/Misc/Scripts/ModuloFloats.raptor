@@ -1,0 +1,12 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	5 % 2.0;
+
+	6.0 % 4;
+
+	7.0 % 6.0;
+}

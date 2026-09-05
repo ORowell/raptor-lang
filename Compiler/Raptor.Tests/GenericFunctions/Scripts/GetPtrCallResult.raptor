@@ -1,0 +1,18 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Print(x i32*)
+{
+	printf(CStr("%d\n"), *x);
+}
+
+fn GetVal!<T>(val T) T
+{
+	return val;
+}
+
+fn Main()
+{
+	Print(&GetVal!<i32>(10));
+}

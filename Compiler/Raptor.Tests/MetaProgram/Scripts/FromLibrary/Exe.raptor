@@ -1,0 +1,8 @@
+module Main;
+
+using metaLib.MetaLib;
+
+fn Main()
+{
+    PrintValue(42);
+}

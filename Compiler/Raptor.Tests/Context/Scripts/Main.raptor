@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	printf(CStr(context.applicationName), 0);
+	printf(CStr("\n"), 0);
+
+	printf(CStr("%d."), context.applicationVersion.major);
+	printf(CStr("%d."), context.applicationVersion.minor);
+	printf(CStr("%d-"), context.applicationVersion.patch);
+	printf(CStr(context.applicationVersion.description), 0);
+	printf(CStr("\n"), 0);
+}

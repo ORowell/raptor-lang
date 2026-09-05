@@ -1,0 +1,14 @@
+module test.Other;
+
+extern printf(str i8*, param i32);
+
+pub fn Identity!<T>(val T, param2 i32) T
+{
+	Print(CStr("%d\n"), param2);
+	return val;
+}
+
+pub fn Print(str i8*, param i32)
+{
+	printf(str, param);
+}

@@ -1,0 +1,20 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	t Test!<i32> = Test!<i32>::One;
+	switch (t)
+	{
+		case .One:
+			printf(CStr("Une\n"));
+	}
+}
+
+pub enum Test!<T>
+{
+	One,
+}

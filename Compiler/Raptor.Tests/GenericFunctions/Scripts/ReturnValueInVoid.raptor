@@ -1,0 +1,11 @@
+module Main;
+
+fn Get!<T>()
+{
+	return 5;
+}
+
+fn Main()
+{
+	return;
+}

@@ -1,0 +1,11 @@
+module Main;
+
+enum Test
+{
+	One
+}
+
+fn Main()
+{
+	t Test = Test::Two;
+}

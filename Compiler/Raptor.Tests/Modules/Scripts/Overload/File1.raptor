@@ -1,0 +1,16 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	Print(5);
+
+	x i32 = 6;
+	Print(&x);
+}
+
+fn Print(val i32*)
+{
+	Print(*val);
+}

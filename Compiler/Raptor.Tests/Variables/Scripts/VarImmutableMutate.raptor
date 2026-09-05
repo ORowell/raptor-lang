@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{
+	x var = 5;
+	x = 6;
+}

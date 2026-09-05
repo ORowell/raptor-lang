@@ -1,0 +1,10 @@
+module Main;
+
+using middleLib.MiddleLib;
+
+extern printf(str i8*, param0 i32);
+
+fn Main()
+{
+	printf(CStr("%d\n"), DoubleValue());
+}

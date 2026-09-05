@@ -1,0 +1,25 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	v i32 = GetOuter().x.y;
+	printf(CStr("%d\n"), v);
+}
+
+fn GetOuter() Outer
+{
+	printf(CStr("called\n"));
+	return Outer { x: Inner { y: 42 } };
+}
+
+struct Inner
+{
+	y i32;
+}
+
+struct Outer
+{
+	x Inner;
+}

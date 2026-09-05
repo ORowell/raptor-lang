@@ -1,0 +1,26 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+enum TestEnum!<T>
+{
+	One { val1 TestStruct!<T> },
+}
+
+struct TestStruct!<T>
+{
+	val i32;
+
+}
+
+fn Main()
+{
+	testStruct TestStruct!<i32> = TestStruct!<i32> { val: 16 };
+	testEnum TestEnum!<i32> = TestEnum!<i32>::One { val1: testStruct };
+
+	switch (testEnum)
+	{
+		case .One(val1):
+			printf(CStr("%d\n"), val1.val);
+	}
+}

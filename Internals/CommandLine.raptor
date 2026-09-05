@@ -1,0 +1,20 @@
+module __internal_base_module;
+
+export fn __extract_command_line_args(length i32, args i8**) string[]
+{
+    unsafe(CallUnsafe, PointerCast)
+    {
+        size i32 = sizeof!<string>() * length;
+        ptr string mut* = Alloc(size) as string mut*;
+        result string mut[] = SliceFromPointer(ptr, length);
+
+        argsSlice i8*[] = SliceFromPointer(args, length);
+
+        for (i in 0..length)
+        {
+            result[i] = WrapCStr(argsSlice[i]);
+        }
+
+        return result;
+    }
+}

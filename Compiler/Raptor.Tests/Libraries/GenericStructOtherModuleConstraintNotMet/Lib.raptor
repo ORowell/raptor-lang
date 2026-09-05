@@ -1,0 +1,12 @@
+module testLib.Other;
+
+export struct Test!<T> where Printable<T>
+{
+    pub val T;
+}
+
+export constraint Printable<T>
+{
+    fn Print(val T*);
+}
+

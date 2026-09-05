@@ -1,0 +1,12 @@
+module Main;
+
+using testLib.Other;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	PrintValues!<i32>(CStr("Count: "), 1, 2, 3);
+	printf(CStr("Done\n"));
+}
+

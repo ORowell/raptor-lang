@@ -1,0 +1,11 @@
+module Main;
+
+fn Main()
+{
+	t Test = Test{ x: false };
+}
+
+struct Test
+{
+	x i32;
+}

@@ -1,0 +1,153 @@
+module Raptor.Collections;
+
+export struct LinkedList!<T>
+{
+    head Maybe!<LinkedListItem!<T> mut*>;
+    tail Maybe!<LinkedListItem!<T> mut*>;
+    alloc Allocator;
+    get count i32;
+}
+
+export fn FreeLinkedList!<T>(this LinkedList!<T> mut*)
+{
+    nextMaybe Maybe!<LinkedListItem!<T> mut*> mut = this.head;
+    while(true)
+    {
+        switch(nextMaybe)
+        {
+            case .None:
+                break;
+            case .Some(next):
+                nextMaybe = next.next;
+                Free!<LinkedListItem!<T>>(next, this.alloc);
+        }
+    }
+}
+
+export struct LinkedListItem!<T>
+{
+    val T;
+    next Maybe!<LinkedListItem!<T> mut*>;
+    prev Maybe!<LinkedListItem!<T> mut*>;
+}
+
+export fn LinkedList!<T>() LinkedList!<T>
+{
+    return LinkedList!<T>(context.globalAllocator);
+}
+
+export fn LinkedList!<T>(alloc Allocator) LinkedList!<T>
+{
+    return LinkedList!<T> { head: Maybe!<LinkedListItem!<T> mut*>::None, tail: Maybe!<LinkedListItem!<T> mut*>::None, alloc: alloc, count: 0 };
+}
+
+export fn Add!<T>(list LinkedList!<T> mut*, val T)
+{
+    newItem LinkedListItem!<T> mut* = Make!<LinkedListItem!<T>>(
+        LinkedListItem!<T> { val: val, next: Maybe!<LinkedListItem!<T> mut*>::None, prev: list.tail },
+        list.alloc);
+
+    newItemMaybe Maybe!<LinkedListItem!<T> mut*> = Maybe!<LinkedListItem!<T> mut*>::Some { val: newItem };
+
+    switch(list.tail)
+    {
+        case .None:
+            list.head = newItemMaybe;
+            list.tail = newItemMaybe;
+        case .Some(currentTail):
+            currentTail.next = newItemMaybe;
+            list.tail = newItemMaybe;
+    }
+}
+
+export struct MutableLinkedListIterator!<T>
+{
+    next Maybe!<LinkedListItem!<T> mut*>;
+}
+
+export struct ImmutableLinkedListIterator!<T>
+{
+    next Maybe!<LinkedListItem!<T> mut*>;
+}
+
+export fn GetIterator!<T>(list LinkedList!<T> mut*) MutableLinkedListIterator!<T>
+{
+    return MutableLinkedListIterator!<T> { next: list.head };
+}
+
+export fn GetIterator!<T>(list LinkedList!<T>*) ImmutableLinkedListIterator!<T>
+{
+    return ImmutableLinkedListIterator!<T> { next: list.head };
+}
+
+export fn Next!<T>(iterator MutableLinkedListIterator!<T> mut*) Maybe!<T mut*>
+{
+    switch(iterator.next)
+    {
+        case .None:
+            return Maybe!<T mut*>::None;
+        case .Some(val):
+            iterator.next = val.next;
+            return Maybe!<T mut*>::Some { val: &val.val };
+    }
+}
+
+export fn Next!<T>(iterator ImmutableLinkedListIterator!<T> mut*) Maybe!<T*>
+{
+    switch(iterator.next)
+    {
+        case .None:
+            return Maybe!<T*>::None;
+        case .Some(val):
+            iterator.next = val.next;
+            return Maybe!<T*>::Some { val: &val.val };
+    }
+}
+
+export fn Contains!<T>(list LinkedList!<T>*, val T*) bool where comparison<T>
+{
+    it var mut = GetIterator!<T>(list);
+
+    current Maybe!<T*>;
+    while(true)
+    {
+        current = Next!<T>(&it);
+
+        switch(&current)
+        {
+            case .None:
+                break;
+            case .Some(currentInner):
+                if(*val == **currentInner)
+                {
+                    return true;
+                }
+        }
+    }
+
+    return false;
+}
+
+// TODO: This iterates the full linked list. It's quite slow and should probably be removed at some point.
+export fn Count!<T>(val LinkedList!<T>*) i32
+{
+    count i32 mut = 0;
+
+    it var mut = GetIterator!<T>(val);
+    current Maybe!<T*> mut;
+    while(true)
+    {
+        current = Next!<T>(&it);
+
+        switch(current)
+        {
+            case .None:
+                break;
+            case .Some(innerVal):
+                count++;
+        }
+    }
+
+    return count;
+}
+

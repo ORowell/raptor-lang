@@ -1,0 +1,21 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+struct Vec2
+{
+	x i32;
+	y i32;
+
+	fn operator[](this string*, i i32, forStore bool) i32*
+	{
+		x i32 mut = 0;
+		return &x;
+	}
+
+	fn operator[](this string mut*, i i32, forStore bool) i32 mut*
+	{
+		x i32 mut = 0;
+		return &x;
+	}
+}

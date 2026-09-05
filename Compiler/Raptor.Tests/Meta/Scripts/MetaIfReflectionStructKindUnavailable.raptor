@@ -1,0 +1,14 @@
+module Main;
+
+struct Foo
+{
+	x i32;
+}
+
+fn Main()
+{
+	#if (typeof!<Foo>().kind)
+	{
+	}
+}
+

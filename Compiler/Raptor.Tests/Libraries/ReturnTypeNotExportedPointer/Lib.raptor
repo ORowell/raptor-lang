@@ -1,0 +1,14 @@
+module testLib.MyLib;
+
+export fn NewNotExpected() NotExported*
+{
+	result NotExported = NotExported { X: 5 };
+	
+	// This is jank as hell but meh
+	return &result;
+}
+
+struct NotExported
+{
+	X i32;
+}

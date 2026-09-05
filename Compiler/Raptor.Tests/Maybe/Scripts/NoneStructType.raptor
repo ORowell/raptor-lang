@@ -1,0 +1,24 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+struct Item
+{
+	value i32;
+}
+
+fn Main()
+{
+	{
+		m Maybe!<Item> = Maybe!<Item>::None;
+
+		switch (m)
+		{
+			case .Some(val):
+				printf(CStr("Some: %d\n"), val.value);
+			case .None:
+				printf(CStr("None\n"), 0);
+		}
+	}
+	printf(CStr("done\n"), 0);
+}

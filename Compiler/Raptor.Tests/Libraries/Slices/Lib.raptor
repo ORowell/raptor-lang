@@ -1,0 +1,16 @@
+module testLib.Lib;
+
+extern printf(str i8*, param i32);
+
+export fn ToSlice(arr i32[3]*) i32[]
+{
+	return arr[:];
+}
+
+export fn PrintSlice(slice i32[])
+{
+	for (i in 0..len(&slice))
+	{
+		printf(CStr("%d\n"), slice[i]);
+	}
+}

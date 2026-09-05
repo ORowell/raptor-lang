@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Main()
+{
+	arr i32[3] mut = [10, 20, 30];
+	c Container mut = Container{ data: arr[:] };
+	c.data[0] = 5;
+	printf(CStr("%d"), c.data[0]);
+}
+
+struct Container
+{
+	data i32 mut[];
+}

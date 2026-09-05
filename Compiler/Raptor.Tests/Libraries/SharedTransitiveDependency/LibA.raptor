@@ -1,0 +1,9 @@
+module libA.LibA;
+
+using baseLib.BaseLib;
+
+export fn AddOne() Value
+{
+	v Value = GetValue();
+	return Value { x: v.x + 1 };
+}

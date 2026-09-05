@@ -1,0 +1,9 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	r Wrapper!<i32> = GetWrapper(6);
+	Print(&r);
+}

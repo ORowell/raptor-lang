@@ -1,0 +1,31 @@
+module __internal_base_module;
+
+extern exit();
+extern abort();
+extern printf(str i8*, ...);
+
+extern malloc(size i32) i8 mut*;
+extern free(ptr i8*) i8 mut*;
+extern memcpy(to i8*, from i8*, numBytes i32);
+extern memset(ptr i8*, value i8, numBytes i32);
+
+// Just wraps the C memcpy so that it can be accessed by exported generic functions
+export fn unsafe Memcpy(to i8 mut*, from i8*, numBytes i32)
+{
+    unsafe(PointerCast)
+    {
+        memcpy(to as i8*, from, numBytes);
+    }
+}
+
+// Just wraps the C memcpy so that it can be accessed by exported generic functions
+export fn unsafe Memset(ptr i8*, value i8, numBytes i32)
+{
+    memset(ptr, value, numBytes);
+}
+
+// TODO: Just for debugging for now. Should probably delete in future
+export fn PrintI32ToConsole(str string*, param i32)
+{
+    printf(CStr(str), param);
+}

@@ -1,0 +1,19 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	Print!<i32>(1);
+	Print!<i32>(2, 3);
+}
+
+fn Print!<T>(val T)
+{
+	printf(CStr("1 param\n"));
+}
+
+fn Print!<T>(val1 T, val2 T)
+{
+	printf(CStr("2 params\n"));
+}

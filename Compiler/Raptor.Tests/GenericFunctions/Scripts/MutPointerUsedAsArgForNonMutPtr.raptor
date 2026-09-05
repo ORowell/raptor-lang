@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	x i32 mut = 5;
+	ptr i32 mut* = &x;
+	printf(CStr("%d"), Identity!<i32>(ptr));
+}
+
+fn Identity!<T>(x T*) i32
+{
+	return 5;
+}

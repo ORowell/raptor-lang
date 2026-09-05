@@ -1,0 +1,12 @@
+module Main;
+
+using testLib.Other;
+using test.OtherOther;
+using test.Printing;
+
+fn Main()
+{
+	Drop!<Integer>(Integer { x: 100 });
+
+	Print(CStr("Done\n"), 0);
+}

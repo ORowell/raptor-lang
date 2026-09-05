@@ -1,0 +1,24 @@
+module test.Other;
+
+extern printf(str i8*, param i32);
+
+pub fn GetWrapper(x i32) Wrapper!<i32>
+{
+    return Wrapper!<i32> { i: Integer { x: x } };
+}
+
+pub fn Print(r Wrapper!<i32>*)
+{
+    printf(CStr("%d\n"), r.i.x);
+}
+
+pub struct Wrapper!<T>
+{
+    i Integer;
+}
+
+struct Integer
+{
+    x i32;
+
+}

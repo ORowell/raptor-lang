@@ -1,0 +1,6 @@
+module testLib.Lib;
+
+export struct Test
+{
+	pub X i32;
+}

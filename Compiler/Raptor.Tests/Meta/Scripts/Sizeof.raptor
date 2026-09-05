@@ -1,0 +1,17 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	printf(CStr("%d\n"), sizeof!<i32>());
+	printf(CStr("%d\n"), sizeof!<i8*>());
+	printf(CStr("%d\n"), sizeof!<void>());
+	printf(CStr("%d\n"), sizeof!<Vec2>());
+}
+
+struct Vec2
+{
+	x i64;
+	y i64;
+}

@@ -1,0 +1,7 @@
+module test.Mod3;
+
+using test.Printing;
+
+pub struct Test3
+{
+}

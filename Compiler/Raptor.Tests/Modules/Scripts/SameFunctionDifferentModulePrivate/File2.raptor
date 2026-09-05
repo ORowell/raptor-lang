@@ -1,0 +1,14 @@
+module test.Other;
+
+extern printf(str i8*, val i32);
+
+pub fn Write(val i32)
+{
+    printf(CStr("%d\n"), Identity(val));
+}
+
+fn Identity(x i32) i32
+{
+    printf(CStr("Identity 2\n"), 0);
+	return x;
+}

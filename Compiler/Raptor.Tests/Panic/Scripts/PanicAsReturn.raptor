@@ -1,0 +1,28 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(), globalAllocator: context.globalAllocator }
+	{
+		DoThing();
+	}
+}
+
+fn DoThing() i32
+{
+	panic "PanicAsReturn";
+}
+
+fn GetPanicHandler() PanicHandler
+{
+	state i32 mut = 0 as i32;
+	return PanicHandler!<i32>(&state, PrintPanic, PanicStrategy::Exit);
+}
+
+fn PrintPanic(state i32 mut*, ex Exception*)
+{
+	printf(CStr("Oh dear! It appears an error happened: "));
+	printf(CStr(ex.message));
+}

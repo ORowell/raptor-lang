@@ -1,0 +1,16 @@
+module Main;
+
+using testLib.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	w Wrapper!<i32>;
+}
+
+struct Wrapper!<T> where Printable<T>
+{
+	val T;
+}
+

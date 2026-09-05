@@ -1,0 +1,21 @@
+module Main;
+
+using test.Other;
+
+struct Test!<T>
+{
+	x T;
+	y T;
+}
+
+fn Main()
+{
+	test Test!<i32> = Test!<i32> { x: 6, y: 11 };
+	Print(test);
+}
+
+fn Print(t Test!<i32>)
+{
+	Print(t.x);
+	Print(t.y);
+}

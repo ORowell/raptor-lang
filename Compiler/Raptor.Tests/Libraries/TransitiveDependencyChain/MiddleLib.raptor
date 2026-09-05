@@ -1,0 +1,8 @@
+module middleLib.MiddleLib;
+
+using baseLib.BaseLib;
+
+export fn AddTen() i32
+{
+	return GetValue() + 10;
+}

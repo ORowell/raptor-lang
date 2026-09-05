@@ -1,0 +1,45 @@
+module Main;
+
+extern printf(str i8*, param i32);
+extern malloc(size i32) i8 mut*;
+
+struct State
+{
+	allocCount i32;
+	freeAllCount i32;
+}
+
+fn CustomAlloc(action AllocatorAction, state State mut*, numberOfBytes i32, toFree i8*) i8 mut*
+{
+	switch(action)
+	{
+		case .Alloc:
+			state.allocCount = state.allocCount + 1;
+			printf(CStr("alloc called\n"), 0);
+			return malloc(numberOfBytes);
+
+		case .Free:
+			// Invalid. Should not be used.
+			fake i8 mut = 0 as i8;
+			return &fake;
+
+		case .FreeAll:
+			state.freeAllCount = state.freeAllCount + 1;
+			printf(CStr("freeAll called\n"), 0);
+			fake i8 mut = 0 as i8;
+			return &fake;
+	}
+}
+
+fn Main()
+{
+	s State mut = State { allocCount: 0, freeAllCount: 0 };
+	allocator Allocator mut = Allocator!<State>(&s, CustomAlloc);
+
+	ptr i32 mut* = Alloc!<i32>(allocator);
+	*ptr = 42;
+	printf(CStr("%d\n"), *ptr);
+	FreeAll(allocator);
+	printf(CStr("alloc count: %d\n"), s.allocCount);
+	printf(CStr("freeAll count: %d\n"), s.freeAllCount);
+}

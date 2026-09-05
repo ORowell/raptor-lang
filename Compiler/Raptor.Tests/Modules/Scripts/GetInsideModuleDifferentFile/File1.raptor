@@ -1,0 +1,12 @@
+module Main;
+
+fn Main()
+{
+	t Test = Test { x: 20 };
+	Print(t);
+}
+
+pub fn Print(t Test)
+{
+    printf(CStr("%d\n"), t.x);
+}

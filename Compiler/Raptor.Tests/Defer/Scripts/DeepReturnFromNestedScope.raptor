@@ -1,0 +1,25 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Work()
+{
+    defer printf(CStr("fn defer\n"));
+
+    while(true)
+    {
+        defer printf(CStr("loop defer\n"));
+
+        {
+            defer printf(CStr("block defer\n"));
+            printf(CStr("before return\n"));
+            return;
+        }
+    }
+}
+
+fn Main()
+{
+    Work();
+    printf(CStr("after work\n"));
+}

@@ -1,0 +1,11 @@
+module test.Other;
+
+pub struct Test!<T> where Printable<T>
+{
+    pub val T;
+}
+
+pub constraint Printable<T>
+{
+    fn Print(val T*);
+}

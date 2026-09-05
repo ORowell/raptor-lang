@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*);
+
+struct A
+{}
+
+fn Main()
+{
+	a A = A{};
+	switch (a)
+	{
+		default: {}
+	}
+}

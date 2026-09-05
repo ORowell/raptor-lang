@@ -1,0 +1,46 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+    a bool = false;
+	b bool = false;
+
+	if (a and b)
+	{
+		printf(CStr("Both true\n"));
+	}
+
+	if (True() and False())
+	{
+		printf(CStr("true and false\n"));
+	}
+
+	if (True() and True())
+	{
+		printf(CStr("true and true\n"));
+	}
+
+	if (False() and True())
+	{
+		printf(CStr("false and true\n"));
+	}
+
+	if (False() and False())
+	{
+		printf(CStr("false and false\n"));
+	}
+}
+
+fn True() bool
+{
+	printf(CStr("true\n"));
+	return true;
+}
+
+fn False() bool
+{
+	printf(CStr("false\n"));
+	return false;
+}

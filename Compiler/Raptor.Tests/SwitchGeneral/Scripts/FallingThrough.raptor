@@ -1,0 +1,34 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	x i32 = 2;
+	switch (x)
+	{
+		case 1:
+			printf(CStr("One\n"));
+		case 2:
+		case 3:
+			printf(CStr("Two or three\n"));
+		case 4:
+		case 5:
+			printf(CStr("Four or five\n"));
+		default:
+			printf(CStr("Something else\n"));
+	}
+
+	switch (x)
+	{
+		case 1:
+		case 2:
+		case 3:
+			printf(CStr("One, two or three\n"));
+		case 4:
+		case 5:
+			printf(CStr("Four or five\n"));
+		default:
+			printf(CStr("Something else\n"));
+	}
+}

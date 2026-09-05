@@ -1,0 +1,21 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	ms MyEnum!<MyStruct> = MyEnum!<MyStruct>::One { s: MyStruct { x: 6 } };
+	
+	switch (ms)
+	{
+		case .One(s):
+			printf(CStr("%d\n"), s.x);
+	}
+}
+
+enum MyEnum!<T>
+{
+	One { s T },
+}

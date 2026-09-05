@@ -1,0 +1,14 @@
+module Main;
+
+fn Main()
+{
+}
+
+fn Test!<T>() where Printable<T>
+{
+}
+
+constraint Printable<U, V>
+{
+}
+

@@ -1,0 +1,9 @@
+module Main;
+
+using testLib.MyLib;
+
+fn Main()
+{
+	v Vec2 = NewVec2(5, 10);
+	x i32 = v.X;
+}

@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32[3] mut = [10, 20, 30];
+	slice i32[] = arr[:];
+
+	for (i in 0..len(&slice))
+	{
+		printf(CStr("%d\n"), slice[i]);
+	}
+}

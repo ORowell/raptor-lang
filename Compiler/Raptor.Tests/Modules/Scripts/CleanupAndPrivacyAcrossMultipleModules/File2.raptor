@@ -1,0 +1,15 @@
+module test.Mod1;
+
+using test.Mod2;
+using test.Printing;
+
+pub struct Test1
+{
+    pub T2 Test2;
+
+}
+
+pub fn NewTest1() Test1
+{
+    return Test1 { T2: NewTest2() };
+}

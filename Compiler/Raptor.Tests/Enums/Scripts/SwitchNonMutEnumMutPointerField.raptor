@@ -1,0 +1,20 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+enum Container
+{
+	Val { data i32 mut* },
+}
+
+fn Main()
+{
+	x i32 mut = 5;
+	c Container = Container::Val { data: &x };
+	switch (c)
+	{
+		case .Val(data):
+			*data = 10;
+			printf(CStr("%d"), *data);
+	}
+}

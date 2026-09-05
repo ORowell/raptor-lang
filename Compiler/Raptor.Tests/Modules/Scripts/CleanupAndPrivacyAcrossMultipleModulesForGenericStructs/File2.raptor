@@ -1,0 +1,16 @@
+module test.Mod1;
+
+using test.Mod2;
+using test.Mod3;
+using test.Printing;
+
+pub struct Test1!<T>
+{
+    pub T2 T;
+
+}
+
+pub fn NewTest1() Test1!<Test2!<Test3>>
+{
+    return Test1!<Test2!<Test3>> { T2: NewTest2() };
+}

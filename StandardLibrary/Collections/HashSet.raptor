@@ -1,0 +1,236 @@
+module Raptor.Collections;
+
+using Raptor.Math;
+
+export constraint HashCode<T>
+{
+    fn HashCode(val T*) i32;
+}
+
+export struct HashSet!<T> where HashCode!<T>, comparison<T>
+{
+    data LinkedList!<T> mut[];
+    alloc Allocator;
+    get count i32;
+}
+
+export fn FreeHashSet!<T>(this HashSet!<T> mut*) where HashCode<T>, comparison<T>
+{
+    for(i in 0..len(&this.data))
+    {
+        list LinkedList!<T> mut* = &(this.data[i]);
+        FreeLinkedList!<T>(list);
+    }
+
+    FreeArr!<LinkedList!<T>>(this.data, this.alloc);
+}
+
+export fn HashSet!<T>() HashSet!<T> where HashCode<T>, comparison<T>
+{
+    return HashSet!<T>(context.globalAllocator);
+}
+
+export fn HashSet!<T>(alloc Allocator) HashSet!<T> where HashCode<T>, comparison<T>
+{
+    // TODO: probably want to update this to not allocate anything until the first item is added
+    initSlots i32 = 16;
+    data LinkedList!<T> mut[] = AllocArr!<LinkedList!<T>>(initSlots, alloc);
+
+    for(i in 0..initSlots)
+    {
+        data[i] = LinkedList!<T>(alloc);
+    }
+
+    return HashSet!<T> { data: data, alloc: alloc, count: 0 };
+}
+
+export fn Add!<T>(set HashSet!<T> mut*, val T) where HashCode<T>, comparison<T>
+{
+    hash i32 = Abs(HashCode(&val)) % len(&set.data);
+    linkedList LinkedList!<T> mut* = &set.data[hash];
+
+    if(Contains!<T>(linkedList, &val))
+    {
+        return;
+    }
+    
+    currentSlotCount i32 = len(&set.data);
+    if(set.count > (currentSlotCount * 3) / 4)
+    {
+        newSlotCount i32 = 2 * currentSlotCount;
+        unsafe(CallUnsafe)
+        {
+            ResizeHashSet!<T>(set, newSlotCount);
+        }
+
+        // Try to add it again now it's been resized, and then immediately return.
+        // linkedList will be pointing to the wrong thing after the resize, but doing the resize after the Contains check prevents needless reallocation
+        Add!<T>(set, val);
+        return;
+    }
+
+    Add!<T>(linkedList, val);
+    set.count++;
+}
+
+export fn unsafe ResizeHashSet!<T>(set HashSet!<T> mut*, newSlotCount i32) where HashCode<T>, comparison<T>
+{
+    currentSlotCount i32 = len(&set.data);
+
+    data LinkedList!<T> mut[] = AllocArr!<LinkedList!<T>>(newSlotCount, set.alloc);
+
+    for(i in 0..newSlotCount)
+    {
+        data[i] = LinkedList!<T>(set.alloc);
+    }
+
+    for (i in 0..currentSlotCount)
+    {
+        oldLinkedList LinkedList!<T>* = &(set.data[i]);
+        
+        oldLinkedListIt ImmutableLinkedListIterator!<T> mut = GetIterator!<T>(oldLinkedList);
+        oldItemMaybe Maybe!<T*> mut;
+        while(true)
+        {
+            oldItemMaybe = Next!<T>(&oldLinkedListIt);
+            switch(oldItemMaybe)
+            {
+                case .None:
+                    break;
+                case .Some(oldItem):
+                    unsafe(Default, PointerCast, CallUnsafe)
+                    {
+                        newHash i32 = Abs(HashCode(oldItem)) % newSlotCount;
+                        newBucket LinkedList!<T> mut* = &data[newHash];
+                        newItem var mut = default!<T>();
+                        Memcpy(&newItem as i8 mut*, oldItem as i8*, sizeof!<T>());
+                        Add!<T>(newBucket, newItem);
+                    }
+            }
+        }
+    }
+
+    for(i in 0..len(&set.data))
+    {
+        val LinkedList!<T> mut* = &set.data[i];
+        FreeLinkedList!<T>(val);
+    }
+
+    unsafe(PointerCast)
+    {
+        // First element of a slice is to the pointer, so take the memory address of the slice and that is the memory address to that pointer
+        // Have to do this as trying to get the first element would fail for empty slices
+        toFreeCast i8** = (&set.data) as i8**;
+        Free!<i8>(*toFreeCast);
+
+        set.data = data;
+    }
+}
+
+export struct ImmutableHashSetIterator!<T> where HashCode<T>, comparison<T>
+{
+    bucket i32;
+    bucketIterator ImmutableLinkedListIterator!<T>;
+    hashset HashSet!<T>*;
+}
+
+export struct MutableHashSetIterator!<T> where HashCode<T>, comparison<T>
+{
+    bucket i32;
+    bucketIterator MutableLinkedListIterator!<T>;
+    hashset HashSet!<T>*;
+}
+
+export fn GetIterator!<T>(hashset HashSet!<T>*) ImmutableHashSetIterator!<T> where HashCode<T>, comparison<T>
+{
+    bucket LinkedList!<T>* = &(hashset.data[0]);
+    return ImmutableHashSetIterator!<T> { bucket: 0, bucketIterator: GetIterator!<T>(bucket), hashset: hashset };
+}
+
+export fn GetIterator!<T>(hashset HashSet!<T> mut*) MutableHashSetIterator!<T> where HashCode<T>, comparison<T>
+{
+    bucket LinkedList!<T> mut* = &(hashset.data[0]);
+    return MutableHashSetIterator!<T> { bucket: 0, bucketIterator: GetIterator!<T>(bucket), hashset: hashset };
+}
+
+export fn Next!<T>(iterator ImmutableHashSetIterator!<T> mut*) Maybe!<T*> where HashCode<T>, comparison<T>
+{
+    while(iterator.bucket < len(&iterator.hashset.data))
+    {
+        bucketNextMaybe Maybe!<T*> = Next!<T>(&iterator.bucketIterator);
+        
+        switch (bucketNextMaybe)
+        {
+            case .Some(bucketNext):
+                return bucketNextMaybe;
+            case .None:
+                iterator.bucket++;
+                
+                if(iterator.bucket >= len(&iterator.hashset.data))
+                {
+                    return Maybe!<T*>::None;
+                }
+                
+                bucket LinkedList!<T>* = &(iterator.hashset.data[iterator.bucket]);
+                iterator.bucketIterator = GetIterator!<T>(bucket);
+
+                return Next!<T>(iterator);
+        }
+    }
+
+    return Maybe!<T*>::None;
+}
+
+// TODO: Having to duplicate the method like this kinda sucks. Probably a better way of dealing with it?
+export fn Next!<T>(iterator MutableHashSetIterator!<T> mut*) Maybe!<T mut*> where HashCode<T>, comparison<T>
+{
+    while(iterator.bucket < len(&iterator.hashset.data))
+    {
+        bucketNextMaybe Maybe!<T mut*> = Next!<T>(&iterator.bucketIterator);
+        
+        switch (bucketNextMaybe)
+        {
+            case .Some(bucketNext):
+                return bucketNextMaybe;
+            case .None:
+                iterator.bucket++;
+                
+                if(iterator.bucket >= len(&iterator.hashset.data))
+                {
+                    return Maybe!<T mut*>::None;
+                }
+                
+                bucket LinkedList!<T> mut* = &(iterator.hashset.data[iterator.bucket]);
+                iterator.bucketIterator = GetIterator!<T>(bucket);
+
+                return Next!<T>(iterator);
+        }
+    }
+
+    return Maybe!<T mut*>::None;
+}
+
+export fn Contains!<T>(hashset HashSet!<T>*, val T*) bool where HashCode<T>, comparison<T>
+{
+    it ImmutableHashSetIterator!<T> mut = GetIterator!<T>(hashset);
+	current Maybe!<T*> mut;
+	while(true)
+	{
+		current = Next!<T>(&it);
+
+		switch(current)
+		{
+			case .None:
+                break;
+			case .Some(currentVal):
+                if(*currentVal == *val)
+                {
+                    return true;
+                }
+		}
+	}
+
+    return false;
+}
+
+

@@ -1,0 +1,10 @@
+module Main;
+
+fn Main()
+{
+	t Test!<i32 mut>;
+}
+
+struct Test!<T>
+{
+}

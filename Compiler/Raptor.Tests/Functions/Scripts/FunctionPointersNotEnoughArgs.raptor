@@ -1,0 +1,10 @@
+module Main;
+
+fn Main()
+{
+	run fn!<i32, void> = Run;
+	run();
+}
+
+fn Run(x i32)
+{}

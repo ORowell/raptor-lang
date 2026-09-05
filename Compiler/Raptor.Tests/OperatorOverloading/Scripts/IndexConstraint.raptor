@@ -1,0 +1,28 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	v1 Vec2 = Vec2 { x: 5, y: 10 };
+
+	result i32 = DoMaths!<Vec2>(&v1);
+	
+	printf(CStr("%d"), result);
+}
+
+fn DoMaths!<T>(val1 T*) i32 where index<T, i32*, i32*>
+{
+	return val1[0];
+}
+
+struct Vec2
+{
+	x i32;
+	y i32;
+
+	fn operator[](v1 Vec2*, i i32*, forStore bool) i32*
+	{
+		return &(v1.x);
+	}
+}

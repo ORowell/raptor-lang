@@ -1,0 +1,17 @@
+module Main;
+
+using baseLib.BaseLib;
+using libA.LibA;
+using libB.LibB;
+
+extern printf(str i8*, param0 i32);
+
+fn Main()
+{
+	fromA Test!<i32> = GetFromA();
+	fromB Test!<i32> = GetFromB();
+
+	printf(CStr("%d\n"), fromA.val);
+	printf(CStr("%d\n"), fromB.val);
+	printf(CStr("%d\n"), ReadVal(fromA));
+}

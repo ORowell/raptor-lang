@@ -1,0 +1,24 @@
+module test.Other;
+
+extern printf(str i8*, param i32);
+
+pub fn GetResult(x i32) Result
+{
+    return Result { i: Integer { x: x } };
+}
+
+pub fn Print(r Result*)
+{
+    printf(CStr("%d\n"), r.i.x);
+}
+
+pub struct Result
+{
+    i Integer;
+}
+
+struct Integer
+{
+    x i32;
+
+}

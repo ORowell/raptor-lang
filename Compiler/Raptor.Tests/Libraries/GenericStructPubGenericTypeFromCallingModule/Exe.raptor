@@ -1,0 +1,23 @@
+module Main;
+
+using testLib.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	w Wrapper!<Integer> = Wrapper!<Integer> { val: Integer { x: 100 }};
+
+	Print(w);
+	printf(CStr("Done\n"), 0);
+}
+
+fn Print(w Wrapper!<Integer>)
+{
+	printf(CStr("Integer value: %d\n"), w.val.x);
+}
+
+pub struct Integer
+{
+	x i32;
+}

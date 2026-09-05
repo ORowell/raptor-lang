@@ -1,0 +1,21 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+struct Test
+{
+	val i32;
+}
+
+fn Main()
+{
+	t Test mut = Test { val: 5 };
+
+	for (i in 0..t.val)
+	{
+		t.val = t.val + 1;
+		printf(CStr("%d"), i);
+	}
+
+	printf(CStr("Done"), 0);
+}

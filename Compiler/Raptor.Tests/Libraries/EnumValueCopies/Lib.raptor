@@ -1,0 +1,6 @@
+module testLib.Lib;
+
+export enum Test
+{
+	One { x i32 },
+}

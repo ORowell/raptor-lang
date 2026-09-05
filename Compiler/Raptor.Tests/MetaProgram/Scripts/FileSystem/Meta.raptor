@@ -1,0 +1,40 @@
+module Main;
+
+using Meta;
+
+struct FILE
+{}
+
+extern printf(str i8*, ...);
+extern fopen(name i8*, flag i8*) FILE*;
+extern fclose(file FILE*);
+
+fn GetProject() Project*
+{
+    file FILE* = fopen(CStr("MetaTestFile.something"), CStr("w"));
+	fclose(file);
+
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/MetaProgram/Scripts/FileSystem/Exe.raptor"));
+
+    return Make!<Project>(Project
+    {
+        name: Clone("test"),
+        version: ProjectVersion { major: 0, minor: 0, patch: 1, description: Clone("prerelease") },
+        outputType: OutputType::Exe,
+        debugSymbols: true,
+        optimisationLevel: OptimisationLevel::None,
+        externUnsafe: false,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false
+    });
+}
+
+fn OnSuccess(buildLogs BuildLog[])
+{}
+
+fn OnFailure(buildLogs BuildLog[])
+{}

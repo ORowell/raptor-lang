@@ -1,0 +1,28 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	x Test = Test::Two;
+	xPtr Test* = &x;
+
+	switch(xPtr)
+	{
+		case .One:
+			printf(CStr("One\n"));
+		case .Two:
+			printf(CStr("Two\n"));
+		default:
+			printf(CStr("Unknown\n"));
+	}
+
+	printf(CStr("Done\n"));
+}
+
+enum Test
+{
+	One,
+	Two,
+	Three,
+}

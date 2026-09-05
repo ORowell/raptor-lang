@@ -1,0 +1,12 @@
+module Main;
+
+extern printf(str i8*);
+
+struct Test
+{}
+
+fn Main()
+{
+    t Test = Test{};
+	!t;
+}

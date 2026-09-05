@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn GetX() i32
+{
+	for (i in 0..5)
+	{
+		return 6;
+	}
+}
+
+fn Main()
+{}

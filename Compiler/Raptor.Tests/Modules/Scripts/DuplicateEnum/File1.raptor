@@ -1,0 +1,11 @@
+module Main;
+
+enum MyEnum
+{
+	One,
+}
+
+enum MyEnum
+{
+	One,
+}

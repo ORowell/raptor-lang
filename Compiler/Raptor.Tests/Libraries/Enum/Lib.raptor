@@ -1,0 +1,41 @@
+module testLib.MyLib;
+
+extern printf(str i8*, param1 i32, param2 i32);
+
+export struct Vec2
+{
+	pub X i32;
+	pub Y i32;
+}
+
+export enum Wrapper
+{
+	Only { vec Vec2 },
+}
+
+export struct IndirectWrapper
+{
+	pub W Wrapper*;
+}
+
+export fn NewWrapper() Wrapper
+{
+	v Vec2 = Vec2 { X: 5, Y: 10 };
+	return Wrapper::Only { vec: v };
+}
+
+export fn Print(iw IndirectWrapper)
+{
+	ptr Wrapper* = iw.W;
+	switch (*ptr)
+	{
+		case .Only(vec):
+			Print(&vec);
+	}
+}
+
+export fn Print(v Vec2*)
+{
+	printf(CStr("%d, %d\n"), v.X, v.Y);
+}
+

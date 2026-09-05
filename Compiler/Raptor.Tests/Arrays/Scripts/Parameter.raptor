@@ -1,0 +1,22 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32[3] = [4, 5, 6];
+	Print(arr);
+}
+
+fn Print(arr i32[3])
+{
+	Print(&arr);
+}
+
+fn Print(arr i32[3]*)
+{
+	for (i in 0..len(arr))
+	{
+		printf(CStr("%d\n"), arr[i]);
+	}
+}

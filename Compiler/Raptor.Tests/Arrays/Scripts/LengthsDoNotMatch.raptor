@@ -1,0 +1,8 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32[2] = [5];
+}

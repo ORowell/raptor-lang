@@ -1,0 +1,51 @@
+module __internal_base_module;
+
+export enum Maybe<T>
+{
+    None = 0,
+    Some { val T } = 1,
+}
+
+export fn Require!<T>(maybe Maybe!<T>, error string) T
+{
+    switch (maybe)
+    {
+        case .Some(val):
+            return val;
+        case .None:
+            panic error;
+    }
+}
+
+export fn RequirePtr!<T>(maybe Maybe!<T>*, error string) T*
+{
+    switch(maybe)
+    {
+        case .Some(val):
+            return val;
+        case .None:
+            panic error;
+    }
+}
+
+export fn RequirePtr!<T>(maybe Maybe!<T> mut*, error string) T mut*
+{
+    switch(maybe)
+    {
+        case .Some(val):
+            return val;
+        case .None:
+            panic error;
+    }
+}
+
+export fn HasValue!<T>(maybe Maybe!<T>*) bool
+{
+    switch(maybe)
+    {
+        case .None:
+            return false;
+        case .Some(val):
+            return true;
+    }
+}

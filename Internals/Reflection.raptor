@@ -1,0 +1,56 @@
+module __internal_base_module;
+
+// If you're updating this, you also need to update the C# to match
+export struct Type
+{
+    get id i64;
+    get name string;
+    get moduleName string;
+    get fullName string;
+    get accessModifier AccessModifier;
+    get kind TypeKind;
+    get size i32;
+    get isExported bool;
+}
+
+// If you're updating this, you also need to update the C# to match
+export enum AccessModifier
+{
+    Private = 0,
+    Get = 1,
+    Public = 2,
+}
+
+// If you're updating this, you also need to update the C# to match
+export enum TypeKind
+{
+    Void = 0,
+    I8 = 1,
+    I16 = 2,
+    I32 = 3,
+    I64 = 4,
+    F32 = 5,
+    F64 = 6,
+    Function { returnType Type*, args Type*[], isVarArgs bool } = 7,
+    Pointer { derefType Type*, derefMut bool } = 8,
+    Struct { fields StructField[] } = 9,
+    Enum { variants EnumVariant[] } = 10,
+    Array { elementType Type*,  length i32, elementTypeMut bool } = 11,
+    Slice { elementType Type*, elementTypeMut bool } = 12,
+}
+
+// If you're updating this, you also need to update the C# to match
+export struct StructField
+{
+    get name string;
+    get type Type*;
+    get access AccessModifier;
+}
+
+// If you're updating this, you also need to update the C# to match
+export struct EnumVariant
+{
+    get name string;
+    get value i32;
+    get fields StructField[];
+}

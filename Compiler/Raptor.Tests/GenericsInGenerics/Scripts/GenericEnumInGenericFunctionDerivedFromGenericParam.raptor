@@ -1,0 +1,35 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	t Test!<i32> = Test!<i32>::One { val: 50 };
+
+	t2 Test!<i32> = Identity!<i32>(t);
+	switch (t2)
+	{
+		case .One(v):
+			printf(CStr("%d\n"), v);
+	}
+
+	Drop!<i32>(t2);
+
+	printf(CStr("Done\n"), 0);
+}
+
+fn Identity!<T>(val Test!<T>) Test!<T>
+{
+	return val;
+}
+
+fn Drop!<T>(val Test!<T>)
+{
+	printf(CStr("Cleanup\n"), 0);
+}
+
+enum Test!<T>
+{
+	One { val T }
+}
+

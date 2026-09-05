@@ -1,0 +1,16 @@
+module Main;
+
+using testLib.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	wrapped Wrapper!<i32> = Wrap(10);
+
+	switch (wrapped)
+	{
+		case .One(val):
+			printf(CStr("Wrapped value: %d\n"), val);
+	}
+}

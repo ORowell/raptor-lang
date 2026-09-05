@@ -1,0 +1,7 @@
+module Main;
+
+fn Main()
+{
+	t Test!<i32> = Test!<i32> { x: 11 };
+	Print(t);
+}

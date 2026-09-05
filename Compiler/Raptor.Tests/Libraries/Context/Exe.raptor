@@ -1,0 +1,8 @@
+module Main;
+
+using testLib.Lib;
+
+fn Main()
+{
+	PrintContextDetails();
+}

@@ -1,0 +1,178 @@
+module Raptor.Math;
+
+export struct Vec2
+{
+    pub x f32;
+    pub y f32;
+
+    fn operator+(v1 Vec2*, v2 Vec2*) Vec2
+    {
+        return Vec2
+        {
+            x: v1.x + v2.x,
+            y: v1.y + v2.y
+        };
+    }
+
+    fn operator-(v1 Vec2*, v2 Vec2*) Vec2
+    {
+        return Vec2
+        {
+            x: v1.x - v2.x,
+            y: v1.y - v2.y
+        };
+    }
+
+    fn operator*(v1 Vec2*, v2 Vec2*) Vec2
+    {
+        return Vec2
+        {
+            x: v1.x * v2.x,
+            y: v1.y * v2.y
+        };
+    }
+
+    fn operator/(v1 Vec2*, v2 Vec2*) Vec2
+    {
+        if (v2.x == 0.0 or v2.y == 0.0)
+        {
+            panic "Divide by zero error for vectors.";
+        }
+
+        return Vec2
+        {
+            x: v1.x / v2.x,
+            y: v1.y / v2.y
+        };
+    }
+
+    fn operator==(v1 Vec2*, v2 Vec2*) bool
+    {
+        return v1.x == v2.x
+            and v1.y == v2.y;
+    }
+}
+
+export struct Vec3
+{
+    pub x f32;
+    pub y f32;
+    pub z f32;
+
+    fn operator+(v1 Vec3*, v2 Vec3*) Vec3
+    {
+        return Vec3
+        {
+            x: v1.x + v2.x,
+            y: v1.y + v2.y,
+            z: v1.z + v2.z
+        };
+    }
+
+    fn operator-(v1 Vec3*, v2 Vec3*) Vec3
+    {
+        return Vec3
+        {
+            x: v1.x - v2.x,
+            y: v1.y - v2.y,
+            z: v1.z - v2.z
+        };
+    }
+
+    fn operator*(v1 Vec3*, v2 Vec3*) Vec3
+    {
+        return Vec3
+        {
+            x: v1.x * v2.x,
+            y: v1.y * v2.y,
+            z: v1.z * v2.z
+        };
+    }
+
+    fn operator/(v1 Vec3*, v2 Vec3*) Vec3
+    {
+        if (v2.x == 0.0 or v2.y == 0.0 or v2.z == 0.0)
+        {
+            panic "Divide by zero error for vectors.";
+        }
+
+        return Vec3
+        {
+            x: v1.x / v2.x,
+            y: v1.y / v2.y,
+            z: v1.z / v2.z
+        };
+    }
+
+    fn operator==(v1 Vec3*, v2 Vec3*) bool
+    {
+        return v1.x == v2.x
+            and v1.y == v2.y
+            and v1.z == v2.z;
+    }
+}
+
+export struct Vec4
+{
+    pub x f32;
+    pub y f32;
+    pub z f32;
+    pub w f32;
+
+    fn operator+(v1 Vec4*, v2 Vec4*) Vec4
+    {
+        return Vec4
+        {
+            x: v1.x + v2.x,
+            y: v1.y + v2.y,
+            z: v1.z + v2.z,
+            w: v1.w + v2.w
+        };
+    }
+
+    fn operator-(v1 Vec4*, v2 Vec4*) Vec4
+    {
+        return Vec4
+        {
+            x: v1.x - v2.x,
+            y: v1.y - v2.y,
+            z: v1.z - v2.z,
+            w: v1.w - v2.w
+        };
+    }
+
+    fn operator*(v1 Vec4*, v2 Vec4*) Vec4
+    {
+        return Vec4
+        {
+            x: v1.x * v2.x,
+            y: v1.y * v2.y,
+            z: v1.z * v2.z,
+            w: v1.w * v2.w
+        };
+    }
+
+    fn operator/(v1 Vec4*, v2 Vec4*) Vec4
+    {
+        if (v2.x == 0.0 or v2.y == 0.0 or v2.z == 0.0 or v2.w == 0.0)
+        {
+            panic "Divide by zero error for vectors.";
+        }
+
+        return Vec4
+        {
+            x: v1.x / v2.x,
+            y: v1.y / v2.y,
+            z: v1.z / v2.z,
+            w: v1.w / v2.w
+        };
+    }
+
+    fn operator==(v1 Vec4*, v2 Vec4*) bool
+    {
+        return v1.x == v2.x
+            and v1.y == v2.y
+            and v1.z == v2.z
+            and v1.w == v2.w;
+    }
+}

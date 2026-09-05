@@ -1,0 +1,13 @@
+module Main;
+
+fn Main()
+{
+	arr i32[3] = [10, 20, 30];
+	c Container = Container{ data: arr[:] };
+	c.data[0] = 5;
+}
+
+struct Container
+{
+	data i32[];
+}

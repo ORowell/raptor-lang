@@ -1,0 +1,16 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	w Wrapper!<i32> = Wrapper!<i32> { val: 5 };
+}
+
+struct Wrapper!<T> where Printable<T>
+{
+	val T;
+
+}

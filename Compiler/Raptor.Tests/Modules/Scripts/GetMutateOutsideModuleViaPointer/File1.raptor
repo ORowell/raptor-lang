@@ -1,0 +1,12 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+	t Test mut = Test { x: 2 };
+	ptr Test mut* = &t;
+    ptr.x = ptr.x + 1;
+
+	Print(t);
+}

@@ -1,0 +1,14 @@
+module Main;
+
+fn Main()
+{
+	w Wrapper!<Test>;
+}
+
+struct Wrapper!<T>
+{
+	pub val T;
+}
+
+struct Test
+{}

@@ -1,0 +1,9 @@
+module Main;
+
+fn Main()
+{
+	DoThing!<void>();
+}
+
+fn DoThing!<T>()
+{}

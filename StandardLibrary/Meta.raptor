@@ -1,0 +1,35 @@
+module Main;
+
+using Meta;
+
+fn GetProject() Project*
+{
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    Add!<string>(&files, Clone("Collections/HashMap.raptor"));
+    Add!<string>(&files, Clone("Collections/HashSet.raptor"));
+    Add!<string>(&files, Clone("Collections/LinkedList.raptor"));
+
+    Add!<string>(&files, Clone("Math/Math.raptor"));
+    Add!<string>(&files, Clone("Math/Vectors.raptor"));
+
+    return Make!<Project>(Project
+    {
+        name: Clone("Raptor"),
+        version: ProjectVersion { major: 0, minor: 0, patch: 1, description: Clone("prerelease") },
+        outputType: OutputType::Lib,
+        debugSymbols: true,
+        optimisationLevel: OptimisationLevel::Full,
+        externUnsafe: true,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false
+    });
+}
+
+fn OnSuccess(buildLogs BuildLog[])
+{}
+
+fn OnFailure(buildLogs BuildLog[])
+{}

@@ -1,0 +1,12 @@
+module test.Other;
+
+using Main;
+
+extern printf(str i8*, param1 i32);
+
+pub fn PrintMyString(str MyString)
+{
+	printf(str.data, 0);
+	added i32 = Identity!<i32>(Add(1, 2));
+	printf(CStr("%d\n"), added);
+}

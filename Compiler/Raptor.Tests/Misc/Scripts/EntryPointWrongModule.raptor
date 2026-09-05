@@ -1,0 +1,6 @@
+module test.Other;
+
+fn Main()
+{
+	// Stuff would probably go here.
+}

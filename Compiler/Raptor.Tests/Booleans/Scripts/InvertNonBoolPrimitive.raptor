@@ -1,0 +1,9 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+    x i32 = 5;
+	!x;
+}

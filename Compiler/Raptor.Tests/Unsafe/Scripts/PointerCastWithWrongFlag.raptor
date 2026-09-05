@@ -1,0 +1,11 @@
+module Main;
+
+fn Main()
+{
+	unsafe(CallUnsafe)
+	{
+		x i32 = 5;
+		ptr i32* = &x;
+		castPtr i8* = ptr as i8*;
+	}
+}

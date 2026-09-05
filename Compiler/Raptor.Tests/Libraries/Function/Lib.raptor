@@ -1,0 +1,13 @@
+module testLib.MyLib;
+
+extern printf(str i8*, param0 i32);
+
+export fn Print(x i32)
+{
+	printf(CStr("%d\n"), x);
+}
+
+export fn GetNumber() i32
+{
+	return 5;
+}

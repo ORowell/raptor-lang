@@ -1,0 +1,58 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+// Total size has an extra 4 bytes, for the actual enum value
+enum Test
+{
+	// This ends up being 16 bytes (4 + 4 + 4 + 4) since the bools get aligned to 4 bytes
+	One { val1 i32, val2 bool, val3 i32, val4 bool },
+
+	// This ends up being 12 bytes (4 + 4 + 4)
+	Two { val1 i32, val2 i32, val3 i32 },
+
+	// This ends up being 12 bytes (4 + 4 + 1 + 1 + 1 + 1) since the bools are together so get grouped
+	Three { val1 i32, val2 i32, val3 bool, val4 bool, val5 bool, val6 bool },
+}
+
+fn Main()
+{
+	t Test = Test::Two { val1: 5, val2: 6, val3: 7 };
+	switch (t)
+	{
+		case .One(val1, val2, val3, val4):
+			Print(val1);
+			Print(val2);
+			Print(val3);
+			Print(val4);
+		case .Two(val1, val2, val3):
+			Print(val1);
+			Print(val2);
+			Print(val3);
+		case .Three(val1, val2, val3, val4, val5, val6):
+			Print(val1);
+			Print(val2);
+			Print(val3);
+			Print(val4);
+			Print(val5);
+			Print(val6);
+	}
+}
+
+fn Print(val i32)
+{
+	printf(CStr("%d\n"), val);
+}
+
+fn Print(val bool)
+{
+	if (val)
+	{
+		printf(CStr("true\n"), 0);
+	}
+	else
+	{
+
+		printf(CStr("false\n"), 0);
+	}
+}

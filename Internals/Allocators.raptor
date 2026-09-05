@@ -1,0 +1,177 @@
+module __internal_base_module;
+
+export enum AllocatorAction
+{
+    Alloc = 0,
+    Free = 1,
+    FreeAll = 2,
+}
+
+// If you're updating this, you also need to update the C# to match
+// Allocated data from action, state, number of bytes, pointer (to be freed)
+export struct Allocator
+{
+    state i8 mut*;
+    func fn!<AllocatorAction, i8 mut*, i32, i8*, i8* mut>;
+}
+
+export fn Allocator!<T>(state T mut*, func fn!<AllocatorAction, T mut*, i32, i8*, i8* mut>) Allocator
+{
+    unsafe(PointerCast)
+    {
+        return Allocator
+        {
+            state: state as i8 mut*,
+            func: func as fn!<AllocatorAction, i8 mut*, i32, i8*, i8* mut>
+        };
+    }
+}
+
+export fn GetDefaultAllocator() Allocator
+{
+    // This is going to go out of scope, but the it's not used for this so it's fine
+    stateVal i8 mut = 0 as i8;
+    state i8 mut* = &stateVal;
+
+    return Allocator
+    {
+        state: state,
+        func: HeapAlloc
+    };
+}
+
+export fn HeapAlloc(action AllocatorAction, state i8 mut*, numberOfBytes i32, toFree i8*) i8 mut*
+{
+    unsafe(CallUnsafe)
+    {
+        switch(action)
+        {
+            case .Alloc:
+                return malloc(numberOfBytes);
+            case .Free:
+                free(toFree);
+
+                // Invalid. Should not be used.
+                fake i8 mut = 0 as i8;
+                return &fake;
+            case .FreeAll:
+                // Invalid. Should not be used.
+                fake i8 mut = 0 as i8;
+                return &fake;
+        }
+    }
+}
+
+export fn Alloc(size i32) i8 mut*
+{
+    return Alloc(size, context.globalAllocator);
+}
+
+export fn Alloc(size i32, allocator Allocator) i8 mut*
+{
+    unsafe(PointerCast)
+    {
+        fakeToFree i8 mut = 0 as i8;
+        return allocator.func(AllocatorAction::Alloc, allocator.state, size, &fakeToFree) as i8 mut*;
+    }
+}
+
+export fn Alloc!<T>() T mut*
+{
+    return Alloc!<T>(context.globalAllocator);
+}
+
+export fn Alloc!<T>(allocator Allocator) T mut*
+{
+    unsafe(PointerCast)
+    {
+        size i32 = sizeof!<T>();
+        return Alloc(size, allocator) as T mut*;
+    }
+}
+
+export fn AllocArr!<T>(count i32) T mut[]
+{
+    return AllocArr!<T>(count, context.globalAllocator);
+}
+
+export fn AllocArr!<T>(count i32, allocator Allocator) T mut[]
+{
+    unsafe(PointerCast, CallUnsafe)
+    {
+        size i32 = sizeof!<T>() * count;
+        fakeToFree i8 mut = 0 as i8;
+        ptr T mut* = allocator.func(AllocatorAction::Alloc, allocator.state, size, &fakeToFree) as T mut*;
+
+        return SliceFromPointer(ptr, count);
+    }
+}
+
+export fn Free!<T>(toFree T*)
+{
+    Free!<T>(toFree, context.globalAllocator);
+}
+
+export fn Free!<T>(toFree T*, allocator Allocator)
+{
+    unsafe(PointerCast)
+    {
+        allocator.func(AllocatorAction::Free, allocator.state, 0, toFree as i8*);
+    }
+}
+
+export fn FreeArr!<T>(toFree T[])
+{
+    FreeArr!<T>(toFree, context.globalAllocator);
+}
+
+export fn FreeArr!<T>(toFree T[], allocator Allocator)
+{
+    unsafe(PointerCast)
+    {
+        // First element of a slice is to the pointer, so take the memory address of the slice and that is the memory address to that pointer
+        // Have to do this as trying to get the first element would fail for empty slices
+        toFreeCast i8** = &toFree as i8**;
+
+        allocator.func(AllocatorAction::Free, allocator.state, 0, *toFreeCast);
+    }
+}
+
+export fn FreeAll()
+{
+    FreeAll(context.globalAllocator);
+}
+
+export fn FreeAll(allocator Allocator)
+{
+    fakeToFree i8 mut = 0 as i8;
+    allocator.func(AllocatorAction::FreeAll, allocator.state, 0, &fakeToFree);
+}
+
+export fn Make!<T>(val T) T mut*
+{
+    return Make!<T>(val, context.globalAllocator);
+}
+
+export fn Make!<T>(val T, allocator Allocator) T mut*
+{
+    allocated T mut* = Alloc!<T>(allocator);
+    *allocated = val;
+    return allocated;
+}
+
+export fn MakeArr!<T>(val T[]) T mut[]
+{
+    return MakeArr!<T>(val, context.globalAllocator);
+}
+
+export fn MakeArr!<T>(val T[], allocator Allocator) T mut[]
+{
+    allocated T mut[] = AllocArr!<T>(len(&val), allocator);
+    for (i in 0..len(&val))
+    {
+        allocated[i] = val[i];
+    }
+
+    return allocated;
+}

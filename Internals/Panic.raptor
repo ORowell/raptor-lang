@@ -1,0 +1,70 @@
+module __internal_base_module;
+
+export struct Exception
+{
+    get message string;
+}
+
+export struct PanicHandler
+{
+    state i8 mut*;
+    handlePanic fn!<i8 mut*, Exception*, void>;
+    strategy PanicStrategy;
+}
+
+export enum PanicStrategy
+{
+    // Program terminates in a bad way
+    Abort,
+
+    // Program terminates cleanly (mostly for compiler testing)
+    Exit,
+}
+
+export fn PanicHandler!<T>(state T mut*, handlePanic fn!<T mut*, Exception*, void>, strategy PanicStrategy) PanicHandler
+{
+    unsafe(PointerCast)
+    {
+        return PanicHandler
+        {
+            state: state as i8 mut*,
+            handlePanic: handlePanic as fn!<i8 mut*, Exception*, void>,
+            strategy: strategy
+        };
+    }
+}
+
+export fn __internal_panic(message string)
+{
+    ex Exception = Exception { message: message };
+
+    context.panicHandler.handlePanic(context.panicHandler.state, &ex);
+
+    switch (context.panicHandler.strategy)
+    {
+        case .Abort:
+            abort();
+        case .Exit:
+            exit();
+    }
+}
+
+export fn __handlePanicDefault(state i8 mut*, ex Exception*)
+{
+    printf(CStr("The program panicked with message: "));
+    printf(CStr(ex.message));
+}
+
+export fn GetDefaultPanicHandler() PanicHandler
+{
+    // This is going to go out of scope, but the __handlePanicDefault doesn't use the state so it's fine
+    stateVal i8 mut = 0 as i8;
+    state i8 mut* = &stateVal;
+
+    return PanicHandler
+    {
+        state: state,
+        handlePanic: __handlePanicDefault,
+        strategy: PanicStrategy::Abort
+    };
+}

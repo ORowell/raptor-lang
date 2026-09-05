@@ -1,0 +1,10 @@
+module Main;
+
+fn Main()
+{
+    x i32 = 5;
+    DoThing(&x);
+}
+
+fn DoThing(x i32 mut*)
+{}

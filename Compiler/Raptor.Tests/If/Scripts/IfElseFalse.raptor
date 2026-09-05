@@ -1,0 +1,18 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	x i32 = 3;
+	if (x == 1)
+	{
+		printf(CStr("It's 1\n"));
+	}
+	else
+	{
+		printf(CStr("It's not 1\n"));
+	}
+
+	printf(CStr("Done\n"));
+}

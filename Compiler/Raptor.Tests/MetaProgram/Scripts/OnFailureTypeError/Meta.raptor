@@ -1,0 +1,53 @@
+module Main;
+
+using Meta;
+
+extern fopen(filename i8*, mode i8*) i8*;
+extern fputs(str i8*, stream i8*) i32;
+extern fprintf(stream i8*, format i8*, ...) i32;
+extern fclose(stream i8*) i32;
+
+fn GetProject() Project*
+{
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/MetaProgram/Scripts/OnFailureTypeError/Invalid.raptor"));
+
+    return Make!<Project>(Project
+    {
+        name: Clone("test"),
+        version: ProjectVersion { major: 0, minor: 1, patch: 0, description: Clone("test") },
+        outputType: OutputType::Exe,
+        debugSymbols: false,
+        optimisationLevel: OptimisationLevel::None,
+        externUnsafe: false,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false
+    });
+}
+
+fn OnSuccess(buildLogs BuildLog[])
+{
+}
+
+fn OnFailure(buildLogs BuildLog[])
+{
+    f i8* = fopen(CStr("on_failure_type_test.txt"), CStr("w"));
+    for(i in 0..len(&buildLogs))
+    {
+        currentLog BuildLog* = &(buildLogs[i]);
+        fputs(CStr(&(currentLog.code)), f);
+        fputs(CStr(" - "), f);
+        fputs(CStr(&(currentLog.description)), f);
+        fputs(CStr(" - "), f);
+        fputs(CStr(&(currentLog.location.file)), f);
+        fputs(CStr(" - "), f);
+        fprintf(f, CStr("%d"), currentLog.location.line);
+        fputs(CStr(" - "), f);
+        fprintf(f, CStr("%d"), currentLog.level as i32);
+    }
+    fclose(f);
+}
+

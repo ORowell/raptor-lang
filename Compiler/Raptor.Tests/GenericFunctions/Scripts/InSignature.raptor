@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, param1 i32);
+
+fn Identity!<T>(val T) T
+{
+	return val;
+}
+
+fn Main()
+{
+	printf(CStr("%d"), Identity!<i32>(1));
+	
+	return;
+}

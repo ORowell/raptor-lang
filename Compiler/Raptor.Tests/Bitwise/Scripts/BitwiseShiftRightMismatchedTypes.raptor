@@ -1,0 +1,8 @@
+module Main;
+
+fn Main()
+{
+	x i64 = 9 as i64;
+	z i32 = 2;
+	bitShiftRight(x, z);
+}

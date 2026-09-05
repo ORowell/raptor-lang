@@ -1,0 +1,18 @@
+module test.Other;
+
+extern printf(str i8*, param i32);
+
+pub struct Test
+{
+    x i32;
+}
+
+pub fn NewTest(x i32) Test
+{
+    return Test { x: 5 };
+}
+
+pub fn Print(t Test)
+{
+    printf(CStr("%d\n"), t.x);
+}
