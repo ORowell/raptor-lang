@@ -45,7 +45,7 @@ str string = "Test";
 cStr i8* = CStr(str);
 ```
 
-Currently only ASCII strings are supported, but this may change in future.
+Strings support UTF-8.
 
 ## Operators
 | Precedence | Operators                     | Description                                                                                                                                             |

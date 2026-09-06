@@ -1,32 +1,9 @@
 module Main;
 
 extern printf(str i8*, ...);
-extern SetConsoleOutputCP(x i32);
-extern setvbuf(stream i8*, buffer i8*, mode i32, size i32) i32;
-extern __acrt_iob_func(x i32) i8*;
 
 fn Main()
 {
-	str string = "test🙂";
-
-	unsafe(Default)
-	{
-		w Wrapper = default!<Wrapper>();
-		nullptr i8* = w.x;
-
-		stdout i8* = __acrt_iob_func(1);
-
-		SetConsoleOutputCP(65001);
-		setvbuf(stdout, nullptr, 0, 1000);
-	}
-
-	printf(CStr(str));
-	printf(CStr("\n"));
-
-	printf(CStr("%d\n"), str.length);
-}
-
-struct Wrapper
-{
-	x i8*;
+	x i32 = 65 as i32;
+	printf(CStr("%c"), x);
 }
