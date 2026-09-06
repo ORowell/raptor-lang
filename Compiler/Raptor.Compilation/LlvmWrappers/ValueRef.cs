@@ -93,9 +93,9 @@ public class ValueRef
         }
     }
 
-    public static ValueRef GlobalString(IrBuilder builder, string str)
+    public static ValueRef GlobalString(IrBuilder builder, string str, out int bytesLength)
     {
-        LlvmValueRef built = builder.CreateGlobalStringPtr(str, "string");
+        LlvmValueRef built = builder.CreateGlobalStringPtr(str, "string", out bytesLength);
         return new ValueRef(built, builder.LlvmInfo.Primitives.I8.PointerType());
     }
 

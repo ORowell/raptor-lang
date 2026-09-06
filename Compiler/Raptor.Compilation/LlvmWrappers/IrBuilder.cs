@@ -237,9 +237,9 @@ public unsafe class IrBuilder
         return Llvm.CreateStructGep(_builderRef, elementType, ptr, idx, name.ToSbytes());
     }
 
-    public LlvmValueRef CreateGlobalStringPtr(string str, string name)
+    public LlvmValueRef CreateGlobalStringPtr(string str, string name, out int bytesLength)
     {
-        return Llvm.CreateGlobalStringPtr(_builderRef, str.ToSbytes(), name.ToSbytes());
+        return Llvm.CreateGlobalStringPtr(_builderRef, str.ToSbytes(out bytesLength), name.ToSbytes());
     }
 
     public void EmitLocation(CodeLocation location, LlvmMetadataRef? scope)

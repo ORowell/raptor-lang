@@ -4,7 +4,7 @@ namespace Raptor.Compilation.LlvmWrappers;
 
 public class StringRepo
 {
-    private readonly Dictionary<string, ValueRef> _globalStrings = new();
+    private readonly Dictionary<string, StoredString> _globalStrings = new();
     private readonly BaseModule _baseModule;
 
     public StringRepo(BaseModule baseModule)
@@ -16,29 +16,33 @@ public class StringRepo
     {
         TypeRef stringType = _baseModule.GetString().Type;
 
-        ValueRef globalString = GlobalString(builder, str);
+        StoredString storedString = GlobalString(builder, str);
+
         ValueRef allocator = ValueRef.ConstNull(_baseModule.GetAllocator().Type, builder.LlvmInfo);
 
         ValueRef[] fields =
         [
             allocator,
-            globalString,
-            ValueRef.ConstI32(str.Length, builder.LlvmInfo),
+            storedString.GlobalString,
+            ValueRef.ConstI32(storedString.ByteLength, builder.LlvmInfo),
             ValueRef.ConstBool(false, builder.LlvmInfo)
         ];
 
         return ValueRef.ConstStruct(fields, stringType, builder.LlvmInfo);
     }
 
-    private ValueRef GlobalString(IrBuilder builder, string str)
+    private StoredString GlobalString(IrBuilder builder, string str)
     {
-        if (_globalStrings.TryGetValue(str, out ValueRef? result))
+        if (_globalStrings.TryGetValue(str, out StoredString result))
         {
             return result;
         }
 
-        result = ValueRef.GlobalString(builder, str);
+        ValueRef globalString = ValueRef.GlobalString(builder, str, out int byteLength);
+        result = new StoredString(globalString, byteLength);
         _globalStrings.Add(str, result);
         return result;
     }
+
+    private record struct StoredString(ValueRef GlobalString, int ByteLength);
 }
