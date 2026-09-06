@@ -137,6 +137,8 @@ public static class MetaProgram
 
         (RaptorString[] flags, RaptorString[] values) = GetRaptorFlags(metaFlags);
 
+        // TODO: I think instead of all this horrible nested crap, could update this so when the arrays are empty it
+        // just makes a array with one placeholder items but still set the length to zero
         if (buildLogs.Length > 0)
         {
             fixed (RaptorBuildLog* ptr = &raptorLogs[0])

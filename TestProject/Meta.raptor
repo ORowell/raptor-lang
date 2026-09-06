@@ -21,17 +21,14 @@ fn GetProject(flags CompileFlags*) Project*
     switch(debugSymbolsMaybe)
     {
         case .None:
-            printf(CStr("debugSymbols not provided. Assuming false.\n"));
             debugSymbols = false;
         case .Some(val):
             if(val == "true")
             {
-                printf(CStr("Debug symbols enabled\n"));
                 debugSymbols = true;
             }
             else
             {
-                printf(CStr("Debug symbols disabled"));
                 debugSymbols = false;
             }
     }
@@ -41,7 +38,7 @@ fn GetProject(flags CompileFlags*) Project*
         name: "test",
         version: ProjectVersion { major: 0, minor: 0, patch: 1, description: "prerelease" },
         outputType: OutputType::Exe,
-        debugSymbols: true,
+        debugSymbols: debugSymbols,
         optimisationLevel: OptimisationLevel::None,
         externUnsafe: false,
         files: files,
