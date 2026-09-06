@@ -105,7 +105,8 @@ public static class TestRunner
             version ?? new ApplicationVersion(0, 1, 2, "prerelease"),
             debugSymbols,
             unsafeExtern,
-            isMetaProgram);
+            isMetaProgram,
+            new Dictionary<string, string>());
 
         Compiler.Compile(compileOptions, logger, null, new Dictionary<string, string>());
 

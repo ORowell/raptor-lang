@@ -11,7 +11,8 @@ public class CompileOptions
         ApplicationVersion version,
         bool debugSymbols,
         bool unsafeExtern,
-        bool isMetaProgram)
+        bool isMetaProgram,
+        Dictionary<string, string> allFlags)
     {
         Files = files;
         OptimisationLevel = optimisationLevel;
@@ -22,6 +23,7 @@ public class CompileOptions
         DebugSymbols = debugSymbols;
         UnsafeExtern = unsafeExtern;
         IsMetaProgram = isMetaProgram;
+        AllFlags = allFlags;
     }
 
     public string[] Files { get; }
@@ -42,8 +44,7 @@ public class CompileOptions
 
     public bool IsMetaProgram { get; }
 
-    // TODO: take this in instead
-    public Dictionary<string, string> AllFlags { get;  } = new Dictionary<string, string>();
+    public Dictionary<string, string> AllFlags { get; }
 }
 
 public enum OptimisationLevel

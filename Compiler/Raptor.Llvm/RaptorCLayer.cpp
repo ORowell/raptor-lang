@@ -928,7 +928,8 @@ extern "C"
 			return nullptr;
 		}
 
-		// Has to be a pointer that outlasts the JIT function (i.e. heap allocated). Returning a value fails, presumably due to C++ call semantics doing something odd.
+		// Has to be a pointer that outlasts the JIT function (i.e. heap allocated).
+		// Returning a value fails, presumably due to C++ call semantics doing something odd.
 		void* project = func(compileFlags);
 		return project;
 	}

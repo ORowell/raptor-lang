@@ -83,11 +83,17 @@ internal class Program
 
         Stopwatch sw = Stopwatch.StartNew();
 
+        var allFlags = new Dictionary<string, string>();
+        allFlags.Add("outputName", outputName);
+        allFlags.Add("outputType", outputType.ToString());
+        allFlags.Add("debugSymbols", debugSymbols.ToString().ToLower());
+        allFlags.Add("noUnsafeExtern", (!unsafeExtern).ToString().ToLower());
+
 #if !DEBUG
         try
         {
 #endif
-            Compiler.Compile(
+        Compiler.Compile(
                 new CompileOptions(
                     files.ToArray(),
                     OptimisationLevel.None,
@@ -97,7 +103,8 @@ internal class Program
                     new ApplicationVersion(0, 1, 2, "prerelease"),
                     debugSymbols,
                     unsafeExtern,
-                    isMetaProgram),
+                    isMetaProgram,
+                    allFlags),
                 logger,
                 null,
                 new Dictionary<string, string>());

@@ -106,3 +106,8 @@ export fn GetCompileFlag(flags CompileFlags*, flag string) Maybe!<string>
 
 	return Maybe!<string>::None;
 }
+
+export fn GetAllCompileFlagNames(flags CompileFlags*) string[]
+{
+	return flags.flags;
+}

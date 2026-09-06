@@ -14,6 +14,28 @@ fn GetProject(flags CompileFlags*) Project*
     
     Add!<IncludedLibrary>(&libs, IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion() });
 
+    PrintAllFlags(flags);
+
+    debugSymbolsMaybe Maybe!<string> = GetCompileFlag(flags, "debugSymbols");
+    debugSymbols bool;
+    switch(debugSymbolsMaybe)
+    {
+        case .None:
+            printf(CStr("debugSymbols not provided. Assuming false.\n"));
+            debugSymbols = false;
+        case .Some(val):
+            if(val == "true")
+            {
+                printf(CStr("Debug symbols enabled\n"));
+                debugSymbols = true;
+            }
+            else
+            {
+                printf(CStr("Debug symbols disabled"));
+                debugSymbols = false;
+            }
+    }
+
     return Make!<Project>(Project
     {
         name: "test",
@@ -30,8 +52,21 @@ fn GetProject(flags CompileFlags*) Project*
 
 fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {
+    PrintAllFlags(flags);
 }
 
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {
+    PrintAllFlags(flags);
+}
+
+fn PrintAllFlags(flags CompileFlags*)
+{
+    allFlags string[] = GetAllCompileFlagNames(flags);
+    printf(CStr("%d flags provided\n"), len(&allFlags));
+    for(i in 0..len(&allFlags))
+    {
+        printf(CStr(allFlags[i]));
+        printf(CStr("\n"));
+    }
 }

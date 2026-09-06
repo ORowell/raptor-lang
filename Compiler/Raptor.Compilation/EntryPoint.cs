@@ -127,7 +127,7 @@ public static class EntryPoint
     {
         ValueRef[] paramArr = entryPoint.GetParams(entryPointArgs);
 
-        return [context, paramArr[0].Load(builder), paramArr[1].Load(builder)];
+        return [context, paramArr[0].Load(builder), paramArr[1]];
     }
 
     public static ValueRef[] GetArgsGetProject(
@@ -140,7 +140,7 @@ public static class EntryPoint
     {
         ValueRef[] paramArr = entryPoint.GetParams(entryPointArgs);
 
-        return [context, paramArr[0].Load(builder)];
+        return [context, paramArr[0]];
     }
 #pragma warning restore IDE0060 // Remove unused parameter
 }

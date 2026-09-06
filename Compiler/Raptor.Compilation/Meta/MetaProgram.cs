@@ -63,6 +63,12 @@ public static class MetaProgram
                     ApplicationVersion.Max)).
             ToArray();
 
+        var allFlags = new Dictionary<string, string>();
+        allFlags.Add("outputName", metaProgramProject->Name.ToString());
+        allFlags.Add("outputType", metaProgramProject->OutputType.ToString());
+        allFlags.Add("debugSymbols", metaProgramProject->DebugSymbols.ToString().ToLower());
+        allFlags.Add("noUnsafeExtern", (!metaProgramProject->ExternUnsafe).ToString().ToLower());
+
         Compiler.Compile(
             new CompileOptions(
                 metaProgramProject->Files.ToStringArray(),
@@ -73,7 +79,8 @@ public static class MetaProgram
                 metaProgramProject->Version.ToApplicationVersion(),
                 metaProgramProject->DebugSymbols,
                 metaProgramProject->ExternUnsafe,
-                metaProgramProject->IsMetaProgram),
+                metaProgramProject->IsMetaProgram,
+                allFlags),
             logger,
             executionEngine,
             compileOptions.AllFlags);
@@ -134,7 +141,7 @@ public static class MetaProgram
         {
             fixed (RaptorBuildLog* ptr = &raptorLogs[0])
             {
-                var raptorSlice = new RaptorSlice<RaptorBuildLog>
+                var raptorBuildLogs = new RaptorSlice<RaptorBuildLog>
                 {
                     Ptr = (RaptorBuildLog*)Unsafe.AsPointer(ref raptorLogs[0]),
                     Length = raptorLogs.Length,
@@ -148,11 +155,19 @@ public static class MetaProgram
                         {
                             var raptorFlags = new RaptorCompileFlags
                             {
-                                Flags = new RaptorSlice<RaptorString> { Ptr = flagsPtr, Length = flags.Length, },
-                                Values = new RaptorSlice<RaptorString> { Ptr = valuesPtr, Length = values.Length, }
+                                Flags = new RaptorSlice<RaptorString>
+                                {
+                                    Ptr = (RaptorString*)Unsafe.AsPointer(ref flags[0]),
+                                    Length = flags.Length,
+                                },
+                                Values = new RaptorSlice<RaptorString>
+                                {
+                                    Ptr = (RaptorString*)Unsafe.AsPointer(ref values[0]),
+                                    Length = values.Length,
+                                }
                             };
 
-                            CallJitForResult(executionEngine.Value, &raptorSlice, &raptorFlags, logger, result);
+                            CallJitForResult(executionEngine.Value, &raptorBuildLogs, &raptorFlags, logger, result);
                         }
                     }
                 }
@@ -164,13 +179,13 @@ public static class MetaProgram
                         Values = new RaptorSlice<RaptorString> { Ptr = null, Length = 0, },
                     };
 
-                    CallJitForResult(executionEngine.Value, &raptorSlice, &raptorFlags, logger, result);
+                    CallJitForResult(executionEngine.Value, &raptorBuildLogs, &raptorFlags, logger, result);
                 }
             }
         }
         else
         {
-            var raptorSlice = new RaptorSlice<RaptorBuildLog>
+            var raptorBuildLogs = new RaptorSlice<RaptorBuildLog>
             {
                 Ptr = null,
                 Length = 0,
@@ -184,11 +199,19 @@ public static class MetaProgram
                     {
                         var raptorFlags = new RaptorCompileFlags
                         {
-                            Flags = new RaptorSlice<RaptorString> { Ptr = flagsPtr, Length = flags.Length, },
-                            Values = new RaptorSlice<RaptorString> { Ptr = valuesPtr, Length = values.Length, }
+                            Flags = new RaptorSlice<RaptorString>
+                            {
+                                Ptr = (RaptorString*)Unsafe.AsPointer(ref flags[0]),
+                                Length = flags.Length,
+                            },
+                            Values = new RaptorSlice<RaptorString>
+                            {
+                                Ptr = (RaptorString*)Unsafe.AsPointer(ref values[0]),
+                                Length = values.Length,
+                            }
                         };
 
-                        CallJitForResult(executionEngine.Value, &raptorSlice, &raptorFlags, logger, result);
+                        CallJitForResult(executionEngine.Value, &raptorBuildLogs, &raptorFlags, logger, result);
                     }
                 }
             }
@@ -200,7 +223,7 @@ public static class MetaProgram
                     Values = new RaptorSlice<RaptorString> { Ptr = null, Length = 0, },
                 };
 
-                CallJitForResult(executionEngine.Value, &raptorSlice, &raptorFlags, logger, result);
+                CallJitForResult(executionEngine.Value, &raptorBuildLogs, &raptorFlags, logger, result);
             }
         }
     }
