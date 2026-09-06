@@ -45,7 +45,7 @@ str string = "Test";
 cStr i8* = CStr(str);
 ```
 
-Strings support UTF-8.
+Strings are stored as UTF-8, but the functions associated with them are currently ASCII only.
 
 ## Operators
 | Precedence | Operators                     | Description                                                                                                                                             |
