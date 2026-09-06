@@ -4,6 +4,6 @@ extern printf(str i8*, ...);
 
 fn Main()
 {
-	x i32 = 65 as i32;
-	printf(CStr("%c"), x);
+	printf(CStr(ToLower("Hello, World🙂!\n")));
+	printf(CStr(ToUpper("Hello, World🙂!\n")));
 }

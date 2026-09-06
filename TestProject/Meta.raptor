@@ -4,7 +4,7 @@ using Meta;
 
 extern printf(str i8*, ...);
 
-fn GetProject() Project*
+fn GetProject(flags CompileFlags*) Project*
 {
     files var mut = List!<string>();
     libs var mut = List!<IncludedLibrary>();

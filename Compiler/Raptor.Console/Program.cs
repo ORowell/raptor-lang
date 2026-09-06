@@ -1,4 +1,5 @@
 ﻿using Raptor.Compilation;
+using Raptor.Compilation.BuildLogging;
 using System.Diagnostics;
 
 namespace Raptor.Console;
@@ -15,66 +16,55 @@ internal class Program
             return;
         }
 
-        var outputType = OutputType.Exe;
-        string outputName = "test";
         var files = new List<string>();
-        bool withInternals = true;
-        bool debugSymbols = false;
-        bool unsafeExtern = true;
-        bool isMetaProgram = false;
+        var flags = new Dictionary<string, string>();
+        var switches = new List<string>();
 
         foreach (string current in args)
         {
-            if (current.ToLower().StartsWith("-outputName:".ToLower()))
+            (string, string)? flag = ParseCommandLineFlag(current);
+            if (flag != null)
             {
-                string[] split = current.Split(':');
-                outputName = split[1];
-                continue;
-            }
-
-            if (current.ToLower().StartsWith("-outputType:".ToLower()))
-            {
-                string[] split = current.Split(':');
-                if (!Enum.TryParse(split[1], out outputType))
+                if(flags.ContainsKey(flag.Value.Item1))
                 {
-                    logger.Log("Unknown value for 'outputType'. Expected 'Exe' or 'Lib'. Defaulting to 'Exe'");
-                    outputType = OutputType.Exe;
+                    logger.LogError($"Duplicate flag detected: {flag.Value.Item1}");
+                    return;
                 }
+
+                flags.Add(flag.Value.Item1, flag.Value.Item2);
                 continue;
             }
 
-            if (current.ToLower() == "-noInternals".ToLower())
+            string? @switch = ParseSwitch(current);
+            if(@switch != null)
             {
-                withInternals = false;
-                continue;
-            }
+                if(switches.Contains(@switch))
+                {
+                    logger.LogError($"Duplicate switch detected: {@switch}");
+                    return;
+                }
 
-            if(current.ToLower() == "-debugSymbols".ToLower())
-            {
-                debugSymbols = true;
+                switches.Add(@switch);
                 continue;
-            }
-
-            if (current.ToLower() == "-noUnsafeExtern".ToLower())
-            {
-                unsafeExtern = false;
-                continue;
-            }
-
-            if(current.ToLower() == "/meta")
-            {
-                isMetaProgram = true;
-                continue;
-            }
-
-            if(current.ToLower() == "/new")
-            {
-                logger.LogError("The '/new' argument must be the first argument.");
-                return;
             }
 
             files.Add(current);
         }
+
+        bool withInternals = !GetOr(flags, "noInternals", false, logger);
+        bool debugSymbols = GetOr(flags, "debugSymbols", false, logger);
+        bool unsafeExtern = !GetOr(flags, "noUnsafeExtern", false, logger);
+
+        bool isMetaProgram = switches.Any(x => x.ToLower() == "meta");
+
+        if(switches.Any(x => x.ToLower() == "new"))
+        {
+            logger.LogError("The '/new' switch must be the first argument.");
+            return;
+        }
+
+        string outputName = GetOr(flags, "outputName", "RaptorProgram");
+        OutputType outputType = GetOr(flags, "outputType", OutputType.Exe, logger);
 
         logger = isMetaProgram
             ? new Logger("Meta")
@@ -123,5 +113,76 @@ internal class Program
 #endif
 
         new Logger(string.Empty).LogSuccess($"Overall compilation completed in {sw.ElapsedMilliseconds}ms.");
+    }
+
+    private static OutputType GetOr(Dictionary<string, string> flags, string key, OutputType defaultValue, ILogger logger)
+    {
+        string value = GetOr(flags, key, defaultValue.ToString());
+
+        if (Enum.TryParse(value, out OutputType result))
+        {
+            return result;
+        }
+
+        logger.LogWarning($"Invaid value for flag '{key}'. Expected 'Exe' or 'Lib'. Defaulting to '{defaultValue}'");
+        return defaultValue;
+    }
+
+    private static bool GetOr(Dictionary<string, string> flags, string key, bool defaultValue, ILogger logger)
+    {
+        string value = GetOr(flags, key, defaultValue ? "true" : "false");
+
+        if (bool.TryParse(value, out bool result))
+        {
+            return result;
+        }
+
+        logger.LogWarning($"Invaid value for flag '{key}'. Expected 'true' or 'false'. Defaulting to '{defaultValue}'");
+        return defaultValue;
+    }
+
+    private static string GetOr(Dictionary<string, string> flags, string key, string defaultValue)
+    {
+        foreach (KeyValuePair<string, string> pair in flags)
+        {
+            if(pair.Key.ToLower() == key.ToLower())
+            {
+                return pair.Value;
+            }
+        }
+
+        return defaultValue;
+    }
+
+    private static (string, string)? ParseCommandLineFlag(string arg)
+    {
+        if(!arg.StartsWith('-'))
+        {
+            return null;
+        }
+
+        arg = arg.Substring(1);
+
+        if(!arg.Contains(':'))
+        {
+            return (arg, "true");
+        }
+
+        string[] split = arg.Split(':');
+        
+        string name = split[0];
+        string value = split[1];
+
+        return (name, value);
+    }
+
+    private static string? ParseSwitch(string arg)
+    {
+        if(!arg.StartsWith('/'))
+        {
+            return null;
+        }
+
+        return arg.Substring(1);
     }
 }

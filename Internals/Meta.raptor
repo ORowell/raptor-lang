@@ -81,3 +81,28 @@ export struct BuildLog
 	get location CodeLocation;
 	get level BuildLogLevel;
 }
+
+export struct CompileFlags
+{
+	flags string[];
+	values string[];
+}
+
+export fn GetCompileFlag(flags CompileFlags*, flag string) Maybe!<string>
+{
+	lowerFlag string = ToLower(flag);
+	defer Destroy(lowerFlag);
+
+	for(i in 0..len(&(flags.flags)))
+	{
+		lowerCurrent string = ToLower(flags.flags[i]);
+		defer Destroy(lowerCurrent);
+
+		if(lowerCurrent == lowerFlag)
+		{
+			return Maybe!<string>::Some { val: flags.values[i] };
+		}
+	}
+
+	return Maybe!<string>::None;
+}

@@ -42,9 +42,9 @@ export struct string
         }
     }
 
-	fn operator[](this string*, index i32, forStore bool) i8*
+	fn operator[](this string*, index i32*, forStore bool) i8*
 	{
-        if (index < 0 or index >= this.length)
+        if (*index < 0 or *index >= this.length)
         {
             panic "Index out of bounds";
         }
@@ -52,7 +52,7 @@ export struct string
         unsafe(CallUnsafe)
         {
             slice i8[] = SliceFromPointer(this.data, this.length);
-            return &(slice[index]);
+            return &(slice[*index]);
         }
 	}
 
@@ -79,6 +79,14 @@ export struct string
         }
 
         return true;
+    }
+}
+
+export fn Destroy(str string)
+{
+    if(str.shouldDestroy)
+    {
+        Free!<i8>(str.data, str.allocator);
     }
 }
 
@@ -127,4 +135,96 @@ export fn Clone(str string*, allocator Allocator) string
 
         return string { data: newDataPtr, length: str.length, allocator: allocator, shouldDestroy: true };
     }
+}
+
+export fn ToLower(oldStr string) string
+{
+    return ToLower(&oldStr);
+}
+
+export fn ToLower(oldStr string*) string
+{
+    return ToLower(oldStr, context.globalAllocator);
+}
+
+export fn ToLower(oldStr string, allocator Allocator) string
+{
+    return ToLower(&oldStr, allocator);
+}
+
+export fn ToLower(oldStr string*, allocator Allocator) string
+{
+    str string mut = Clone(oldStr);
+    for(i in 0..str.length)
+    {
+        current i8 = str[i];
+
+        // TODO: support non-ASCII
+        if(!(current >= 0 as i8 and current <= 127 as i8))
+        {
+            panic "ToLower does not currently support non-ASCII";
+        }
+
+        if(current < 65 as i8 or current > 90 as i8)
+        {
+            continue;
+        }
+
+        unsafe(PointerCast)
+        {
+            ptr i8* = &str[i];
+            mutPtr i8 mut* = ptr as i8 mut*;
+            
+            // ASCII lowercase is 32 after ASCII uppercase
+            *mutPtr = current + 32 as i8;
+        }
+    }
+
+    return str;
+}
+
+export fn ToUpper(oldStr string) string
+{
+    return ToUpper(&oldStr);
+}
+
+export fn ToUpper(oldStr string*) string
+{
+    return ToUpper(oldStr, context.globalAllocator);
+}
+
+export fn ToUpper(oldStr string, allocator Allocator) string
+{
+    return ToUpper(&oldStr, allocator);
+}
+
+export fn ToUpper(oldStr string*, allocator Allocator) string
+{
+    str string mut = Clone(oldStr);
+    for(i in 0..str.length)
+    {
+        current i8 = str[i];
+
+        // TODO: support non-ASCII
+        if(!(current >= 0 as i8 and current <= 127 as i8))
+        {
+            panic "ToUpper does not currently support non-ASCII";
+        }
+
+        if(current < 97 as i8 or current > 122 as i8)
+        {
+            continue;
+        }
+
+        unsafe(PointerCast)
+        {
+            ptr i8* = &str[i];
+            mutPtr i8 mut* = ptr as i8 mut*;
+            
+            // // ASCII uppercase is 32 before ASCII lowercase
+            *mutPtr = current - 32 as i8;
+        }
+    }
+
+    return str;
 }
