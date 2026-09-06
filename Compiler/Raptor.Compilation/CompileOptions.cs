@@ -41,6 +41,9 @@ public class CompileOptions
     public bool UnsafeExtern { get; }
 
     public bool IsMetaProgram { get; }
+
+    // TODO: take this in instead
+    public Dictionary<string, string> AllFlags { get;  } = new Dictionary<string, string>();
 }
 
 public enum OptimisationLevel

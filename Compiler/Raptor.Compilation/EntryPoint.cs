@@ -117,7 +117,20 @@ public static class EntryPoint
 
     // Unused parameters are required for the signature to match the delegate type used in GenerateEntryPoint
 #pragma warning disable IDE0060 // Remove unused parameter
-    public static ValueRef[] GetArgsForOnSuccess(
+    public static ValueRef[] GetArgsForOnSuccessFailure(
+        IrBuilder builder,
+        ValueRef context,
+        TypeRef[] entryPointArgs,
+        TypeRef[] toCallArgs,
+        ValueRef entryPoint,
+        ModuleRegistry moduleRegistry)
+    {
+        ValueRef[] paramArr = entryPoint.GetParams(entryPointArgs);
+
+        return [context, paramArr[0].Load(builder), paramArr[1].Load(builder)];
+    }
+
+    public static ValueRef[] GetArgsGetProject(
         IrBuilder builder,
         ValueRef context,
         TypeRef[] entryPointArgs,
@@ -128,17 +141,6 @@ public static class EntryPoint
         ValueRef[] paramArr = entryPoint.GetParams(entryPointArgs);
 
         return [context, paramArr[0].Load(builder)];
-    }
-
-    public static ValueRef[] GetArgsJustContext(
-        IrBuilder builder,
-        ValueRef context,
-        TypeRef[] entryPointArgs,
-        TypeRef[] toCallArgs,
-        ValueRef entryPoint,
-        ModuleRegistry moduleRegistry)
-    {
-        return [context];
     }
 #pragma warning restore IDE0060 // Remove unused parameter
 }

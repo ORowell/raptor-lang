@@ -492,13 +492,21 @@ public class Llvm
     public static unsafe extern LlvmExecutionEngineRef CreateJitForModule(LlvmModuleRef module, sbyte** libraries, int librariesCount);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "CallJitGetProject", ExactSpelling = true)]
-    public static unsafe extern RaptorProject* CallJitGetProject(LlvmExecutionEngineRef executionEngine);
+    public static unsafe extern RaptorProject* CallJitGetProject(
+        LlvmExecutionEngineRef executionEngine,
+        RaptorCompileFlags* compileFlags);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "CallJitOnSuccess", ExactSpelling = true)]
-    public static unsafe extern void CallJitOnSuccess(LlvmExecutionEngineRef executionEngine, RaptorSlice<RaptorBuildLog>* buildLogs);
+    public static unsafe extern void CallJitOnSuccess(
+        LlvmExecutionEngineRef executionEngine,
+        RaptorSlice<RaptorBuildLog>* buildLogs,
+        RaptorCompileFlags* compileFlags);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "CallJitOnFailure", ExactSpelling = true)]
-    public static unsafe extern void CallJitOnFailure(LlvmExecutionEngineRef executionEngine, RaptorSlice<RaptorBuildLog>* buildLogs);
+    public static unsafe extern void CallJitOnFailure(
+        LlvmExecutionEngineRef executionEngine,
+        RaptorSlice<RaptorBuildLog>* buildLogs,
+        RaptorCompileFlags* compileFlags);
 
     #endregion
 }

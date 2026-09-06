@@ -99,7 +99,8 @@ internal class Program
                     unsafeExtern,
                     isMetaProgram),
                 logger,
-                null);
+                null,
+                new Dictionary<string, string>());
 #if !DEBUG
         }
         catch (CompilerException e)

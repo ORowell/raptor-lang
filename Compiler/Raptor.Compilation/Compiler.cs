@@ -20,7 +20,11 @@ public static class Compiler
 {
     private const int ManifestVersion = 1;
 
-    public static void Compile(CompileOptions compileOptions, ILogger logger, LlvmExecutionEngineRef? parentJit)
+    public static void Compile(
+        CompileOptions compileOptions,
+        ILogger logger,
+        LlvmExecutionEngineRef? parentJit,
+        Dictionary<string, string> parentCompileFlags)
     {
         RemakeDirectory("obj");
         RemakeDirectory("bin");
@@ -42,7 +46,7 @@ public static class Compiler
         if (buildLogs.Errored())
         {
             logger.Log("Errors were detected during the lexing phase. Aborting compilation.");
-            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure);
+            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure, parentCompileFlags);
             return;
         }
 
@@ -53,7 +57,7 @@ public static class Compiler
         if (buildLogs.Errored())
         {
             logger.Log("Errors were detected during the parsing phase. Aborting compilation.");
-            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure);
+            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure, parentCompileFlags);
             return;
         }
 
@@ -61,7 +65,7 @@ public static class Compiler
         if (buildLogs.Errored())
         {
             logger.Log("Compilation aborted due to module error.");
-            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure);
+            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure, parentCompileFlags);
             return;
         }
 
@@ -69,7 +73,7 @@ public static class Compiler
         if (buildLogs.Errored())
         {
             logger.Log("Errors were detected during type registration. Aborting compilation.");
-            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure);
+            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure, parentCompileFlags);
             return;
         }
 
@@ -77,7 +81,7 @@ public static class Compiler
         if (buildLogs.Errored())
         {
             logger.Log("Errors were detected during definition processing. Aborting compilation.");
-            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure);
+            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure, parentCompileFlags);
             return;
         }
 
@@ -86,7 +90,7 @@ public static class Compiler
         if (buildLogs.Errored())
         {
             logger.Log("Errors were detected during analysis. Aborting compilation.");
-            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure);
+            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure, parentCompileFlags);
             return;
         }
 
@@ -150,7 +154,7 @@ public static class Compiler
         if(buildLogs.Errored())
         {
             logger.Log("Errors were detected with the entry point. Aborting compilation.");
-            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure);
+            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure, parentCompileFlags);
             return;
         }
 
@@ -169,7 +173,7 @@ public static class Compiler
                 compileOptions.Libraries);
         }
         
-        MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Success);
+        MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Success, parentCompileFlags);
 
         long totalTimeMs = sw.ElapsedMilliseconds;
         logger.LogSuccess($"Compilation completed in {totalTimeMs}ms ({totalTimeMs - linkingDurationMs}ms excluding linking).");

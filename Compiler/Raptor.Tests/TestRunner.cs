@@ -107,7 +107,7 @@ public static class TestRunner
             unsafeExtern,
             isMetaProgram);
 
-        Compiler.Compile(compileOptions, logger, null);
+        Compiler.Compile(compileOptions, logger, null, new Dictionary<string, string>());
 
         return logger.BuildLogs.ToArray();
     }

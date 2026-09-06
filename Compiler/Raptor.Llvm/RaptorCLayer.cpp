@@ -916,12 +916,12 @@ extern "C"
 		return engine;
 	}
 
-	RAPTOR_C_LAYER_API void* CallJitGetProject(ExecutionEngine* engine)
+	RAPTOR_C_LAYER_API void* CallJitGetProject(ExecutionEngine* engine, void* compileFlags)
 	{
 		const char* symbol = "!@meta.GetProject";
 		uint64_t address = engine->getFunctionAddress(symbol);
 
-		auto func = reinterpret_cast<void* (*)()>(address);
+		auto func = reinterpret_cast<void* (*)(void*)>(address);
 		if (!func)
 		{
 			std::cout << "Couldn't find function: " << symbol << std::endl;
@@ -929,32 +929,32 @@ extern "C"
 		}
 
 		// Has to be a pointer that outlasts the JIT function (i.e. heap allocated). Returning a value fails, presumably due to C++ call semantics doing something odd.
-		void* project = func();
+		void* project = func(compileFlags);
 		return project;
 	}
 
-	void CallJitWithBuildLogs(ExecutionEngine* engine, void* buildLogs, const char* function)
+	void CallJitWithBuildLogs(ExecutionEngine* engine, void* buildLogs, void* compileFlags, const char* function)
 	{
 		const char* symbol = function;
 		uint64_t address = engine->getFunctionAddress(symbol);
 
-		auto func = reinterpret_cast<void (*)(void*)>(address);
+		auto func = reinterpret_cast<void (*)(void*, void*)>(address);
 		if (!func)
 		{
 			std::cout << "Couldn't find function: " << symbol << std::endl;
 			return;
 		}
 
-		func(buildLogs);
+		func(buildLogs, compileFlags);
 	}
 
-	RAPTOR_C_LAYER_API void CallJitOnSuccess(ExecutionEngine* engine, void* buildLogs)
+	RAPTOR_C_LAYER_API void CallJitOnSuccess(ExecutionEngine* engine, void* buildLogs, void* compileFlags)
 	{
-		CallJitWithBuildLogs(engine, buildLogs, "!@meta.OnSuccess");
+		CallJitWithBuildLogs(engine, buildLogs, compileFlags, "!@meta.OnSuccess");
 	}
 
-	RAPTOR_C_LAYER_API void CallJitOnFailure(ExecutionEngine* engine, void* buildLogs)
+	RAPTOR_C_LAYER_API void CallJitOnFailure(ExecutionEngine* engine, void* buildLogs, void* compileFlags)
 	{
-		CallJitWithBuildLogs(engine, buildLogs, "!@meta.OnFailure");
+		CallJitWithBuildLogs(engine, buildLogs, compileFlags, "!@meta.OnFailure");
 	}
 }

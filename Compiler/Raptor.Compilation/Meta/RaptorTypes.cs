@@ -127,3 +127,9 @@ public struct RaptorCodeLocation
     public RaptorString File;
     public int Line;
 }
+
+public struct RaptorCompileFlags
+{
+    public RaptorSlice<RaptorString> Flags;
+    public RaptorSlice<RaptorString> Values;
+}

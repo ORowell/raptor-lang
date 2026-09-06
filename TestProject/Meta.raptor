@@ -28,35 +28,10 @@ fn GetProject(flags CompileFlags*) Project*
     });
 }
 
-fn OnSuccess(buildLogs BuildLog[])
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {
-    printf(CStr("Success\n"));
-    PrintBuildLogs(buildLogs);
 }
 
-fn OnFailure(buildLogs BuildLog[])
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {
-    printf(CStr("Failure\n"));
-    PrintBuildLogs(buildLogs);
-}
-
-fn PrintBuildLogs(buildLogs BuildLog[])
-{
-    printf(CStr("Build logs: %d\n"), len(&buildLogs));
-
-    for(i in 0..len(&buildLogs))
-    {
-        currentLog BuildLog* = &(buildLogs[i]);
-
-        printf(CStr(&(currentLog.code)));
-        printf(CStr(" - "));
-        printf(CStr(&(currentLog.description)));
-        printf(CStr(" - "));
-        printf(CStr(&(currentLog.location.file)));
-        printf(CStr(" - "));
-        printf(CStr("%d"), currentLog.location.line);
-        printf(CStr(" - "));
-        printf(CStr("%d"), currentLog.level as i32);
-        printf(CStr("\n"));
-    }
 }
