@@ -49,7 +49,7 @@ public class MetaProgramTests
     [Test]
     public void MetaProgramReturnsMetaProgram()
     {
-        TestRunner.TestResult([FullPath("ReturnsMetaProgram/Outer.raptor")], "Hello from meta meta\n", isMetaProgram: true);
+        TestRunner.TestResult([FullPath("ReturnsMetaProgram/Outer.raptor")], "ThisIsACustomFlag", isMetaProgram: true);
     }
 
     [Test]

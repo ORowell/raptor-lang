@@ -10,6 +10,7 @@ fn GetProject(flags CompileFlags*) Project*
     Add!<string>(&files, Clone("../../../../Raptor.Tests/MetaProgram/Scripts/ReturnsMetaProgram/Inner.raptor"));
     
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
+    Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "ThisIsACustomFlag" });
 
     return Make!<Project>(Project
     {

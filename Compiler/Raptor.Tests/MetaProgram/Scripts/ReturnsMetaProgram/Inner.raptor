@@ -2,6 +2,8 @@ module Main;
 
 using Meta;
 
+extern printf(str i8*, ...);
+
 fn GetProject(flags CompileFlags*) Project*
 {
     files var mut = List!<string>();
@@ -11,10 +13,12 @@ fn GetProject(flags CompileFlags*) Project*
     
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
+    compFlag string = Require!<string>(GetCompileFlag(flags, "MyCustomFlag"), "Flag missing");
+
     return Make!<Project>(Project
     {
         name: Clone("test"),
-        version: ProjectVersion { major: 0, minor: 1, patch: 0, description: Clone("test") },
+        version: ProjectVersion { major: 0, minor: 1, patch: 0, description: compFlag },
         outputType: OutputType::Exe,
         debugSymbols: false,
         optimisationLevel: OptimisationLevel::None,
@@ -31,3 +35,14 @@ fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {}
+
+fn PrintAllFlags(flags CompileFlags*)
+{
+    allFlags string[] = GetAllCompileFlagNames(flags);
+    printf(CStr("%d flags provided\n"), len(&allFlags));
+    for(i in 0..len(&allFlags))
+    {
+        printf(CStr(allFlags[i]));
+        printf(CStr("\n"));
+    }
+}
