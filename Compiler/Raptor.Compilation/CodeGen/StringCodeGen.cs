@@ -28,7 +28,10 @@ public class StringCodeGen : ICodeGen
 
     public VariableInfo? GetVarInfo(AnalysisContext context) => null;
 
-    public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext) => null;
+    public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext)
+    {
+        return new CompTimeValue(_str, analysisContext.ModuleContext.StringType());
+    }
 
     public bool Returns(Primitives primitives) => false;
 
