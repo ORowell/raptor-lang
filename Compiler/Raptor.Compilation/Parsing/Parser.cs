@@ -15,14 +15,22 @@ public class Parser
     private readonly bool _fromLibrary;
     private readonly Primitives _primitives;
     private readonly string _packageName;
+    private readonly CompileOptions _compileOptions;
 
-    public Parser(StateLexer lexer, OutputType outputType, bool fromLibrary, Primitives primitives, string packageName)
+    public Parser(
+        StateLexer lexer,
+        OutputType outputType,
+        bool fromLibrary,
+        Primitives primitives,
+        string packageName,
+        CompileOptions compileOptions)
     {
         _lexer = lexer;
         _outputType = outputType;
         _fromLibrary = fromLibrary;
         _primitives = primitives;
         _packageName = packageName;
+        _compileOptions = compileOptions;
     }
 
     public FileAst ParseTopLevel(ModuleRegistry moduleRegistry)
@@ -1874,7 +1882,7 @@ public class Parser
         ValidateToken(_lexer.Current(), ')');
         _lexer.Next();
 
-        return new MetaCompileFlagExpr(name, @default, buildState);
+        return new MetaCompileFlagExpr(name, @default, buildState, _compileOptions);
     }
 
     private IExpr ParseUnary(IExpr expr)

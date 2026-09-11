@@ -4,5 +4,5 @@ extern printf(str i8*, ...);
 
 fn Main()
 {
-	#compileFlag("MyCustomFlag", "DefaultValue");
+	printf(CStr(#compileFlag("MyCustomFlag", "DefaultValue")));
 }

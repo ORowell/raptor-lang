@@ -36,6 +36,18 @@ public class CompTimeValue
         return value.Value;
     }
 
+    public string AsString()
+    {
+        string? value = _value as string;
+
+        if (value == null)
+        {
+            throw new CompilerException($"Cannot cast compile-time value of type {Type} to string");
+        }
+
+        return value;
+    }
+
     public CompTimeValue? GetField(string fieldName)
     {
         if (_value is not Dictionary<string, CompTimeValue> fields)

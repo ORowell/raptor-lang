@@ -200,7 +200,8 @@ public class ModuleRegistry
         ByteReader reader,
         BuildState buildState,
         Dictionary<string, TypeRef> typeLookupFromDependencies,
-        string packageName)
+        string packageName,
+        CompileOptions compileOptions)
     {
         int numberOfStructs = reader.ReadInt();
         var typeLookup = typeLookupFromDependencies.Clone();
@@ -217,7 +218,7 @@ public class ModuleRegistry
 
         while(reader.HasNext())
         {
-            Module module = Module.Deserialise(reader, packageName, typeLookup, buildState, this);
+            Module module = Module.Deserialise(reader, packageName, typeLookup, buildState, this, compileOptions);
             _modules[module.Name.Name] = module;
         }
 

@@ -250,7 +250,8 @@ public static class GenericHelper
         OutputType outputType,
         Module module,
         ModuleRegistry moduleRegistry,
-        string packageName)
+        string packageName,
+        CompileOptions compileOptions)
     {
         int usingsCount = reader.ReadInt();
         var usings = new string[usingsCount];
@@ -300,7 +301,7 @@ public static class GenericHelper
         }
 
         var stateLexer = new StateLexer(lexerStates, buildState.BuildLogs);
-        var parser = new Parser(stateLexer, outputType, true, moduleRegistry.Primitives, packageName);
+        var parser = new Parser(stateLexer, outputType, true, moduleRegistry.Primitives, packageName, compileOptions);
 
         FileAst fileAst = parser.ParseTopLevel(moduleRegistry);
         ITopLevelExpr[] ast = fileAst.Ast;

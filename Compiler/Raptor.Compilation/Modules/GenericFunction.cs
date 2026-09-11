@@ -181,7 +181,8 @@ public class GenericFunction : IFunction
         OutputType outputType,
         Module module,
         ModuleRegistry moduleRegistry,
-        string packageName)
+        string packageName,
+        CompileOptions compileOptions)
     {
         (ITopLevelExpr expr, ModuleContext moduleContext) = GenericHelper.Deserialise(
             reader,
@@ -189,7 +190,8 @@ public class GenericFunction : IFunction
             outputType,
             module,
             moduleRegistry,
-            packageName);
+            packageName,
+            compileOptions);
 
         expr.ProcessDefinitions(moduleContext, new GenericLookup(packageName));
     }

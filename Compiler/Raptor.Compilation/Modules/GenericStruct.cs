@@ -143,7 +143,8 @@ internal class GenericStruct
         OutputType outputType,
         Module module,
         ModuleRegistry moduleRegistry,
-        string packageName)
+        string packageName,
+        CompileOptions compileOptions)
     {
         (ITopLevelExpr expr, ModuleContext moduleContext) = GenericHelper.Deserialise(
             reader,
@@ -151,7 +152,8 @@ internal class GenericStruct
             outputType,
             module,
             moduleRegistry,
-            packageName);
+            packageName,
+            compileOptions);
 
         expr.RegisterTypes(moduleContext, new GenericLookup(packageName));
     }

@@ -107,4 +107,5 @@ public class LogRepo
     public const string MetaLog = "RAP500";
     public const string ValueNotMeta = "RAP501";
     public const string FieldNotAvailableAtCompileTime = "RAP502";
+    public const string InvalidCompFlag = "RAP503";
 }

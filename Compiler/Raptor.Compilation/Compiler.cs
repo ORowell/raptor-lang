@@ -51,9 +51,9 @@ public static class Compiler
         }
 
         var internalBuildState = new BuildState(CodeLocation.None, buildLogs);
-        LoadLibraries(compileOptions.Libraries, logger, internalBuildState, moduleRegistry);
+        LoadLibraries(compileOptions.Libraries, logger, internalBuildState, moduleRegistry, compileOptions);
 
-        FileAst[] ast = PerformParsing(lexers, compileOptions.OutputType, logger, moduleRegistry, compileOptions.Name);
+        FileAst[] ast = PerformParsing(lexers, compileOptions.OutputType, logger, moduleRegistry, compileOptions.Name, compileOptions);
         if (buildLogs.Errored())
         {
             logger.Log("Errors were detected during the parsing phase. Aborting compilation.");
@@ -235,14 +235,15 @@ public static class Compiler
         OutputType outputType,
         ILogger logger,
         ModuleRegistry moduleRegistry,
-        string packageName)
+        string packageName,
+        CompileOptions compileOptions)
     {
         var sw = Stopwatch.StartNew();
 
         var ast = new List<FileAst>();
         foreach (StateLexer lexer in lexers)
         {
-            var parser = new Parser(lexer, outputType, false, moduleRegistry.Primitives, packageName);
+            var parser = new Parser(lexer, outputType, false, moduleRegistry.Primitives, packageName, compileOptions);
             ast.Add(parser.ParseTopLevel(moduleRegistry));
         }
 
@@ -255,7 +256,8 @@ public static class Compiler
         IncludedLibrary[] libraries,
         ILogger logger,
         BuildState buildState,
-        ModuleRegistry moduleRegistry)
+        ModuleRegistry moduleRegistry,
+        CompileOptions compileOptions)
     {
         if (libraries.Length == 0)
         {
@@ -274,7 +276,13 @@ public static class Compiler
         var typeLookupFromDependencies = new Dictionary<string, TypeRef>();
         foreach (LoadingLibrary loadingLibrary in loadingLibraries.Values)
         {
-            LoadLibrary(loadingLibrary, buildState, moduleRegistry, loadingLibraries, ref typeLookupFromDependencies);
+            LoadLibrary(
+                loadingLibrary,
+                buildState,
+                moduleRegistry,
+                loadingLibraries,
+                ref typeLookupFromDependencies,
+                compileOptions);
         }
 
         logger.Log($"Library loading completed in {sw.ElapsedMilliseconds}ms.");
@@ -386,7 +394,8 @@ public static class Compiler
         BuildState buildState,
         ModuleRegistry moduleRegistry,
         Dictionary<string, LoadingLibrary> loadingLibraries,
-        ref Dictionary<string, TypeRef> typeLookupFromDependencies)
+        ref Dictionary<string, TypeRef> typeLookupFromDependencies,
+        CompileOptions compileOptions)
     {
         if(loadingLibrary.Loaded)
         {
@@ -395,14 +404,21 @@ public static class Compiler
 
         foreach (IncludedLibrary dependency in loadingLibrary.Dependencies)
         {
-            LoadLibrary(loadingLibraries[dependency.Name], buildState, moduleRegistry, loadingLibraries, ref typeLookupFromDependencies);
+            LoadLibrary(
+                loadingLibraries[dependency.Name],
+                buildState,
+                moduleRegistry,
+                loadingLibraries,
+                ref typeLookupFromDependencies,
+                compileOptions);
         }
 
         typeLookupFromDependencies = moduleRegistry.LoadLibrary(
             loadingLibrary.Reader,
             buildState,
             typeLookupFromDependencies,
-            loadingLibrary.Name);
+            loadingLibrary.Name,
+            compileOptions);
 
         loadingLibrary.Loaded = true;
     }

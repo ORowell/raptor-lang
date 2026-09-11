@@ -505,7 +505,8 @@ public class Module
         string packageName,
         Dictionary<string, TypeRef> typeLookup,
         BuildState buildState,
-        ModuleRegistry moduleRegistry)
+        ModuleRegistry moduleRegistry,
+        CompileOptions compileOptions)
     {
         string name = reader.ReadString();
         var module = moduleRegistry.Get(name, true);
@@ -554,19 +555,19 @@ public class Module
         int genericStructCount = reader.ReadInt();
         for (int i = 0; i < genericStructCount; i++)
         {
-            GenericStruct.Deserialise(reader, buildState, OutputType.Lib, module, moduleRegistry, packageName);
+            GenericStruct.Deserialise(reader, buildState, OutputType.Lib, module, moduleRegistry, packageName, compileOptions);
         }
 
         int constraintCount = reader.ReadInt();
         for (int i = 0; i < constraintCount; i++)
         {
-            CustomConstraint.Deserialise(reader, buildState, OutputType.Lib, module, moduleRegistry, packageName);
+            CustomConstraint.Deserialise(reader, buildState, OutputType.Lib, module, moduleRegistry, packageName, compileOptions);
         }
 
         int genericFuncCount = reader.ReadInt();
         for (int i = 0; i < genericFuncCount; i++)
         {
-            GenericFunction.Deserialise(reader, buildState, OutputType.Lib, module, moduleRegistry, packageName);
+            GenericFunction.Deserialise(reader, buildState, OutputType.Lib, module, moduleRegistry, packageName, compileOptions);
         }
 
         return module;
