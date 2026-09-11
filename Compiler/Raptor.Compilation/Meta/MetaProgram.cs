@@ -1,4 +1,5 @@
 ﻿using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.Lexing;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
 using Raptor.Compilation.Modules;
@@ -105,31 +106,26 @@ public static class MetaProgram
     {
         (RaptorString[] flags, RaptorString[] values) = GetRaptorFlags(compileOptions.AllFlags);
 
-        if(flags.Length > 0)
+        // Add a placeholder so the pointer logic still works, but maintain the length
+        int flagsLength = flags.Length;
+        if(flagsLength == 0)
         {
-            fixed (RaptorString* flagsPtr = &flags[0])
-            {
-                fixed(RaptorString* valuesPtr = &values[0])
-                {
-                    var raptorFlags = new RaptorCompileFlags
-                    {
-                        Flags = new RaptorSlice<RaptorString> { Ptr = flagsPtr, Length = flags.Length, },
-                        Values = new RaptorSlice<RaptorString> { Ptr = valuesPtr, Length = values.Length, }
-                    };
-
-                    return Llvm.CallJitGetProject(executionEngine, &raptorFlags);
-                }
-            }
+            flags = new RaptorString[1];
+            values = new RaptorString[1];
         }
-        else
-        {
-            var raptorFlags = new RaptorCompileFlags
-            {
-                Flags = new RaptorSlice<RaptorString> { Ptr = null, Length = 0, },
-                Values = new RaptorSlice<RaptorString> { Ptr = null, Length = 0, },
-            };
 
-            return Llvm.CallJitGetProject(executionEngine, &raptorFlags);
+        fixed (RaptorString* flagsPtr = &flags[0])
+        {
+            fixed(RaptorString* valuesPtr = &values[0])
+            {
+                var raptorFlags = new RaptorCompileFlags
+                {
+                    Flags = new RaptorSlice<RaptorString> { Ptr = flagsPtr, Length = flags.Length, },
+                    Values = new RaptorSlice<RaptorString> { Ptr = valuesPtr, Length = values.Length, }
+                };
+
+                return Llvm.CallJitGetProject(executionEngine, &raptorFlags);
+            }
         }
     }
 
@@ -150,95 +146,49 @@ public static class MetaProgram
 
         (RaptorString[] flags, RaptorString[] values) = GetRaptorFlags(metaFlags);
 
-        // TODO: I think instead of all this horrible nested crap, could update this so when the arrays are empty it
-        // just makes a array with one placeholder items but still set the length to zero
-        if (buildLogs.Length > 0)
+        // Add a placeholder so the pointer logic still works, but maintain the length
+        int raptorLogsLength = raptorLogs.Length;
+        if(raptorLogsLength == 0)
         {
-            fixed (RaptorBuildLog* ptr = &raptorLogs[0])
+            raptorLogs = new RaptorBuildLog[1];
+        }
+
+        // Add a placeholder so the pointer logic still works, but maintain the length
+        int flagsLength = flags.Length;
+        if (flagsLength == 0)
+        {
+            flags = new RaptorString[1];
+            values = new RaptorString[1];
+        }
+
+        fixed(RaptorBuildLog* ptr = &raptorLogs[0])
+        {
+            var raptorBuildLogs = new RaptorSlice<RaptorBuildLog>
             {
-                var raptorBuildLogs = new RaptorSlice<RaptorBuildLog>
-                {
-                    Ptr = (RaptorBuildLog*)Unsafe.AsPointer(ref raptorLogs[0]),
-                    Length = raptorLogs.Length,
-                };
+                Ptr = (RaptorBuildLog*)Unsafe.AsPointer(ref raptorLogs[0]),
+                Length = raptorLogsLength,
+            };
 
-                if (flags.Length > 0)
-                {
-                    fixed (RaptorString* flagsPtr = &flags[0])
-                    {
-                        fixed (RaptorString* valuesPtr = &values[0])
-                        {
-                            var raptorFlags = new RaptorCompileFlags
-                            {
-                                Flags = new RaptorSlice<RaptorString>
-                                {
-                                    Ptr = (RaptorString*)Unsafe.AsPointer(ref flags[0]),
-                                    Length = flags.Length,
-                                },
-                                Values = new RaptorSlice<RaptorString>
-                                {
-                                    Ptr = (RaptorString*)Unsafe.AsPointer(ref values[0]),
-                                    Length = values.Length,
-                                }
-                            };
-
-                            CallJitForResult(executionEngine.Value, &raptorBuildLogs, &raptorFlags, logger, result);
-                        }
-                    }
-                }
-                else
+            fixed (RaptorString* flagsPtr = &flags[0])
+            {
+                fixed (RaptorString* valuesPtr = &values[0])
                 {
                     var raptorFlags = new RaptorCompileFlags
                     {
-                        Flags = new RaptorSlice<RaptorString> { Ptr = null, Length = 0, },
-                        Values = new RaptorSlice<RaptorString> { Ptr = null, Length = 0, },
+                        Flags = new RaptorSlice<RaptorString>
+                        {
+                            Ptr = (RaptorString*)Unsafe.AsPointer(ref flags[0]),
+                            Length = flagsLength,
+                        },
+                        Values = new RaptorSlice<RaptorString>
+                        {
+                            Ptr = (RaptorString*)Unsafe.AsPointer(ref values[0]),
+                            Length = flagsLength,
+                        }
                     };
 
                     CallJitForResult(executionEngine.Value, &raptorBuildLogs, &raptorFlags, logger, result);
                 }
-            }
-        }
-        else
-        {
-            var raptorBuildLogs = new RaptorSlice<RaptorBuildLog>
-            {
-                Ptr = null,
-                Length = 0,
-            };
-
-            if (flags.Length > 0)
-            {
-                fixed (RaptorString* flagsPtr = &flags[0])
-                {
-                    fixed (RaptorString* valuesPtr = &values[0])
-                    {
-                        var raptorFlags = new RaptorCompileFlags
-                        {
-                            Flags = new RaptorSlice<RaptorString>
-                            {
-                                Ptr = (RaptorString*)Unsafe.AsPointer(ref flags[0]),
-                                Length = flags.Length,
-                            },
-                            Values = new RaptorSlice<RaptorString>
-                            {
-                                Ptr = (RaptorString*)Unsafe.AsPointer(ref values[0]),
-                                Length = values.Length,
-                            }
-                        };
-
-                        CallJitForResult(executionEngine.Value, &raptorBuildLogs, &raptorFlags, logger, result);
-                    }
-                }
-            }
-            else
-            {
-                var raptorFlags = new RaptorCompileFlags
-                {
-                    Flags = new RaptorSlice<RaptorString> { Ptr = null, Length = 0, },
-                    Values = new RaptorSlice<RaptorString> { Ptr = null, Length = 0, },
-                };
-
-                CallJitForResult(executionEngine.Value, &raptorBuildLogs, &raptorFlags, logger, result);
             }
         }
     }
