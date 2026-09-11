@@ -60,6 +60,7 @@ public class StringLexer
         { "function", Tokens.MetaFunctionName },
         { "if", Tokens.MetaIf },
         { "else", Tokens.MetaElse },
+        { "compileFlag", Tokens.MetaCompileFlag },
     };
 
     private readonly string _inputStr;

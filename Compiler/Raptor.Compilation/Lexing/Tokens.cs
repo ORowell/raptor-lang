@@ -73,6 +73,7 @@ public static class Tokens
     public const int MetaFunctionName = -114;
     public const int MetaIf = -115;
     public const int MetaElse = -116;
+    public const int MetaCompileFlag = -117;
 
     public const int BitAnd = -120;
     public const int BitOr = -121;

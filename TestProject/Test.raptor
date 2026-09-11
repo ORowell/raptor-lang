@@ -4,6 +4,5 @@ extern printf(str i8*, ...);
 
 fn Main()
 {
-	printf(CStr(ToLower("Hello, World!\n")));
-	printf(CStr(ToUpper("Hello, World!\n")));
+	#compileFlag("MyCustomFlag", "DefaultValue");
 }

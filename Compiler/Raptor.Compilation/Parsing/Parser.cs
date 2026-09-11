@@ -322,6 +322,9 @@ public class Parser
                     return ParseDefault();
                 case Tokens.Defer:
                     return ParseDefer(out isBlock);
+                case Tokens.MetaCompileFlag:
+                    isBlock = false;
+                    return ParseMetaCompileFlag();
                 default:
                     _lexer.GetBuildState().Add(
                         LogRepo.UnexpectedToken,
@@ -1852,6 +1855,26 @@ public class Parser
         }
 
         return new DeferExpr(toRun, buildState);
+    }
+
+    private MetaCompileFlagExpr ParseMetaCompileFlag()
+    {
+        BuildState buildState = _lexer.GetBuildState();
+
+        ValidateToken(_lexer.Next(), '(');
+        _lexer.Next();
+
+        IExpr name = Parse(out bool _);
+        
+        ValidateToken(_lexer.Current(), ',');
+        _lexer.Next();
+
+        IExpr @default = Parse(out bool _);
+
+        ValidateToken(_lexer.Current(), ')');
+        _lexer.Next();
+
+        return new MetaCompileFlagExpr(name, @default, buildState);
     }
 
     private IExpr ParseUnary(IExpr expr)
