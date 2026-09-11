@@ -63,11 +63,24 @@ public static class MetaProgram
                     ApplicationVersion.Max)).
             ToArray();
 
-        var allFlags = new Dictionary<string, string>();
-        allFlags.Add("outputName", metaProgramProject->Name.ToString());
-        allFlags.Add("outputType", metaProgramProject->OutputType.ToString());
-        allFlags.Add("debugSymbols", metaProgramProject->DebugSymbols.ToString().ToLower());
-        allFlags.Add("noUnsafeExtern", (!metaProgramProject->ExternUnsafe).ToString().ToLower());
+        var allFlags = new Dictionary<string, string>
+        {
+            { "outputName", metaProgramProject->Name.ToString() },
+            { "outputType", metaProgramProject->OutputType.ToString() },
+            { "debugSymbols", metaProgramProject->DebugSymbols.ToString().ToLower() },
+            { "noUnsafeExtern", (!metaProgramProject->ExternUnsafe).ToString().ToLower() }
+        };
+
+        (string name, string value)[] additionalFlags = metaProgramProject->AdditionalFlags.ToNameValueArray();
+        foreach ((string name, string value) additionalFlag in additionalFlags)
+        {
+            if(allFlags.ContainsKey(additionalFlag.name))
+            {
+                logger.LogWarning($"Meta program returned duplicate flag '{additionalFlag.name}' with value '{additionalFlag.value}'.");
+            }
+
+            allFlags.Add(additionalFlag.name, additionalFlag.value);
+        }
 
         Compiler.Compile(
             new CompileOptions(

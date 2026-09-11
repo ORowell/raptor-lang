@@ -33,6 +33,9 @@ fn GetProject(flags CompileFlags*) Project*
             }
     }
 
+    additionalFlags var mut = List!<AdditionalFlag>();
+    Add!<AdditionalFlag>(&additionalFlags, AdditionalFlag { name: "MyCustomFlag", value: "ThisIsACustomFlag" });
+
     return Make!<Project>(Project
     {
         name: "test",
@@ -43,7 +46,8 @@ fn GetProject(flags CompileFlags*) Project*
         externUnsafe: false,
         files: files,
         libraries: libs,
-        isMetaProgram: false
+        isMetaProgram: false,
+        additionalFlags: additionalFlags
     });
 }
 

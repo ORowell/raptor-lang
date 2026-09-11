@@ -81,6 +81,22 @@ public unsafe struct RaptorIncludedLibraryHeapArray
     }
 }
 
+public unsafe struct RaptorAdditionalFlagHeapArray
+{
+    public RaptorList<RaptorAdditionalFlag> Data;
+
+    public (string name, string value)[] ToNameValueArray()
+    {
+        var results = new (string name, string value)[Data.Count];
+        for (int i = 0; i < Data.Count; i++)
+        {
+            results[i] = (Data.Arr.Ptr[i].Name.ToString(), Data.Arr.Ptr[i].Value.ToString());
+        }
+
+        return results;
+    }
+}
+
 public struct RaptorProjectVersion
 {
     public int Major;
@@ -105,6 +121,7 @@ public struct RaptorProject
     public RaptorStringList Files;
     public RaptorIncludedLibraryHeapArray Libraries;
     public bool IsMetaProgram;
+    public RaptorAdditionalFlagHeapArray AdditionalFlags;
 }
 
 public enum RaptorBuildLogLevel
@@ -132,4 +149,10 @@ public struct RaptorCompileFlags
 {
     public RaptorSlice<RaptorString> Flags;
     public RaptorSlice<RaptorString> Values;
+}
+
+public struct RaptorAdditionalFlag
+{
+    public RaptorString Name;
+    public RaptorString Value;
 }
