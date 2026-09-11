@@ -7,12 +7,14 @@ extern fputs(str i8*, stream i8*) i32;
 extern fprintf(stream i8*, format i8*, ...) i32;
 extern fclose(stream i8*) i32;
 
-fn GetProject() Project*
+fn GetProject(flags CompileFlags*) Project*
 {
     files var mut = List!<string>();
     libs var mut = List!<IncludedLibrary>();
 
     Add!<string>(&files, Clone("../../../../Raptor.Tests/MetaProgram/Scripts/OnFailureTypeError/Invalid.raptor"));
+    
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
     return Make!<Project>(Project
     {
@@ -24,15 +26,16 @@ fn GetProject() Project*
         externUnsafe: false,
         files: files,
         libraries: libs,
-        isMetaProgram: false
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags
     });
 }
 
-fn OnSuccess(buildLogs BuildLog[])
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {
 }
 
-fn OnFailure(buildLogs BuildLog[])
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {
     f i8* = fopen(CStr("on_failure_type_test.txt"), CStr("w"));
     for(i in 0..len(&buildLogs))

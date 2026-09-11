@@ -56,7 +56,7 @@ export struct Project
 	get files string[+];
 	get libraries IncludedLibrary[+];
     get isMetaProgram bool;
-	get additionalFlags AdditionalFlag[+];
+	get additionalCompileFlags AdditionalCompileFlag[+];
 }
 
 // If you're updating this, you also need to update the C# to match
@@ -89,7 +89,7 @@ export struct CompileFlags
 	values string[];
 }
 
-export struct AdditionalFlag
+export struct AdditionalCompileFlag
 {
 	get name string;
 	get value string;

@@ -101,7 +101,7 @@ fn OnSuccess(buildLogs BuildLog[])
     // You can add custom logic here to handle build successes, such as logging information or notifying the user.
 }}
 
-fn OnFailure(buildLogs BuildLog[])
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {{
     // You can add custom logic here to handle build failures, such as logging errors or notifying the user.
 }}";

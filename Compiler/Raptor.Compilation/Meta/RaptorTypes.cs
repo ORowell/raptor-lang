@@ -121,7 +121,7 @@ public struct RaptorProject
     public RaptorStringList Files;
     public RaptorIncludedLibraryHeapArray Libraries;
     public bool IsMetaProgram;
-    public RaptorAdditionalFlagHeapArray AdditionalFlags;
+    public RaptorAdditionalFlagHeapArray AdditionalCompileFlags;
 }
 
 public enum RaptorBuildLogLevel

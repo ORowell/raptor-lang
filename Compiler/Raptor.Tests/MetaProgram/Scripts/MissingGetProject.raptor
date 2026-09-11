@@ -2,10 +2,10 @@ module Main;
 
 using Meta;
 
-fn OnSuccess(buildLogs BuildLog[])
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {
 }
 
-fn OnFailure(buildLogs BuildLog[])
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {
 }

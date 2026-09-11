@@ -2,12 +2,14 @@ module Main;
 
 using Meta;
 
-fn GetProject() Project*
+fn GetProject(flags CompileFlags*) Project*
 {
     #error "Meta program encountered a compile error";
 
     files var mut = List!<string>();
     libs var mut = List!<IncludedLibrary>();
+    
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
     return Make!<Project>(Project
     {
@@ -19,7 +21,8 @@ fn GetProject() Project*
         externUnsafe: false,
         files: files,
         libraries: libs,
-        isMetaProgram: false
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags
     });
 }
 

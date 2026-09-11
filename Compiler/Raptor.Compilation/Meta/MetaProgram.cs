@@ -71,7 +71,7 @@ public static class MetaProgram
             { "noUnsafeExtern", (!metaProgramProject->ExternUnsafe).ToString().ToLower() }
         };
 
-        (string name, string value)[] additionalFlags = metaProgramProject->AdditionalFlags.ToNameValueArray();
+        (string name, string value)[] additionalFlags = metaProgramProject->AdditionalCompileFlags.ToNameValueArray();
         foreach ((string name, string value) additionalFlag in additionalFlags)
         {
             if(allFlags.ContainsKey(additionalFlag.name))

@@ -9,7 +9,7 @@ extern printf(str i8*, ...);
 extern fopen(name i8*, flag i8*) FILE*;
 extern fclose(file FILE*);
 
-fn GetProject() Project*
+fn GetProject(flags CompileFlags*) Project*
 {
     file FILE* = fopen(CStr("MetaTestFile.something"), CStr("w"));
 	fclose(file);
@@ -18,6 +18,8 @@ fn GetProject() Project*
     libs var mut = List!<IncludedLibrary>();
 
     Add!<string>(&files, Clone("../../../../Raptor.Tests/MetaProgram/Scripts/FileSystem/Exe.raptor"));
+    
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
     return Make!<Project>(Project
     {
@@ -29,12 +31,13 @@ fn GetProject() Project*
         externUnsafe: false,
         files: files,
         libraries: libs,
-        isMetaProgram: false
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags
     });
 }
 
-fn OnSuccess(buildLogs BuildLog[])
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {}
 
-fn OnFailure(buildLogs BuildLog[])
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {}
