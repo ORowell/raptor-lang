@@ -25,7 +25,10 @@ public class FloatConstantCodeGen : ICodeGen
 
     public VariableInfo? GetVarInfo(AnalysisContext context) => null;
 
-    public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext) => null;
+    public CompTimeValue? AsCompTimeValue(AnalysisContext context)
+    {
+        return new CompTimeValue(_value, Type(context));
+    }
 
     public bool Returns(Primitives primitives) => false;
 

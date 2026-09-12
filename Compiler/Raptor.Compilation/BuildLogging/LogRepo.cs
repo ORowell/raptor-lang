@@ -46,6 +46,7 @@ public class LogRepo
     public const string InvalidOperatorOverload = "RAP226";
     public const string InvalidVarargs = "RAP227";
     public const string UseUnsafeFunctionOutsideUnsafe = "RAP228";
+    public const string InvalidGlobalVariable = "RAP229";
 
     // 3xx - Inside functions
     public const string VariableAlreadyExists = "RAP300";

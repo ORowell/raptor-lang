@@ -1,16 +1,20 @@
-﻿using Raptor.Compilation.LlvmWrappers;
+﻿using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.LlvmWrappers;
 
 namespace Raptor.Compilation.Modules
 {
     public class GlobalVariable
     {
+        private readonly CompTimeValue _init;
+
         private ValueRef? _llvm;
 
-        public GlobalVariable(string name, TypeRef type, AccessModifier access)
+        public GlobalVariable(string name, TypeRef type, AccessModifier access, CompTimeValue init)
         {
             Name = name;
             Type = type;
             Access = access;
+            _init = init;
         }
 
         public string Name { get; }
@@ -27,6 +31,22 @@ namespace Raptor.Compilation.Modules
             }
 
             _llvm = Type.Global(llvmInfo, Name);
+
+            if(Type.IsInt())
+            {
+                int val = _init.As<int>();
+                _llvm.SetInitializer(ValueRef.ConstI32(val, llvmInfo));
+            }
+            else if(Type.IsFloat())
+            {
+                float val = _init.As<float>();
+                _llvm.SetInitializer(ValueRef.ConstF32(val, llvmInfo));
+            }
+            else
+            {
+                throw new CompilerException($"Global variables of the type '{Type}' are not currently supported.");
+            }
+
             return _llvm;
         }
     }

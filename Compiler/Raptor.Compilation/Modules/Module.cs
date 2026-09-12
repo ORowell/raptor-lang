@@ -34,7 +34,12 @@ public class Module
 
     public List<BuildState> UsingLocations { get; } = new List<BuildState>();
 
-    public GlobalVariable AddGlobalVariable(string name, TypeRef type, AccessModifier access, BuildState buildState)
+    public GlobalVariable AddGlobalVariable(
+        string name,
+        TypeRef type,
+        AccessModifier access,
+        CompTimeValue init,
+        BuildState buildState)
     {
         if (_globalVariables.ContainsKey(name))
         {
@@ -43,7 +48,7 @@ public class Module
                 $"A global variable with the name '{name}' already exists in the module '{Name.Name}'");
         }
 
-        var glob = new GlobalVariable(name, type, access);
+        var glob = new GlobalVariable(name, type, access, init);
         _globalVariables.Add(name, glob);
         return glob;
     }

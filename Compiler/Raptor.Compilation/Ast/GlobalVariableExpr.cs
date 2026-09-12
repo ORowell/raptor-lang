@@ -1,4 +1,5 @@
-﻿using Raptor.Compilation.BuildLogging;
+﻿using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
@@ -11,7 +12,7 @@ namespace Raptor.Compilation.Ast
         private readonly string _name;
         private readonly TypeDescription _type;
         private readonly AccessModifier _access;
-        private readonly IExpr _initializer;
+        private readonly IExpr _init;
 
         private readonly BuildState _buildState;
 
@@ -19,20 +20,36 @@ namespace Raptor.Compilation.Ast
             string name,
             TypeDescription type,
             AccessModifier access,
-            IExpr initializer,
+            IExpr init,
             BuildState buildState)
         {
             _name = name;
             _type = type;
             _access = access;
-            _initializer = initializer;
+            _init = init;
             _buildState = buildState;
         }
 
         public ICodeGen Analyse(AnalysisContext context, bool forStore)
         {
             TypeRef type = _type.ToType(context.ModuleContext, context.GenericLookup);
-            GlobalVariable glob = context.ModuleContext.AddGlobalVariable(_name, type, _access, _buildState);
+
+            ICodeGen init = _init.Analyse(context, false);
+
+            if(init.Type(context) != type)
+            {
+                _buildState.Add(LogRepo.InvalidGlobalVariable, "Global variable initializer type does not match declared type.");
+                return new NoCodeGen(type);
+            }
+
+            CompTimeValue? initConst = init.AsCompTimeValue(context);
+            if(initConst == null)
+            {
+                _buildState.Add(LogRepo.InvalidGlobalVariable, "Global variable values must be known at compile time.");
+                return new NoCodeGen(type);
+            }
+
+            GlobalVariable glob = context.ModuleContext.AddGlobalVariable(_name, type, _access, initConst, _buildState);
             return new GlobalVariableCodeGen(glob);
         }
 

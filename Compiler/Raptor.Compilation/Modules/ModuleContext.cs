@@ -1,4 +1,5 @@
 ﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.Lexing;
 using Raptor.Compilation.LlvmWrappers;
@@ -94,9 +95,14 @@ public class ModuleContext
         UsingNames.Add(module.Name.Name);
     }
 
-    public GlobalVariable AddGlobalVariable(string name, TypeRef type, AccessModifier access, BuildState buildState)
+    public GlobalVariable AddGlobalVariable(
+        string name,
+        TypeRef type,
+        AccessModifier access,
+        CompTimeValue init,
+        BuildState buildState)
     {
-        return Module.AddGlobalVariable(name, type, access, buildState);
+        return Module.AddGlobalVariable(name, type, access, init, buildState);
     }
 
     public Function RegisterFunction(

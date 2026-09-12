@@ -17,9 +17,20 @@ public class CompTimeValue
     public int AsInt(Primitives primitives)
     {
         int? value = _value as int?;
-        if(Type != primitives.I32 || value == null)
+        if (Type != primitives.I32 || value == null)
         {
             throw new CompilerException($"Cannot cast compile-time value of type {Type} to int");
+        }
+
+        return value.Value;
+    }
+
+    public T As<T>() where T: struct
+    {
+        T? value = _value as T?;
+        if (value == null)
+        {
+            throw new CompilerException($"Cannot cast compile-time value of type {Type} to {typeof(T).Name}");
         }
 
         return value.Value;

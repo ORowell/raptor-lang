@@ -14,25 +14,6 @@ fn GetProject(flags CompileFlags*) Project*
     
     Add!<IncludedLibrary>(&libs, IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion() });
 
-    PrintAllFlags(flags);
-
-    debugSymbolsMaybe Maybe!<string> = GetCompileFlag(flags, "debugSymbols");
-    debugSymbols bool;
-    switch(debugSymbolsMaybe)
-    {
-        case .None:
-            debugSymbols = false;
-        case .Some(val):
-            if(val == "true")
-            {
-                debugSymbols = true;
-            }
-            else
-            {
-                debugSymbols = false;
-            }
-    }
-
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
     Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "5" });
 
@@ -41,7 +22,7 @@ fn GetProject(flags CompileFlags*) Project*
         name: "test",
         version: ProjectVersion { major: 0, minor: 0, patch: 1, description: "prerelease" },
         outputType: OutputType::Exe,
-        debugSymbols: debugSymbols,
+        debugSymbols: true,
         optimisationLevel: OptimisationLevel::None,
         externUnsafe: false,
         files: files,
@@ -52,22 +33,7 @@ fn GetProject(flags CompileFlags*) Project*
 }
 
 fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
-{
-    PrintAllFlags(flags);
-}
+{}
 
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
-{
-    PrintAllFlags(flags);
-}
-
-fn PrintAllFlags(flags CompileFlags*)
-{
-    allFlags string[] = GetAllCompileFlagNames(flags);
-    printf(CStr("%d flags provided\n"), len(&allFlags));
-    for(i in 0..len(&allFlags))
-    {
-        printf(CStr(allFlags[i]));
-        printf(CStr("\n"));
-    }
-}
+{}

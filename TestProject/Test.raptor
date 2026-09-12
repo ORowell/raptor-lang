@@ -3,7 +3,7 @@ module Main;
 extern printf(str i8*, ...);
 
 export x i32 = 5;
-pub y i32 = 6;
+pub y f32 = 6.53;
 z i32 = 7;
 
 fn Main()
