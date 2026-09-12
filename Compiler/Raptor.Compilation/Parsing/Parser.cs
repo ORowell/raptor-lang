@@ -188,6 +188,8 @@ public class Parser
                     return ParseConstraint(AccessModifier.Private);
                 case Tokens.Fn:
                     return ParseFunctionDefinitionFull(AccessModifier.Private, null);
+                case Tokens.Identifier:
+                    return ParseGlobalVariable(AccessModifier.Private);
                 default:
                     _lexer.GetBuildState().Add(
                         LogRepo.ExprAtWrongLevel,
@@ -1002,8 +1004,13 @@ public class Parser
             return ParseConstraint(modifier);
         }
 
-        ValidateToken(state, Tokens.Fn);
-        return ParseFunctionDefinitionFull(modifier, null);
+        if(state.Token == Tokens.Fn)
+        {
+            return ParseFunctionDefinitionFull(modifier, null);
+        }
+
+        ValidateToken(state, Tokens.Identifier);
+        return ParseGlobalVariable(modifier);
     }
 
     private IExpr ParseIf(bool meta)
@@ -1883,6 +1890,21 @@ public class Parser
         _lexer.Next();
 
         return new MetaCompileFlagExpr(name, @default, buildState, _compileOptions);
+    }
+
+    private ITopLevelExpr ParseGlobalVariable(AccessModifier accessModifier)
+    {
+        string name = _lexer.Current().IdentifierStr();
+        
+        ValidateToken(_lexer.Next(), Tokens.Identifier);
+        TypeDescription type = TypeParser.ReadType(_lexer, _primitives);
+
+        ValidateToken(_lexer.Next(), '=');
+        _lexer.Next();
+
+        IExpr value = Parse(out bool _);
+
+        return new GlobalVariableExpr(name, type, accessModifier, value);
     }
 
     private IExpr ParseUnary(IExpr expr)

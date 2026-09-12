@@ -2,8 +2,10 @@ module Main;
 
 extern printf(str i8*, ...);
 
+export x i32 = 5;
+pub y i32 = 6;
+z i32 = 7;
+
 fn Main()
 {
-	printf(CStr("%d\n"), #compileFlag("MyCustomFlag", 0));
-	printf(CStr("%d\n"), #compileFlag("NotARealFlag", 0));
 }
