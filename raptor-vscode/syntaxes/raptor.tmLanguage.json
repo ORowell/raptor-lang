@@ -76,7 +76,7 @@
           "name": "keyword.control.directive.raptor"
         },
         {
-          "match": "#(info|warn|error|log|function|line|filename|filepath)\\b",
+          "match": "#(info|warn|error|log|function|line|filename|filepath|compileFlag)\\b",
           "name": "keyword.other.directive.raptor"
         }
       ]
