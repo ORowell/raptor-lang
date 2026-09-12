@@ -1780,7 +1780,7 @@ module Main;
 
 using Meta;
 
-fn GetProject() Project*
+fn GetProject(flags CompileFlags*) Project*
 {
     files var mut = List!<string>();
     libs var mut = List!<IncludedLibrary>();
@@ -1790,6 +1790,8 @@ fn GetProject() Project*
     
     // Add the standard library
     Add!<IncludedLibrary>(&libs, IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion() });
+    
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
     // Heap allocate the Project and return it to the compiler
     return Make!<Project>(Project
@@ -1802,16 +1804,17 @@ fn GetProject() Project*
         externUnsafe: false,
         files: files,
         libraries: libs,
-        isMetaProgram: false
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags
     });
 }
 
-fn OnSuccess(buildLogs BuildLog[])
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {
   // Could go on to publish the artifact, upload the logs to a server, etc
 }
 
-fn OnFailure(buildLogs BuildLog[])
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {
   // Could publish the errors to a server, run an LLM to automatically try to solve the errors, etc
 }
@@ -1825,6 +1828,43 @@ Not implemented yet
 
 ### Token Level Manipulation
 Not implemented yet
+
+## Compile Flags
+Compile flags are custom key/value pairs which can be passed into the meta program and set by the a meta program. Compile flags are set by the meta program via the `additionalCompileFlags` parameter in `Project` object.
+
+Meta programs can access the compile flags via the `CompileFlags*` parameter passed into each of the meta program entry points. The following functions currently exist for interacting with this:
+* `fn GetCompileFlag(flags CompileFlags*, flag string) Maybe!<string>`
+* `fn GetAllCompileFlagNames(flags CompileFlags*) string[]`
+
+For your main code, you can access the compile flags at compile time using the `#compileFlag` keyword. This takes in the name of the flag and a default value for if the flag is not found. The type of the compile flag is determined based on the type of the default parameter, and it is a compile error for these types to not match up. The list of valid types for `#compileFlag` are:
+* `i32`
+* `bool`
+* `string`
+
+```
+// a1 will equal 5; a2 will equal 42
+// Meta program: Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "5" });
+a1 i32 = #compileFlag("MyCustomFlag", 42);
+a2 i32 = #compileFlag("NotARealFlag", 42);
+
+// b1 will equal true, b2 will equal false
+// Meta program: Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "true" });
+b1 bool = #compileFlag("MyCustomFlag", false);
+b2 bool = #compileFlag("NotARealFlag", false);
+
+// c1 will equal "Hello", b2 will equal "Missing"
+// Meta program: Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "Hello" });
+c1 string = #compileFlag("MyCustomFlag", "Missing");
+c2 string = #compileFlag("NotARealFlag", "Missing");
+
+// Meta program: Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "Hello" });
+// This will be a compile error because "Hello" cannot be parsed to a bool
+d1 bool = #compileFlag("MyCustomFlag", false);
+
+// Meta program: Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "Hello" });
+// This will be a compile error because "Hello" cannot be parsed to an i32
+e1 i32 = #compileFlag("MyCustomFlag", 0);
+```
 
 ## Reflection
 Reflection allows you to do analysis of types at both compile time and runtime.

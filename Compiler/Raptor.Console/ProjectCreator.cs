@@ -71,7 +71,7 @@ fn {functionName}()
 
 using Meta;
 
-fn GetProject() Project*
+fn GetProject(flags CompileFlags*) Project*
 {{
     files var mut = List!<string>();
     libs var mut = List!<IncludedLibrary>();
@@ -81,6 +81,8 @@ fn GetProject() Project*
     
     // Include the standard library
     Add!<IncludedLibrary>(&libs, IncludedLibrary {{ name: ""Raptor"", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion() }});
+
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
     return Make!<Project>(Project
     {{
@@ -92,11 +94,12 @@ fn GetProject() Project*
         externUnsafe: false,
         files: files,
         libraries: libs,
-        isMetaProgram: false
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags
     }});
 }}
 
-fn OnSuccess(buildLogs BuildLog[])
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {{
     // You can add custom logic here to handle build successes, such as logging information or notifying the user.
 }}
