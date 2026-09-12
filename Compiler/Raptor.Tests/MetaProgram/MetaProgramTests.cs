@@ -240,6 +240,24 @@ public class MetaProgramTests
         TestRunner.TestErrors([FullPath("MissingOnFailure.raptor")], [LogRepo.MissingEntryPoint], isMetaProgram: true);
     }
 
+    [Test]
+    public void CompileFlagString()
+    {
+        TestRunner.TestResult([FullPath("CompileFlagString/Meta.raptor")], "ThisIsACustomFlag\nDefaultValue\n", isMetaProgram: true);
+    }
+
+    [Test]
+    public void CompileFlagBool()
+    {
+        TestRunner.TestResult([FullPath("CompileFlagBool/Meta.raptor")], "true\nfalse\ntrue\n", isMetaProgram: true);
+    }
+
+    [Test]
+    public void CompileFlagI32()
+    {
+        TestRunner.TestResult([FullPath("CompileFlagI32/Meta.raptor")], "5\n0\n", isMetaProgram: true);
+    }
+
     private static string FullPath(string relativePath)
     {
         return Path.Combine("MetaProgram/Scripts", relativePath);

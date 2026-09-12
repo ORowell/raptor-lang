@@ -1,0 +1,25 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	#if(#compileFlag("MyCustomFlag", false))
+	{
+		PrintBool(#compileFlag("MyCustomFlag", false));
+		PrintBool(#compileFlag("NotARealFlag", false));
+		PrintBool(#compileFlag("NotARealFlag", true));
+	}
+}
+
+fn PrintBool(b bool)
+{
+	if(b)
+	{
+		printf(CStr("true\n"));
+	}
+	else
+	{
+		printf(CStr("false\n"));
+	}
+}

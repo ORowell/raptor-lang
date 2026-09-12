@@ -41,6 +41,7 @@
     <Folder Include="Libraries\OverloadOnPointerMutability\" />
     <Folder Include="Libraries\ReturnTypeNotExported\" />
     <Folder Include="MetaProgram\Scripts\FileSystem\" />
+    <Folder Include="MetaProgram\Scripts\CompileFlagString\" />
     <Folder Include="Modules\Scripts\ConstraintDifferentModulePubNotMet\" />
     <Folder Include="Modules\Scripts\DuplicateFunction\" />
     <Folder Include="StandardLibrary\Scripts\" />

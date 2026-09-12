@@ -34,7 +34,7 @@ fn GetProject(flags CompileFlags*) Project*
     }
 
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
-    Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "ThisIsACustomFlag" });
+    Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "5" });
 
     return Make!<Project>(Project
     {
