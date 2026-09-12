@@ -14,7 +14,7 @@ public class MiscTests
     }
 
     [Test]
-    [Ignore("This used to work but has mysteriously started failing today for reasons I cannot fathom. Seems to work when run manually.")]
+    // [Ignore("This used to work but has mysteriously started failing today for reasons I cannot fathom. Seems to work when run manually.")]
     public void CommandLineArgs()
     {
         TestRunner.TestResult(["Misc/Scripts/CommandLineArgs.raptor"], "3\nhello\nworld\n", arguments: "hello world");
