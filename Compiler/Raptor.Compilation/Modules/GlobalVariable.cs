@@ -37,9 +37,15 @@ namespace Raptor.Compilation.Modules
                 return _llvm;
             }
 
-            ValueRef constInit = _init.AsConstInit(llvmInfo, _moduleContext);
+            string mangledName = NameMangler.MangleIdentifier(
+                Name,
+                new TypeRef[0],
+                ExternSource.None,
+                _moduleContext.ModuleName(),
+                false);
 
-            _llvm = constInit.Type.Global(llvmInfo, Name);
+            ValueRef constInit = _init.AsConstInit(llvmInfo, _moduleContext);
+            _llvm = constInit.Type.Global(llvmInfo, mangledName);
             _llvm.SetInitializer(constInit);
 
             return _llvm;

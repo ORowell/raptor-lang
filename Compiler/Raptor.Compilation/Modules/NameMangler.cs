@@ -22,7 +22,12 @@ public static class NameMangler
         return sb.ToString();
     }
 
-    public static string MangleFunction(string name, TypeRef[] args, ExternSource externSource, ModuleName moduleName, bool isVarargs)
+    public static string MangleIdentifier(
+        string name,
+        TypeRef[] args,
+        ExternSource externSource,
+        ModuleName moduleName,
+        bool isVarargs)
     {
         if (externSource == ExternSource.C)
         {

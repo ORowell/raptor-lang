@@ -9,7 +9,7 @@ public class NameManglerTests
     [Test]
     public void FunctionNoArguments()
     {
-        string mangled = NameMangler.MangleFunction("NoArguments", new TypeRef[0], ExternSource.None, new ModuleName("A.Module"), false);
+        string mangled = NameMangler.MangleIdentifier("NoArguments", new TypeRef[0], ExternSource.None, new ModuleName("A.Module"), false);
 
         Assert.AreEqual("__2_1A6Module11NoArguments0", mangled);
     }
@@ -17,7 +17,7 @@ public class NameManglerTests
     [Test]
     public void FunctionGlobalNamespace()
     {
-        string mangled = NameMangler.MangleFunction("GlobalNamespace", new TypeRef[0], ExternSource.None, ModuleName.Empty, false);
+        string mangled = NameMangler.MangleIdentifier("GlobalNamespace", new TypeRef[0], ExternSource.None, ModuleName.Empty, false);
 
         Assert.AreEqual("__015GlobalNamespace0", mangled);
     }
@@ -25,7 +25,7 @@ public class NameManglerTests
     [Test]
     public void FunctionSinglePrimitive()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "SinglePrimitive",
             [new Primitives().I32],
             ExternSource.None,
@@ -38,7 +38,7 @@ public class NameManglerTests
     [Test]
     public void FunctionSingleStruct()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "SingleStruct",
             [TypeRef.Struct("MyStruct", new ModuleName("Another.Module"))],
             ExternSource.None,
@@ -51,7 +51,7 @@ public class NameManglerTests
     [Test]
     public void FunctionMultipleArguments()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "MultipleArguments",
             [new Primitives().Bool, TypeRef.Struct("MyStruct", new ModuleName("Another.Module"))],
             ExternSource.None,
@@ -66,7 +66,7 @@ public class NameManglerTests
     {
         var primitives = new Primitives();
 
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "PrimitivePointer",
             [primitives.I64.PointerType(), primitives.Bool.PointerType().PointerType()],
             ExternSource.None,
@@ -79,7 +79,7 @@ public class NameManglerTests
     [Test]
     public void FunctionStructPointer()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "StructPointer",
             [TypeRef.Struct("MyStruct", new ModuleName("Another.Module")).PointerType()],
             ExternSource.None,
@@ -92,7 +92,7 @@ public class NameManglerTests
     [Test]
     public void FunctionMutablePointer()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "MutablePointer",
             [TypeRef.Struct("MyStruct", new ModuleName("Another.Module")).Mutable().PointerType()],
             ExternSource.None,
@@ -105,7 +105,7 @@ public class NameManglerTests
     [Test]
     public void FunctionMutablePointerPointer()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "MutablePointer",
             [TypeRef.Struct("MyStruct", new ModuleName("Another.Module")).Mutable().PointerType().PointerType().Mutable().PointerType()],
             ExternSource.None,
@@ -186,7 +186,7 @@ public class NameManglerTests
     [Test]
     public void FunctionPrimitiveSlice()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "PrimitiveSlice",
             [new Primitives().I32.SliceType()],
             ExternSource.None,
@@ -199,7 +199,7 @@ public class NameManglerTests
     [Test]
     public void FunctionSlicePointer()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "SlicePointer",
             [new Primitives().I32.SliceType().PointerType()],
             ExternSource.None,
@@ -212,7 +212,7 @@ public class NameManglerTests
     [Test]
     public void FunctionMutableSlice()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "MutableSlice",
             [new Primitives().I32.Mutable().SliceType()],
             ExternSource.None,
@@ -235,7 +235,7 @@ public class NameManglerTests
     [Test]
     public void FunctionVarargs()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "VarargsFunction",
             [new Primitives().I32],
             ExternSource.None,
@@ -248,7 +248,7 @@ public class NameManglerTests
     [Test]
     public void FunctionVarargsNoArgs()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "VarargsNoArgs",
             new TypeRef[0],
             ExternSource.None,
@@ -261,7 +261,7 @@ public class NameManglerTests
     [Test]
     public void FunctionVarargsMultipleArgs()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "VarargsMulti",
             [new Primitives().I32, new Primitives().Bool],
             ExternSource.None,
@@ -274,7 +274,7 @@ public class NameManglerTests
     [Test]
     public void FunctionNonVarargsUnchanged()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "NonVarargs",
             [new Primitives().I32],
             ExternSource.None,
@@ -287,7 +287,7 @@ public class NameManglerTests
     [Test]
     public void FunctionExternVarargs()
     {
-        string mangled = NameMangler.MangleFunction(
+        string mangled = NameMangler.MangleIdentifier(
             "printf",
             [new Primitives().I8.PointerType()],
             ExternSource.C,

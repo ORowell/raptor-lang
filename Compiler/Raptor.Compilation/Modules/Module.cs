@@ -83,7 +83,7 @@ public class Module
         }
 
         TypeRef[] argTypes = args.Select(x => x.Type).ToArray();
-        string mangledName = NameMangler.MangleFunction(name, argTypes, externSource, Name, isVarargs);
+        string mangledName = NameMangler.MangleIdentifier(name, argTypes, externSource, Name, isVarargs);
 
         FunctionLookupResult lookup = GetFunctionSpecific(name, argTypes, moduleRegistry);
         if(lookup.Result == FunctionLookupResultType.StrongMatch)
