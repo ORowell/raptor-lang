@@ -1,5 +1,6 @@
 ﻿using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
+using Raptor.Compilation.Modules;
 
 namespace Raptor.Compilation.Ast.Abstractions;
 
@@ -53,7 +54,7 @@ public class CompTimeValue
         return fieldValue;
     }
 
-    public ValueRef AsConstInit(LlvmInfo llvmInfo)
+    public ValueRef AsConstInit(LlvmInfo llvmInfo, ModuleContext moduleContext)
     {
         if (Type.IsInt())
         {
@@ -67,9 +68,24 @@ public class CompTimeValue
         {
             return ValueRef.ConstBool(AsValueType<bool>(), llvmInfo);
         }
-        else
+
+        Struct? s = moduleContext.GetStruct(Type);
+        if(s != null)
         {
-            throw new CompilerException($"Global variables of the type '{Type.DisplayString()}' are not currently supported.");
+            StructField[] structFields = s.Fields;
+
+            var fields = new List<ValueRef>();
+            foreach (StructField field in structFields)
+            {
+                ValueRef value =
+                    GetField(field.Name)?.AsConstInit(llvmInfo, moduleContext)
+                    ?? throw new CompilerException($"Field '{field.Name}' not found in compile-time value.");
+                fields.Add(value);
+            }
+
+            return ValueRef.ConstAnonymousStruct(fields.ToArray(), llvmInfo);
         }
+
+        throw new CompilerException($"Global variables of the type '{Type.DisplayString()}' are not currently supported.");
     }
 }

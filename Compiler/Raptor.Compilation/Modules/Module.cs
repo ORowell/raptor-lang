@@ -39,7 +39,8 @@ public class Module
         TypeRef type,
         AccessModifier access,
         CompTimeValue init,
-        BuildState buildState)
+        BuildState buildState,
+        ModuleContext moduleContext)
     {
         if (_globalVariables.ContainsKey(name))
         {
@@ -48,7 +49,7 @@ public class Module
                 $"A global variable with the name '{name}' already exists in the module '{Name.Name}'");
         }
 
-        var glob = new GlobalVariable(name, type, access, init);
+        var glob = new GlobalVariable(name, type, access, init, moduleContext);
         _globalVariables.Add(name, glob);
         return glob;
     }

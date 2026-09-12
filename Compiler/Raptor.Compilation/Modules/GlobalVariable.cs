@@ -6,15 +6,22 @@ namespace Raptor.Compilation.Modules
     public class GlobalVariable
     {
         private readonly CompTimeValue _init;
+        private readonly ModuleContext _moduleContext;
 
         private ValueRef? _llvm;
 
-        public GlobalVariable(string name, TypeRef type, AccessModifier access, CompTimeValue init)
+        public GlobalVariable(
+            string name,
+            TypeRef type,
+            AccessModifier access,
+            CompTimeValue init,
+            ModuleContext moduleContext)
         {
             Name = name;
             Type = type;
             Access = access;
             _init = init;
+            _moduleContext = moduleContext;
         }
 
         public string Name { get; }
@@ -30,8 +37,10 @@ namespace Raptor.Compilation.Modules
                 return _llvm;
             }
 
-            _llvm = Type.Global(llvmInfo, Name);
-            _llvm.SetInitializer(_init.AsConstInit(llvmInfo));
+            ValueRef constInit = _init.AsConstInit(llvmInfo, _moduleContext);
+
+            _llvm = constInit.Type.Global(llvmInfo, Name);
+            _llvm.SetInitializer(constInit);
 
             return _llvm;
         }

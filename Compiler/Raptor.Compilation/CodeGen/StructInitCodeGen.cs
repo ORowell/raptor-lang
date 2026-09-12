@@ -86,7 +86,22 @@ public class StructInitCodeGen : ICodeGen
     }
 
 
-    public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext) => null;
+    public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext)
+    {
+        var fields = new Dictionary<string, CompTimeValue>();
+        foreach(FieldInit field in _fields)
+        {
+            CompTimeValue? compTime = field.Value.AsCompTimeValue(analysisContext);
+            if(compTime == null)
+            {
+                return null;
+            }
+
+            fields[field.Name] = compTime;
+        }
+
+        return new CompTimeValue(fields, Type(analysisContext));
+    }
 
     public bool Returns(Primitives primitives) => false;
 

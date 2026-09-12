@@ -32,11 +32,6 @@ public class StructInitExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Unknown);
-        }
-
         Struct? @struct = _type.ToStruct(context.ModuleContext, context.GenericLookup);
         if (@struct == null)
         {

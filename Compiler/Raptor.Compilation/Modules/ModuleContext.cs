@@ -102,7 +102,7 @@ public class ModuleContext
         CompTimeValue init,
         BuildState buildState)
     {
-        return Module.AddGlobalVariable(name, type, access, init, buildState);
+        return Module.AddGlobalVariable(name, type, access, init, buildState, this);
     }
 
     public Function RegisterFunction(
