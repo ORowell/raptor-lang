@@ -57,17 +57,19 @@ public class CompTimeValue
     {
         if (Type.IsInt())
         {
-            int val = AsValueType<int>();
-            return ValueRef.ConstI32(val, llvmInfo);
+            return ValueRef.ConstI32(AsValueType<int>(), llvmInfo);
         }
         else if (Type.IsFloat())
         {
-            float val = AsValueType<float>();
-            return ValueRef.ConstF32(val, llvmInfo);
+            return ValueRef.ConstF32(AsValueType<float>(), llvmInfo);
+        }
+        else if(Type == llvmInfo.Primitives.Bool)
+        {
+            return ValueRef.ConstBool(AsValueType<bool>(), llvmInfo);
         }
         else
         {
-            throw new CompilerException($"Global variables of the type '{Type}' are not currently supported.");
+            throw new CompilerException($"Global variables of the type '{Type.DisplayString()}' are not currently supported.");
         }
     }
 }
