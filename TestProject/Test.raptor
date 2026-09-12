@@ -11,7 +11,7 @@ fn Main()
 {
 	printf(CStr("%d\n"), a);
 	
-	aPtr i32* = &a;
+	printf(CStr("%d, %d\n"), d.x, d.y);
 }
 
 struct Vec2

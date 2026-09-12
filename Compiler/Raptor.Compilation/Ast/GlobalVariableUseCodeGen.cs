@@ -29,7 +29,14 @@ namespace Raptor.Compilation.Ast
 
         public VariableInfo? GetVarInfo(AnalysisContext context)
         {
-            throw new NotImplementedException();
+            var varInfo = new VariableInfo(
+                _global.Name,
+                _global.Type,
+                _global.ModuleName,
+                context.ModuleRegistry,
+                UnsafeFlag.None);
+
+            return varInfo.MarkInitialised();
         }
 
         public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext) => null;
