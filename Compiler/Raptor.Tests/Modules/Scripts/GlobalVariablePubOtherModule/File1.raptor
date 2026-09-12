@@ -1,0 +1,10 @@
+module Main;
+
+using test.Other;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	printf(CStr("%d\n"), a);
+}

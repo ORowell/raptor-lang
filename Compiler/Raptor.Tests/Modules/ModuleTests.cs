@@ -57,6 +57,7 @@ public class ModuleTests
     [TestCase("GenericFunctionPubGenericTypeFromCallingModule", "Done\n")]
     [TestCase("ConstraintDifferentModulePubMet", "")]
     [TestCase("ConstraintGenericModuleCanNotSeeImplementation", "MyStruct: 42\n")]
+    [TestCase("GlobalVariablePubOtherModule", "6\n")]
     public void Run(string folderName, string result)
     {
         string dir = Path.Combine("Modules/Scripts", folderName);
@@ -206,6 +207,8 @@ public class ModuleTests
     [TestCase("GenericStructOtherModuleConstraintNotMet", LogRepo.InvalidGenericArgument)]
     [TestCase("GenericEnumOtherModuleConstraintNotMet", LogRepo.InvalidGenericArgument)]
     [TestCase("GenericFunctionOtherModuleConstraintNotMet", LogRepo.InvalidGenericArgument)]
+    [TestCase("GlobalVariablePrivateOtherModule", LogRepo.UnknownVariableOrFunction)]
+    [TestCase("AmbiguousGlobalVariable", LogRepo.AmbiguousFunctionOrVariable)]
     public void Error(string folderName, params string[] errors)
     {
         string dir = Path.Combine("Modules/Scripts", folderName);

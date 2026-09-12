@@ -95,14 +95,13 @@ public class ModuleContext
         UsingNames.Add(module.Name.Name);
     }
 
-    public GlobalVariable AddGlobalVariable(
+    public GlobalVariable RegisterGlobalVariable(
         string name,
         TypeRef type,
         AccessModifier access,
-        CompTimeValue init,
         BuildState buildState)
     {
-        return Module.AddGlobalVariable(name, type, access, init, buildState, this);
+        return Module.RegisterGlobalVariable(name, type, access, buildState, this);
     }
 
     public Function RegisterFunction(

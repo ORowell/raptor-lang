@@ -34,22 +34,22 @@ public class Module
 
     public List<BuildState> UsingLocations { get; } = new List<BuildState>();
 
-    public GlobalVariable AddGlobalVariable(
+    public GlobalVariable RegisterGlobalVariable(
         string name,
         TypeRef type,
         AccessModifier access,
-        CompTimeValue init,
         BuildState buildState,
         ModuleContext moduleContext)
     {
-        if (_globalVariables.ContainsKey(name))
+        if (_globalVariables.TryGetValue(name, out GlobalVariable? preexisting))
         {
             buildState.Add(
-                LogRepo.DuplicateFunction,
+                LogRepo.VariableAlreadyExists,
                 $"A global variable with the name '{name}' already exists in the module '{Name.Name}'");
+            return preexisting;
         }
 
-        var glob = new GlobalVariable(name, type, access, init, moduleContext);
+        var glob = new GlobalVariable(name, type, access, moduleContext);
         _globalVariables.Add(name, glob);
         return glob;
     }

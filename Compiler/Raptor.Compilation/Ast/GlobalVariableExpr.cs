@@ -4,6 +4,7 @@ using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Parsing;
+using System.Reflection.Metadata;
 
 namespace Raptor.Compilation.Ast
 {
@@ -15,6 +16,8 @@ namespace Raptor.Compilation.Ast
         private readonly IExpr _init;
 
         private readonly BuildState _buildState;
+
+        private GlobalVariable? _globalVariable;
 
         public GlobalVariableExpr(
             string name,
@@ -30,38 +33,46 @@ namespace Raptor.Compilation.Ast
             _buildState = buildState;
         }
 
-        public ICodeGen Analyse(AnalysisContext context, bool forStore)
+        public void ProcessDefinitions(ModuleContext moduleContext, GenericLookup genericLookup)
         {
-            TypeRef type = _type.ToType(context.ModuleContext, context.GenericLookup);
-            if(type.Mut)
+            TypeRef type = _type.ToType(moduleContext, genericLookup);
+
+            if (type.Mut)
             {
                 _buildState.Add(LogRepo.InvalidGlobalVariable, "Global variables cannot be mutable.");
-                return new NoCodeGen(type);
+                return;
+            }
+
+            _globalVariable = moduleContext.RegisterGlobalVariable(_name, type, _access, _buildState);
+        }
+
+        public ICodeGen Analyse(AnalysisContext context, bool forStore)
+        {
+            if(_globalVariable == null)
+            {
+                throw new CompilerException("Global variable wasn't created by analysis stage.");
             }
 
             ICodeGen init = _init.Analyse(context, false);
 
-            if(init.Type(context) != type)
+            if (init.Type(context) != _globalVariable.Type)
             {
                 _buildState.Add(LogRepo.InvalidGlobalVariable, "Global variable initializer type does not match declared type.");
-                return new NoCodeGen(type);
+                return new NoCodeGen(_globalVariable.Type);
             }
 
             CompTimeValue? initConst = init.AsCompTimeValue(context);
             if(initConst == null)
             {
                 _buildState.Add(LogRepo.InvalidGlobalVariable, "Global variable values must be known at compile time.");
-                return new NoCodeGen(type);
+                return new NoCodeGen(_globalVariable.Type);
             }
 
-            GlobalVariable glob = context.ModuleContext.AddGlobalVariable(_name, type, _access, initConst, _buildState);
-            return new GlobalVariableCodeGen(glob);
+            _globalVariable.SetInit(initConst);
+            return new GlobalVariableCodeGen(_globalVariable);
         }
 
         public void RegisterTypes(ModuleContext moduleContext, GenericLookup genericLookup)
-        { }
-
-        public void ProcessDefinitions(ModuleContext moduleContext, GenericLookup genericLookup)
         { }
     }
 }

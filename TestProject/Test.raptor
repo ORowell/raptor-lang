@@ -2,20 +2,12 @@ module Main;
 
 extern printf(str i8*, ...);
 
-export a i32 = 5;
-pub b f32 = 6.53;
-c i32 = 7;
-d Vec2 = Vec2 { x: 5, y: 10 };
+fn GetA() i32
+{
+	return 5;
+}
+
+a i32 = GetA();
 
 fn Main()
-{
-	printf(CStr("%d\n"), a);
-	
-	printf(CStr("%d, %d\n"), d.x, d.y);
-}
-
-struct Vec2
-{
-	x i32;
-	y i32;
-}
+{}

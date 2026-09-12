@@ -1,0 +1,3 @@
+module test.Other;
+
+pub a i32 = 6;

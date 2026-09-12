@@ -1896,9 +1896,20 @@ public class Parser
     {
         BuildState buildState = _lexer.GetBuildState();
         string name = _lexer.Current().IdentifierStr();
-        
-        ValidateToken(_lexer.Next(), Tokens.Identifier);
-        TypeDescription type = TypeParser.ReadType(_lexer, _primitives);
+
+        LexerState state = _lexer.Next();
+
+        TypeDescription type;
+        if (state.Token == Tokens.Var)
+        {
+            buildState.Add(LogRepo.InvalidGlobalVariable, "Global variables cannot use 'var'.");
+            type = new TypeDescription(_primitives.Void, buildState);
+        }
+        else
+        {
+            ValidateToken(state, Tokens.Identifier);
+            type = TypeParser.ReadType(_lexer, _primitives);
+        }
 
         ValidateToken(_lexer.Next(), '=');
         _lexer.Next();

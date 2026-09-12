@@ -1,0 +1,3 @@
+module test.Other;
+
+a i32 = 6;

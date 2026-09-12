@@ -5,22 +5,20 @@ namespace Raptor.Compilation.Modules
 {
     public class GlobalVariable
     {
-        private readonly CompTimeValue _init;
         private readonly ModuleContext _moduleContext;
 
+        private CompTimeValue? _init;
         private ValueRef? _llvm;
 
         public GlobalVariable(
             string name,
             TypeRef type,
             AccessModifier access,
-            CompTimeValue init,
             ModuleContext moduleContext)
         {
             Name = name;
             Type = type;
             Access = access;
-            _init = init;
             _moduleContext = moduleContext;
         }
 
@@ -32,11 +30,21 @@ namespace Raptor.Compilation.Modules
 
         public ModuleName ModuleName => _moduleContext.ModuleName();
 
+        public void SetInit(CompTimeValue init)
+        {
+            _init = init;
+        }
+
         public ValueRef ToLlvm(LlvmInfo llvmInfo)
         {
             if(_llvm != null)
             {
                 return _llvm;
+            }
+
+            if(_init == null)
+            {
+                throw new CompilerException("Initialiser wasn't set for global variable.");
             }
 
             string mangledName = NameMangler.MangleIdentifier(

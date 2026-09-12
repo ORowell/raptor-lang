@@ -18,6 +18,7 @@ public class VariableTests
     [TestCase("MinusMinusField", "4")]
     [TestCase("VarSimple", "5")]
     [TestCase("VarMutable", "6")]
+    [TestCase("GlobalVariable", "5\n6.530000\n5, 10\n")]
     public void Run(string file, string result)
     {
         TestRunner.TestResult([Path.Combine("Variables/Scripts", $"{file}.raptor")], result);
@@ -38,6 +39,9 @@ public class VariableTests
     [TestCase("VarImmutableFromMutable", LogRepo.InvalidMutation)]
     [TestCase("VarMissingRhs", LogRepo.UnexpectedToken, LogRepo.UnexpectedToken)]
     [TestCase("VarNoInitialiser", LogRepo.UnexpectedToken, LogRepo.UnexpectedToken, LogRepo.UnexpectedToken)]
+    [TestCase("GlobalVariableMut", LogRepo.InvalidGlobalVariable)]
+    [TestCase("GlobalVariableVar", LogRepo.InvalidGlobalVariable)]
+    [TestCase("GlobalVariableDuplicate", LogRepo.VariableAlreadyExists)]
     public void Error(string file, params string[] errors)
     {
         TestRunner.TestErrors([Path.Combine("Variables/Scripts", $"{file}.raptor")], errors);
