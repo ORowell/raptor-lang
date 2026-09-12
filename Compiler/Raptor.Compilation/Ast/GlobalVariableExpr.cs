@@ -16,6 +16,7 @@ namespace Raptor.Compilation.Ast
         private readonly IExpr _init;
 
         private readonly BuildState _buildState;
+        private readonly OutputType _outputType;
 
         private GlobalVariable? _globalVariable;
 
@@ -24,13 +25,15 @@ namespace Raptor.Compilation.Ast
             TypeDescription type,
             AccessModifier access,
             IExpr init,
-            BuildState buildState)
+            BuildState buildState,
+            OutputType outputType)
         {
             _name = name;
             _type = type;
             _access = access;
             _init = init;
             _buildState = buildState;
+            _outputType = outputType;
         }
 
         public void ProcessDefinitions(ModuleContext moduleContext, GenericLookup genericLookup)
@@ -41,6 +44,25 @@ namespace Raptor.Compilation.Ast
             {
                 _buildState.Add(LogRepo.InvalidGlobalVariable, "Global variables cannot be mutable.");
                 return;
+            }
+
+            if(_access == AccessModifier.Export && _outputType == OutputType.Exe)
+            {
+                _buildState.Add(LogRepo.InvalidGlobalVariable, "Cannot use 'export' outside library.");
+                return;
+            }
+
+            if (_access == AccessModifier.Export)
+            {
+                TypeRef argBase = type.BaseType();
+                Struct? argStruct = moduleContext.GetStruct(argBase);
+                if (argStruct != null && !argStruct.Export)
+                {
+                    _buildState.Add(
+                        LogRepo.ExportedGlobalVariableRequiresExportedType,
+                        $"Can not export global variable '{_name}' as the type '{argStruct.Name}' is not exported.");
+                    return;
+                }
             }
 
             _globalVariable = moduleContext.RegisterGlobalVariable(_name, type, _access, _buildState);

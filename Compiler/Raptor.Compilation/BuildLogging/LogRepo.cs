@@ -47,6 +47,7 @@ public class LogRepo
     public const string InvalidVarargs = "RAP227";
     public const string UseUnsafeFunctionOutsideUnsafe = "RAP228";
     public const string InvalidGlobalVariable = "RAP229";
+    public const string ExportedGlobalVariableRequiresExportedType = "RAP230";
 
     // 3xx - Inside functions
     public const string VariableAlreadyExists = "RAP300";
