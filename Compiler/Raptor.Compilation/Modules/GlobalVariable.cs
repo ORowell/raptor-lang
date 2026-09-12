@@ -31,21 +31,7 @@ namespace Raptor.Compilation.Modules
             }
 
             _llvm = Type.Global(llvmInfo, Name);
-
-            if(Type.IsInt())
-            {
-                int val = _init.As<int>();
-                _llvm.SetInitializer(ValueRef.ConstI32(val, llvmInfo));
-            }
-            else if(Type.IsFloat())
-            {
-                float val = _init.As<float>();
-                _llvm.SetInitializer(ValueRef.ConstF32(val, llvmInfo));
-            }
-            else
-            {
-                throw new CompilerException($"Global variables of the type '{Type}' are not currently supported.");
-            }
+            _llvm.SetInitializer(_init.AsConstInit(llvmInfo));
 
             return _llvm;
         }

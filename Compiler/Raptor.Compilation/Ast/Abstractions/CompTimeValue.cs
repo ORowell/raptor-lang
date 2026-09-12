@@ -1,4 +1,5 @@
 ﻿using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.LlvmWrappers.CLayer;
 
 namespace Raptor.Compilation.Ast.Abstractions;
 
@@ -14,18 +15,7 @@ public class CompTimeValue
 
     public TypeRef Type { get; }
 
-    public int AsInt(Primitives primitives)
-    {
-        int? value = _value as int?;
-        if (Type != primitives.I32 || value == null)
-        {
-            throw new CompilerException($"Cannot cast compile-time value of type {Type} to int");
-        }
-
-        return value.Value;
-    }
-
-    public T As<T>() where T: struct
+    public T AsValueType<T>() where T: struct
     {
         T? value = _value as T?;
         if (value == null)
@@ -36,24 +26,13 @@ public class CompTimeValue
         return value.Value;
     }
 
-    public bool AsBool(Primitives primitives)
+    public T AsReferenceType<T>() where T: class
     {
-        bool? value = _value as bool?;
-        if(Type != primitives.Bool || value == null)
-        {
-             throw new CompilerException($"Cannot cast compile-time value of type {Type} to bool");
-        }
-
-        return value.Value;
-    }
-
-    public string AsString()
-    {
-        string? value = _value as string;
+        T? value = _value as T;
 
         if (value == null)
         {
-            throw new CompilerException($"Cannot cast compile-time value of type {Type} to string");
+            throw new CompilerException($"Cannot cast compile-time value of type {Type} to {typeof(T).Name}");
         }
 
         return value;
@@ -72,5 +51,23 @@ public class CompTimeValue
         }
 
         return fieldValue;
+    }
+
+    public ValueRef AsConstInit(LlvmInfo llvmInfo)
+    {
+        if (Type.IsInt())
+        {
+            int val = AsValueType<int>();
+            return ValueRef.ConstI32(val, llvmInfo);
+        }
+        else if (Type.IsFloat())
+        {
+            float val = AsValueType<float>();
+            return ValueRef.ConstF32(val, llvmInfo);
+        }
+        else
+        {
+            throw new CompilerException($"Global variables of the type '{Type}' are not currently supported.");
+        }
     }
 }

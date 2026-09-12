@@ -55,7 +55,7 @@ public class ReflectionCodeGen : ICodeGen
 
     public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext)
     {
-        return analysisContext.Reflection.GetCompTimeReflection(_type, analysisContext.ModuleContext, _buildState);
+        return analysisContext.Reflection.GetCompTimeReflection(_type, analysisContext.ModuleContext);
     }
 
     public bool Returns(Primitives primitives) => false;

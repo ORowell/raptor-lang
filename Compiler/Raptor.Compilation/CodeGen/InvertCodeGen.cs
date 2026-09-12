@@ -34,7 +34,7 @@ public class InvertCodeGen : ICodeGen
             return null;
         }
 
-        return new CompTimeValue(!compTime.AsBool(analysisContext.Primitives), analysisContext.Primitives.Bool);
+        return new CompTimeValue(!compTime.AsValueType<bool>(), analysisContext.Primitives.Bool);
     }
 
     public bool Returns(Primitives primitives) => false;

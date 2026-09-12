@@ -41,7 +41,7 @@ public class MetaIfExpr : IExpr
             return new NoCodeGen(context.Primitives.Void);
         }
 
-        if(condVal.AsBool(context.ModuleRegistry.Primitives))
+        if(condVal.AsValueType<bool>())
         {
             return _ifBody.Analyse(context, false);
         }

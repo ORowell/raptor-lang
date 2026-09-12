@@ -9,7 +9,7 @@ public class ReflectionRepo
 {
     private readonly Dictionary<TypeRef, ValueRef> _reflectionPointers = new();
 
-    public CompTimeValue GetCompTimeReflection(TypeRef type, ModuleContext moduleContext, BuildState buildState)
+    public CompTimeValue GetCompTimeReflection(TypeRef type, ModuleContext moduleContext)
     {
         Struct? typeStruct = moduleContext.GetStruct(type);
 

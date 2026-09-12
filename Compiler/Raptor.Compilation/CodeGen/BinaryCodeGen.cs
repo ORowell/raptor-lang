@@ -229,29 +229,29 @@ public class BinaryCodeGen : ICodeGen
         switch (_op)
         {
             case '+':
-                return new CompTimeValue(lhs.AsInt(primitives) + rhs.AsInt(primitives), primitives.I32);
+                return new CompTimeValue(lhs.AsValueType<int>() + rhs.AsValueType<int>(), primitives.I32);
             case '-':
-                return new CompTimeValue(lhs.AsInt(primitives) - rhs.AsInt(primitives), primitives.I32);
+                return new CompTimeValue(lhs.AsValueType<int>() - rhs.AsValueType<int>(), primitives.I32);
             case '*':
-                return new CompTimeValue(lhs.AsInt(primitives) * rhs.AsInt(primitives), primitives.I32);
+                return new CompTimeValue(lhs.AsValueType<int>() * rhs.AsValueType<int>(), primitives.I32);
             case '/':
-                return new CompTimeValue(lhs.AsInt(primitives) / rhs.AsInt(primitives), primitives.I32);
+                return new CompTimeValue(lhs.AsValueType<int>() / rhs.AsValueType<int>(), primitives.I32);
             case Tokens.EqualsCheck:
-                return new CompTimeValue(lhs.AsInt(primitives) == rhs.AsInt(primitives), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() == rhs.AsValueType<int>(), primitives.Bool);
             case Tokens.NotEqualsCheck:
-                return new CompTimeValue(lhs.AsInt(primitives) != rhs.AsInt(primitives), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() != rhs.AsValueType<int>(), primitives.Bool);
             case '<':
-                return new CompTimeValue(lhs.AsInt(primitives) < rhs.AsInt(primitives), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() < rhs.AsValueType<int>(), primitives.Bool);
             case '>':
-                return new CompTimeValue(lhs.AsInt(primitives) > rhs.AsInt(primitives), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() > rhs.AsValueType<int>(), primitives.Bool);
             case Tokens.LessThanOrEqual:
-                return new CompTimeValue(lhs.AsInt(primitives) <= rhs.AsInt(primitives), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() <= rhs.AsValueType<int>(), primitives.Bool);
             case Tokens.GreaterThanOrEqual:
-                return new CompTimeValue(lhs.AsInt(primitives) >= rhs.AsInt(primitives), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() >= rhs.AsValueType<int>(), primitives.Bool);
             case Tokens.And:
-                return new CompTimeValue(lhs.AsBool(primitives) && rhs.AsBool(primitives), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<bool>() && rhs.AsValueType<bool>(), primitives.Bool);
             case Tokens.Or:
-                return new CompTimeValue(lhs.AsBool(primitives) || rhs.AsBool(primitives), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<bool>() || rhs.AsValueType<bool>(), primitives.Bool);
         }
 
         return null;

@@ -41,7 +41,7 @@ namespace Raptor.Compilation.Ast
                 return new NoCodeGen(context.Primitives.Unknown);
             }
 
-            string flagName = nameCompTime.AsString();
+            string flagName = nameCompTime.AsReferenceType<string>();
             _compileOptions.AllFlags.TryGetValue(flagName, out string? flagValue);
 
             TypeRef defaultType = @default.Type(context);
@@ -59,7 +59,7 @@ namespace Raptor.Compilation.Ast
                 }
                 else
                 {
-                    return new BoolCodeGen(defaultCompTime.AsBool(context.Primitives));
+                    return new BoolCodeGen(defaultCompTime.AsValueType<bool>());
                 }
             }
             else if(defaultType == context.Primitives.I32)
@@ -76,7 +76,7 @@ namespace Raptor.Compilation.Ast
                 }
                 else
                 {
-                    return new IntegerConstantCodeGen(defaultCompTime.AsInt(context.Primitives));
+                    return new IntegerConstantCodeGen(defaultCompTime.AsValueType<int>());
                 }
             }
             else if(defaultType == context.ModuleContext.StringType())
@@ -87,7 +87,7 @@ namespace Raptor.Compilation.Ast
                 }
                 else
                 {
-                    return new StringCodeGen(defaultCompTime.AsString());
+                    return new StringCodeGen(defaultCompTime.AsReferenceType<string>());
                 }
             }
             else
