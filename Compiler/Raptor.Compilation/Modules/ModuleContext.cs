@@ -277,6 +277,28 @@ public class ModuleContext
         return funcs.Where(x => x is Function).Select(x => (Function)x).ToArray();
     }
 
+    public GlobalVariable[] GetGlobalVariable(string name)
+    {
+        var globalVariables = new List<GlobalVariable>();
+
+        GlobalVariable? moduleGlobal = Module.GetGlobalVariable(name);
+        if (moduleGlobal != null)
+        {
+            globalVariables.Add(moduleGlobal);
+        }
+
+        foreach (var @using in _usings)
+        {
+            GlobalVariable? usingGlobal = @using.GetGlobalVariable(name);
+            if (usingGlobal != null)
+            {
+                globalVariables.Add(usingGlobal);
+            }
+        }
+
+        return globalVariables.ToArray();
+    }
+
     public Struct RegisterStruct(
         string name,
         TypeRef type,

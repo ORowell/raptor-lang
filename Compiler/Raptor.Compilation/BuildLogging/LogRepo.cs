@@ -21,7 +21,7 @@ public class LogRepo
     public const string UnknownFunction = "RAP201";
     public const string UnknownConstraint = "RAP202";
     public const string AmbiguousType = "RAP203";
-    public const string AmbiguousFunction = "RAP204";
+    public const string AmbiguousFunctionOrVariable = "RAP204";
     public const string AmbiguousConstraint = "RAP205";
     public const string DuplicateType = "RAP206";
     public const string DuplicateFunction = "RAP207";

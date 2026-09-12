@@ -121,7 +121,7 @@ public class CallExpr : IExpr
 
             if(lookupResult.Result == FunctionLookupResultType.Ambiguous)
             {
-                _buildState.Add(LogRepo.AmbiguousFunction, $"Ambiguous function call to '{funcName}'.");
+                _buildState.Add(LogRepo.AmbiguousFunctionOrVariable, $"Ambiguous function call to '{funcName}'.");
                 return new NoCodeGen(context.Primitives.Unknown);
             }
 

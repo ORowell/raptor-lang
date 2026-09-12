@@ -621,4 +621,14 @@ public class Module
 
         return constraint;
     }
+
+    public GlobalVariable? GetGlobalVariable(string name)
+    {
+        if(_globalVariables.TryGetValue(name, out GlobalVariable? result))
+        {
+            return result;
+        }
+
+        return null;
+    }
 }

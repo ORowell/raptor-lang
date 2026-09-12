@@ -30,6 +30,8 @@ namespace Raptor.Compilation.Modules
 
         public AccessModifier Access { get; }
 
+        public ModuleName ModuleName => _moduleContext.ModuleName();
+
         public ValueRef ToLlvm(LlvmInfo llvmInfo)
         {
             if(_llvm != null)

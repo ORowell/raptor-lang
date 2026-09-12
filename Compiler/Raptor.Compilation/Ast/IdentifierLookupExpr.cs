@@ -51,18 +51,29 @@ public class IdentifierLookupExpr : IExpr
             .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || x.ModuleName.Matches(context.ModuleContext.ModuleName()))
             .ToArray();
 
-        if (functions.Length == 0)
+        GlobalVariable[] globalVariables = context.ModuleContext.GetGlobalVariable(_name)
+            .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || x.ModuleName.Matches(context.ModuleContext.ModuleName()))
+            .ToArray();
+
+        int combinedLength = functions.Length + globalVariables.Length;
+
+        if (combinedLength == 0)
         {
             _buildState.Add(LogRepo.UnknownVariableOrFunction, $"Could not find variable or function named '{_name}'");
             return new NoCodeGen(context.Primitives.Unknown);
         }
 
-        if (functions.Length > 1)
+        if (combinedLength > 1)
         {
             _buildState.Add(
-                LogRepo.AmbiguousFunction,
+                LogRepo.AmbiguousFunctionOrVariable,
                 $"Ambigious function referenced: '{_name}'. Found {functions.Length} matches.");
             return new NoCodeGen(context.Primitives.Unknown);
+        }
+
+        if (globalVariables.Length == 1)
+        {
+            return new GlobalVariableUseCodeGen(globalVariables[0]);
         }
 
         if (functions[0].ExternSource != ExternSource.Raptor && functions[0].ExternSource != ExternSource.None)
