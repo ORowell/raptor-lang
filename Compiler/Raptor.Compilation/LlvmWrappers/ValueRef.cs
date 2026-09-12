@@ -127,6 +127,11 @@ public class ValueRef
         Llvm.SetLinkage(_llvm, linkage);
     }
 
+    public void SetVisibility(LlvmVisibility visibility)
+    {
+        Llvm.SetVisibility(_llvm, visibility);
+    }
+
     public ValueRef Load(IrBuilder builder)
     {
         TypeRef? dereferenceType = Type.DereferenceType();

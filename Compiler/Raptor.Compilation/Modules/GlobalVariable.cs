@@ -1,5 +1,6 @@
 ﻿using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.LlvmWrappers.CLayer;
 
 namespace Raptor.Compilation.Modules
 {
@@ -57,6 +58,9 @@ namespace Raptor.Compilation.Modules
             ValueRef constInit = _init.AsConstInit(llvmInfo, _moduleContext);
             _llvm = constInit.Type.Global(llvmInfo, mangledName);
             _llvm.SetInitializer(constInit);
+
+            _llvm.SetVisibility(LlvmVisibility.DefaultVisibility);
+            _llvm.SetLinkage(LlvmLinkage.ExternalLinkage);
 
             return _llvm;
         }
