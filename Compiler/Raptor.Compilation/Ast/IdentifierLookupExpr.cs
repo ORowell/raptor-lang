@@ -1,20 +1,20 @@
 using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.CodeGen;
-using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Parsing;
 
 namespace Raptor.Compilation.Ast;
 
-public class FunctionLookupExpr : IExpr
+public class IdentifierLookupExpr : IExpr
 {
-    private readonly string _functionName;
+    private readonly string _name;
+
     private readonly BuildState _buildState;
 
-    public FunctionLookupExpr(string functionName, BuildState buildState)
+    public IdentifierLookupExpr(string name, BuildState buildState)
     {
-        _functionName = functionName;
+        _name = name;
         _buildState = buildState;
     }
 
@@ -22,16 +22,38 @@ public class FunctionLookupExpr : IExpr
     {
         if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
         {
+            return new NoCodeGen(context.Primitives.Unknown);
+        }
+
+        if (context.VarInfos.Contains(_name))
+        {
+            if (!forStore)
+            {
+                context.VarInfos.Get(_name).ValidateUse(_buildState);
+            }
+
+            return new VariableCodeGen(_name);
+        }
+        else
+        {
+            return AnalyseGlobal(context);
+        }
+    }
+
+    private ICodeGen AnalyseGlobal(AnalysisContext context)
+    {
+        if (!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
+        {
             return new NoCodeGen(context.Primitives.Void);
         }
 
-        Function[] functions = context.ModuleContext.GetFunctions(_functionName)
+        Function[] functions = context.ModuleContext.GetFunctions(_name)
             .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || x.ModuleName.Matches(context.ModuleContext.ModuleName()))
             .ToArray();
 
         if (functions.Length == 0)
         {
-            _buildState.Add(LogRepo.UnknownVariableOrFunction, $"Could not find variable or function named '{_functionName}'");
+            _buildState.Add(LogRepo.UnknownVariableOrFunction, $"Could not find variable or function named '{_name}'");
             return new NoCodeGen(context.Primitives.Unknown);
         }
 
@@ -39,7 +61,7 @@ public class FunctionLookupExpr : IExpr
         {
             _buildState.Add(
                 LogRepo.AmbiguousFunction,
-                $"Ambigious function referenced: '{_functionName}'. Found {functions.Length} matches.");
+                $"Ambigious function referenced: '{_name}'. Found {functions.Length} matches.");
             return new NoCodeGen(context.Primitives.Unknown);
         }
 
@@ -51,7 +73,7 @@ public class FunctionLookupExpr : IExpr
 
         Function func = functions[0];
 
-        if(func.Unsafe && !context.UnsafeFlag.HasFlag(UnsafeFlag.CallUnsafe))
+        if (func.Unsafe && !context.UnsafeFlag.HasFlag(UnsafeFlag.CallUnsafe))
         {
             _buildState.Add(
                 LogRepo.UseUnsafeFunctionOutsideUnsafe,
@@ -59,16 +81,5 @@ public class FunctionLookupExpr : IExpr
         }
 
         return new FunctionLookupCodeGen(func);
-    }
-
-    public TypeRef Type(AnalysisContext context)
-    {
-        Function[] functions = context.ModuleContext.GetFunctions(_functionName);
-        if (functions.Length != 1)
-        {
-            return context.Primitives.Unknown;
-        }
-
-        return functions[0].Type.PointerType();
     }
 }

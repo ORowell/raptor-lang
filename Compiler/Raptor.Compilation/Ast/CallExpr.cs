@@ -78,7 +78,7 @@ public class CallExpr : IExpr
         IExpr? funcPtrExpr = _providedFuncPtr;
         if (_funcName != null && context.VarInfos.Contains(_funcName))
         {
-            funcPtrExpr = new VariableExpr(_funcName, _buildState);
+            funcPtrExpr = new IdentifierLookupExpr(_funcName, _buildState);
         }
 
         TypeRef[] expectedArgs;

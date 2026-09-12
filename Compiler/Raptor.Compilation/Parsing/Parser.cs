@@ -418,7 +418,7 @@ public class Parser
         {
             isBlock = false;
             _lexer.Next();
-            return new VariableExpr(identifierStr, _lexer.GetBuildState());
+            return new IdentifierLookupExpr(identifierStr, _lexer.GetBuildState());
         }
 
         if(peeked.Token == Tokens.Var)
@@ -464,7 +464,7 @@ public class Parser
             _lexer.SetProgress(saveState);
             _lexer.Next();
             isBlock = false;
-            return new VariableExpr(identifierStr, _lexer.GetBuildState());
+            return new IdentifierLookupExpr(identifierStr, _lexer.GetBuildState());
         }
 
         _lexer.GetBuildState().Add(LogRepo.UnexpectedExpression, "Could not determine the meaning of the expression.");
