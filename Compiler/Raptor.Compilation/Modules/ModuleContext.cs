@@ -99,9 +99,11 @@ public class ModuleContext
         string name,
         TypeRef type,
         AccessModifier access,
-        BuildState buildState)
+        BuildState buildState,
+        bool fromLibrary,
+        string sourcePackage)
     {
-        return Module.RegisterGlobalVariable(name, type, access, buildState, this);
+        return Module.RegisterGlobalVariable(name, type, access, buildState, fromLibrary, sourcePackage);
     }
 
     public Function RegisterFunction(

@@ -17,15 +17,15 @@ public class ReflectionRepo
         // This is missing kind and size
         var dict = new Dictionary<string, CompTimeValue>
         {
-            ["id"] = new CompTimeValue(type.GetHashCode(), moduleContext.I32),
-            ["name"] = new CompTimeValue(type.Name, moduleContext.StringType()),
-            ["moduleName"] = new CompTimeValue(type.ModuleName.Name, moduleContext.StringType()),
-            ["fullName"] = new CompTimeValue(type.FullName, moduleContext.StringType()),
-            ["accessModifier"] = new CompTimeValue(typeStruct?.Access ?? AccessModifier.Public, moduleContext.BaseModule().GetAccessModifierEnum().Type),
-            ["isExported"] = new CompTimeValue(typeStruct?.Export ?? true, moduleContext.Bool),
+            ["id"] = new CompTimeValue(type.GetHashCode(), moduleContext.I32, moduleContext),
+            ["name"] = new CompTimeValue(type.Name, moduleContext.StringType(), moduleContext),
+            ["moduleName"] = new CompTimeValue(type.ModuleName.Name, moduleContext.StringType(), moduleContext),
+            ["fullName"] = new CompTimeValue(type.FullName, moduleContext.StringType(), moduleContext),
+            ["accessModifier"] = new CompTimeValue(typeStruct?.Access ?? AccessModifier.Public, moduleContext.BaseModule().GetAccessModifierEnum().Type, moduleContext),
+            ["isExported"] = new CompTimeValue(typeStruct?.Export ?? true, moduleContext.Bool, moduleContext),
         };
 
-        return new CompTimeValue(dict, moduleContext.BaseModule().GetReflectionStruct().Type.PointerType());
+        return new CompTimeValue(dict, moduleContext.BaseModule().GetReflectionStruct().Type.PointerType(), moduleContext);
     }
 
     public ValueRef GetReflectionPointer(

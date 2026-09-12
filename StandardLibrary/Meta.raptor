@@ -2,7 +2,7 @@ module Main;
 
 using Meta;
 
-fn GetProject() Project*
+fn GetProject(flags CompileFlags*) Project*
 {
     files var mut = List!<string>();
     libs var mut = List!<IncludedLibrary>();
@@ -14,6 +14,8 @@ fn GetProject() Project*
     Add!<string>(&files, Clone("Math/Math.raptor"));
     Add!<string>(&files, Clone("Math/Vectors.raptor"));
 
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
+
     return Make!<Project>(Project
     {
         name: Clone("Raptor"),
@@ -24,12 +26,13 @@ fn GetProject() Project*
         externUnsafe: true,
         files: files,
         libraries: libs,
-        isMetaProgram: false
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags
     });
 }
 
-fn OnSuccess(buildLogs BuildLog[])
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {}
 
-fn OnFailure(buildLogs BuildLog[])
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {}

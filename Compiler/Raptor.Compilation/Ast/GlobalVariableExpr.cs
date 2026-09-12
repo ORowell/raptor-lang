@@ -4,7 +4,6 @@ using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Parsing;
-using System.Reflection.Metadata;
 
 namespace Raptor.Compilation.Ast
 {
@@ -17,6 +16,7 @@ namespace Raptor.Compilation.Ast
 
         private readonly BuildState _buildState;
         private readonly OutputType _outputType;
+        private readonly string _sourcePackage;
 
         private GlobalVariable? _globalVariable;
 
@@ -26,7 +26,8 @@ namespace Raptor.Compilation.Ast
             AccessModifier access,
             IExpr init,
             BuildState buildState,
-            OutputType outputType)
+            OutputType outputType,
+            string sourcePackage)
         {
             _name = name;
             _type = type;
@@ -34,6 +35,7 @@ namespace Raptor.Compilation.Ast
             _init = init;
             _buildState = buildState;
             _outputType = outputType;
+            _sourcePackage = sourcePackage;
         }
 
         public void ProcessDefinitions(ModuleContext moduleContext, GenericLookup genericLookup)
@@ -65,7 +67,13 @@ namespace Raptor.Compilation.Ast
                 }
             }
 
-            _globalVariable = moduleContext.RegisterGlobalVariable(_name, type, _access, _buildState);
+            _globalVariable = moduleContext.RegisterGlobalVariable(
+                _name,
+                type,
+                _access,
+                _buildState,
+                false,
+                _sourcePackage);
         }
 
         public ICodeGen Analyse(AnalysisContext context, bool forStore)

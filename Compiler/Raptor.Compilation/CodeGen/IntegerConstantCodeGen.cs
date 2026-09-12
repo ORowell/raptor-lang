@@ -27,7 +27,7 @@ internal class IntegerConstantCodeGen : ICodeGen
 
     public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext)
     {
-        return new CompTimeValue(_value, analysisContext.Primitives.I32);
+        return new CompTimeValue(_value, analysisContext.Primitives.I32, analysisContext.ModuleContext);
     }
 
     public bool Returns(Primitives primitives) => false;

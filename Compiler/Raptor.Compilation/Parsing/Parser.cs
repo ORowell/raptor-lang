@@ -1916,7 +1916,14 @@ public class Parser
 
         IExpr value = Parse(out bool _);
 
-        return new GlobalVariableExpr(name, type, accessModifier, value, buildState, _outputType);
+        return new GlobalVariableExpr(
+            name,
+            type,
+            accessModifier,
+            value,
+            buildState,
+            _outputType,
+            _packageName);
     }
 
     private IExpr ParseUnary(IExpr expr)

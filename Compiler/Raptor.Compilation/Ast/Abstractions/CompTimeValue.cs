@@ -1,5 +1,4 @@
 ﻿using Raptor.Compilation.LlvmWrappers;
-using Raptor.Compilation.LlvmWrappers.CLayer;
 using Raptor.Compilation.Modules;
 
 namespace Raptor.Compilation.Ast.Abstractions;
@@ -7,11 +6,13 @@ namespace Raptor.Compilation.Ast.Abstractions;
 public class CompTimeValue
 {
     private readonly object _value;
+    private readonly ModuleContext _moduleContext;
 
-    public CompTimeValue(object value, TypeRef type)
+    public CompTimeValue(object value, TypeRef type, ModuleContext moduleContext)
     {
         _value = value;
         Type = type;
+        _moduleContext = moduleContext;
     }
 
     public TypeRef Type { get; }
@@ -54,7 +55,7 @@ public class CompTimeValue
         return fieldValue;
     }
 
-    public ValueRef AsConstInit(LlvmInfo llvmInfo, ModuleContext moduleContext)
+    public ValueRef AsConstInit(LlvmInfo llvmInfo)
     {
         if (Type.IsInt())
         {
@@ -69,7 +70,7 @@ public class CompTimeValue
             return ValueRef.ConstBool(AsValueType<bool>(), llvmInfo);
         }
 
-        Struct? s = moduleContext.GetStruct(Type);
+        Struct? s = _moduleContext.GetStruct(Type);
         if(s != null)
         {
             StructField[] structFields = s.Fields;
@@ -78,7 +79,7 @@ public class CompTimeValue
             foreach (StructField field in structFields)
             {
                 ValueRef value =
-                    GetField(field.Name)?.AsConstInit(llvmInfo, moduleContext)
+                    GetField(field.Name)?.AsConstInit(llvmInfo)
                     ?? throw new CompilerException($"Field '{field.Name}' not found in compile-time value.");
                 fields.Add(value);
             }

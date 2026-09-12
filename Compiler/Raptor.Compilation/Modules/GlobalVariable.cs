@@ -1,13 +1,13 @@
 ﻿using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
+using Raptor.Compilation.Manifests;
 
 namespace Raptor.Compilation.Modules
 {
+    // TODO: this should also have SourcePackage
     public class GlobalVariable
     {
-        private readonly ModuleContext _moduleContext;
-
         private CompTimeValue? _init;
         private ValueRef? _llvm;
 
@@ -15,12 +15,16 @@ namespace Raptor.Compilation.Modules
             string name,
             TypeRef type,
             AccessModifier access,
-            ModuleContext moduleContext)
+            bool fromLibrary,
+            string sourcePackage,
+            ModuleName moduleName)
         {
             Name = name;
             Type = type;
             Access = access;
-            _moduleContext = moduleContext;
+            FromLibrary = fromLibrary;
+            SourcePackage = sourcePackage;
+            ModuleName = moduleName;
         }
 
         public string Name { get; }
@@ -29,7 +33,11 @@ namespace Raptor.Compilation.Modules
 
         public AccessModifier Access { get; }
 
-        public ModuleName ModuleName => _moduleContext.ModuleName();
+        public bool FromLibrary { get; }
+
+        public string SourcePackage { get; }
+
+        public ModuleName ModuleName { get; }
 
         public void SetInit(CompTimeValue init)
         {
@@ -52,10 +60,10 @@ namespace Raptor.Compilation.Modules
                 Name,
                 new TypeRef[0],
                 ExternSource.None,
-                _moduleContext.ModuleName(),
+                ModuleName,
                 false);
 
-            ValueRef constInit = _init.AsConstInit(llvmInfo, _moduleContext);
+            ValueRef constInit = _init.AsConstInit(llvmInfo);
             _llvm = constInit.Type.Global(llvmInfo, mangledName);
             _llvm.SetInitializer(constInit);
 
@@ -63,6 +71,28 @@ namespace Raptor.Compilation.Modules
             _llvm.SetLinkage(LlvmLinkage.ExternalLinkage);
 
             return _llvm;
+        }
+
+        public void Serialise(ByteWriter writer)
+        {
+            writer.WriteString(Name);
+            writer.WriteString(SourcePackage);
+            Type.Serialise(writer);
+            writer.WriteInt((int)Access);
+        }
+
+        public static GlobalVariable Deserialise(
+            ByteReader reader,
+            Dictionary<string, TypeRef> typeLookup,
+            ModuleName moduleName,
+            Primitives primitives)
+        {
+            string name = reader.ReadString();
+            string sourcePackage = reader.ReadString();
+            TypeRef type = TypeRef.Deserialise(reader, typeLookup, primitives);
+            AccessModifier access = (AccessModifier)reader.ReadInt();
+
+            return new GlobalVariable(name, type, access, true, sourcePackage, moduleName);
         }
     }
 }

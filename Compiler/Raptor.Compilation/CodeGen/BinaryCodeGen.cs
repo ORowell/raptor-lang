@@ -229,29 +229,29 @@ public class BinaryCodeGen : ICodeGen
         switch (_op)
         {
             case '+':
-                return new CompTimeValue(lhs.AsValueType<int>() + rhs.AsValueType<int>(), primitives.I32);
+                return new CompTimeValue(lhs.AsValueType<int>() + rhs.AsValueType<int>(), primitives.I32, analysisContext.ModuleContext);
             case '-':
-                return new CompTimeValue(lhs.AsValueType<int>() - rhs.AsValueType<int>(), primitives.I32);
+                return new CompTimeValue(lhs.AsValueType<int>() - rhs.AsValueType<int>(), primitives.I32, analysisContext.ModuleContext);
             case '*':
-                return new CompTimeValue(lhs.AsValueType<int>() * rhs.AsValueType<int>(), primitives.I32);
+                return new CompTimeValue(lhs.AsValueType<int>() * rhs.AsValueType<int>(), primitives.I32, analysisContext.ModuleContext);
             case '/':
-                return new CompTimeValue(lhs.AsValueType<int>() / rhs.AsValueType<int>(), primitives.I32);
+                return new CompTimeValue(lhs.AsValueType<int>() / rhs.AsValueType<int>(), primitives.I32, analysisContext.ModuleContext);
             case Tokens.EqualsCheck:
-                return new CompTimeValue(lhs.AsValueType<int>() == rhs.AsValueType<int>(), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() == rhs.AsValueType<int>(), primitives.Bool, analysisContext.ModuleContext);
             case Tokens.NotEqualsCheck:
-                return new CompTimeValue(lhs.AsValueType<int>() != rhs.AsValueType<int>(), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() != rhs.AsValueType<int>(), primitives.Bool, analysisContext.ModuleContext);
             case '<':
-                return new CompTimeValue(lhs.AsValueType<int>() < rhs.AsValueType<int>(), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() < rhs.AsValueType<int>(), primitives.Bool, analysisContext.ModuleContext);
             case '>':
-                return new CompTimeValue(lhs.AsValueType<int>() > rhs.AsValueType<int>(), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() > rhs.AsValueType<int>(), primitives.Bool, analysisContext.ModuleContext);
             case Tokens.LessThanOrEqual:
-                return new CompTimeValue(lhs.AsValueType<int>() <= rhs.AsValueType<int>(), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() <= rhs.AsValueType<int>(), primitives.Bool, analysisContext.ModuleContext);
             case Tokens.GreaterThanOrEqual:
-                return new CompTimeValue(lhs.AsValueType<int>() >= rhs.AsValueType<int>(), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<int>() >= rhs.AsValueType<int>(), primitives.Bool, analysisContext.ModuleContext);
             case Tokens.And:
-                return new CompTimeValue(lhs.AsValueType<bool>() && rhs.AsValueType<bool>(), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<bool>() && rhs.AsValueType<bool>(), primitives.Bool, analysisContext.ModuleContext);
             case Tokens.Or:
-                return new CompTimeValue(lhs.AsValueType<bool>() || rhs.AsValueType<bool>(), primitives.Bool);
+                return new CompTimeValue(lhs.AsValueType<bool>() || rhs.AsValueType<bool>(), primitives.Bool, analysisContext.ModuleContext);
         }
 
         return null;

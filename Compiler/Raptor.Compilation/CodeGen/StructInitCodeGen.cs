@@ -100,7 +100,7 @@ public class StructInitCodeGen : ICodeGen
             fields[field.Name] = compTime;
         }
 
-        return new CompTimeValue(fields, Type(analysisContext));
+        return new CompTimeValue(fields, Type(analysisContext), analysisContext.ModuleContext);
     }
 
     public bool Returns(Primitives primitives) => false;

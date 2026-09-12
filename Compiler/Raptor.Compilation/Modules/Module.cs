@@ -39,7 +39,8 @@ public class Module
         TypeRef type,
         AccessModifier access,
         BuildState buildState,
-        ModuleContext moduleContext)
+        bool fromLibrary,
+        string sourcePackage)
     {
         if (_globalVariables.TryGetValue(name, out GlobalVariable? preexisting))
         {
@@ -49,7 +50,7 @@ public class Module
             return preexisting;
         }
 
-        var glob = new GlobalVariable(name, type, access, moduleContext);
+        var glob = new GlobalVariable(name, type, access, fromLibrary, sourcePackage, Name);
         _globalVariables.Add(name, glob);
         return glob;
     }
@@ -470,10 +471,11 @@ public class Module
         IEnumerable<GenericStruct> exportedGenericStructs = _genericStructs.Values.Where(x => !x.FromLibrary);
         IEnumerable<CustomConstraint> exportedConstraints = _constraints.Values.Where(x => !x.FromLibrary);
         IEnumerable<GenericFunction> exportedGenericFunctions = _genericFunctions.Values.SelectMany(list => list).Where(x => !x.FromLibrary);
+        IEnumerable<GlobalVariable> exportedGlobalVariables = _globalVariables.Values.Where(x => !x.FromLibrary);
 
         if (!exportedStructs.Any() && !exportedFunctions.Any()
             && !exportedGenericStructs.Any() && !exportedGenericFunctions.Any()
-            && !exportedConstraints.Any())
+            && !exportedConstraints.Any() && !exportedGlobalVariables.Any())
         {
             return;
         }
@@ -508,6 +510,12 @@ public class Module
         foreach (GenericFunction genericFunc in exportedGenericFunctions)
         {
             genericFunc.Serialise(writer);
+        }
+
+        writer.WriteInt(exportedGlobalVariables.Count());
+        foreach(GlobalVariable glob in exportedGlobalVariables)
+        {
+            glob.Serialise(writer);
         }
     }
 
@@ -579,6 +587,13 @@ public class Module
         for (int i = 0; i < genericFuncCount; i++)
         {
             GenericFunction.Deserialise(reader, buildState, OutputType.Lib, module, moduleRegistry, packageName, compileOptions);
+        }
+
+        int globalVarCount = reader.ReadInt();
+        for (int i = 0; i < globalVarCount; i++)
+        {
+            GlobalVariable glob = GlobalVariable.Deserialise(reader, typeLookup, module.Name, moduleRegistry.Primitives);
+            module._globalVariables.Add(glob.Name, glob);
         }
 
         return module;
