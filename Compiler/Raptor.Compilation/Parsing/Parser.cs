@@ -1894,6 +1894,7 @@ public class Parser
 
     private ITopLevelExpr ParseGlobalVariable(AccessModifier accessModifier)
     {
+        BuildState buildState = _lexer.GetBuildState();
         string name = _lexer.Current().IdentifierStr();
         
         ValidateToken(_lexer.Next(), Tokens.Identifier);
@@ -1904,7 +1905,7 @@ public class Parser
 
         IExpr value = Parse(out bool _);
 
-        return new GlobalVariableExpr(name, type, accessModifier, value);
+        return new GlobalVariableExpr(name, type, accessModifier, value, buildState);
     }
 
     private IExpr ParseUnary(IExpr expr)

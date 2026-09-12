@@ -12,36 +12,41 @@ namespace Raptor.Compilation.Modules;
 [DebuggerDisplay("Name = {Name.Name}")]
 public class Module
 {
-    private readonly Dictionary<string, List<Function>> _functions;
-    private readonly Dictionary<string, List<GenericFunction>> _genericFunctions;
+    private readonly Dictionary<string, List<Function>> _functions = new();
+    private readonly Dictionary<string, List<GenericFunction>> _genericFunctions = new();
 
-    protected readonly Dictionary<string, Struct> _structs;
-    private readonly Dictionary<TypeRef, Struct> _structTypeLookup;
+    protected readonly Dictionary<string, Struct> _structs = new();
+    private readonly Dictionary<TypeRef, Struct> _structTypeLookup = new();
 
-    private readonly Dictionary<string, GenericStruct> _genericStructs;
-    private readonly Dictionary<string, CustomConstraint> _constraints;
+    private readonly Dictionary<string, GenericStruct> _genericStructs = new();
+    private readonly Dictionary<string, CustomConstraint> _constraints = new();
+
+    private readonly Dictionary<string, GlobalVariable> _globalVariables = new();
 
     public Module(ModuleName name)
     {
         Name = name;
-        Declared = false;
-        UsingLocations = new List<BuildState>();
-
-        _functions = new Dictionary<string, List<Function>>();
-        _genericFunctions = new Dictionary<string, List<GenericFunction>>();
-
-        _structs = new Dictionary<string, Struct>();
-        _structTypeLookup = new Dictionary<TypeRef, Struct>();
-
-        _genericStructs = new Dictionary<string, GenericStruct>();
-        _constraints = new Dictionary<string, CustomConstraint>();
     }
 
     public ModuleName Name { get; }
 
-    public bool Declared { get; set; }
+    public bool Declared { get; set; } = false;
 
-    public List<BuildState> UsingLocations { get; }
+    public List<BuildState> UsingLocations { get; } = new List<BuildState>();
+
+    public GlobalVariable AddGlobalVariable(string name, TypeRef type, AccessModifier access, BuildState buildState)
+    {
+        if (_globalVariables.ContainsKey(name))
+        {
+            buildState.Add(
+                LogRepo.DuplicateFunction,
+                $"A global variable with the name '{name}' already exists in the module '{Name.Name}'");
+        }
+
+        var glob = new GlobalVariable(name, type, access);
+        _globalVariables.Add(name, glob);
+        return glob;
+    }
 
     public Function RegisterFunction(
         string name,

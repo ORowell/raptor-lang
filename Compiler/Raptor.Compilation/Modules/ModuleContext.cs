@@ -94,6 +94,11 @@ public class ModuleContext
         UsingNames.Add(module.Name.Name);
     }
 
+    public GlobalVariable AddGlobalVariable(string name, TypeRef type, AccessModifier access, BuildState buildState)
+    {
+        return Module.AddGlobalVariable(name, type, access, buildState);
+    }
+
     public Function RegisterFunction(
         string name,
         TypeRef returnType,

@@ -16,7 +16,7 @@ public class LogRepo
     public const string ExprAtWrongLevel = "RAP102";
     public const string UnexpectedExpression = "RAP103";
 
-    // 2xx - Functions/Structs
+    // 2xx - Top level
     public const string UnknownType = "RAP200";
     public const string UnknownFunction = "RAP201";
     public const string UnknownConstraint = "RAP202";
