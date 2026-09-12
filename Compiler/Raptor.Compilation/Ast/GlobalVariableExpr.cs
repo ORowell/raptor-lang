@@ -33,6 +33,11 @@ namespace Raptor.Compilation.Ast
         public ICodeGen Analyse(AnalysisContext context, bool forStore)
         {
             TypeRef type = _type.ToType(context.ModuleContext, context.GenericLookup);
+            if(type.Mut)
+            {
+                _buildState.Add(LogRepo.InvalidGlobalVariable, "Global variables cannot be mutable.");
+                return new NoCodeGen(type);
+            }
 
             ICodeGen init = _init.Analyse(context, false);
 
