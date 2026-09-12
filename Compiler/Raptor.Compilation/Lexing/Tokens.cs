@@ -245,6 +245,8 @@ public static class Tokens
                 return "var";
             case Defer:
                 return "defer";
+            case MetaCompileFlag:
+                return "#compileFlag";
             default:
                 return ((char)tok).ToString();
         }
