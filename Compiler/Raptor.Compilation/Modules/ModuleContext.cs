@@ -5,6 +5,7 @@ using Raptor.Compilation.Lexing;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Parsing;
 using System.Data;
+using System.Xml.Linq;
 
 namespace Raptor.Compilation.Modules;
 
@@ -264,21 +265,25 @@ public class ModuleContext
         return withoutContext;
     }
 
-    public Function[] GetFunctions(string functionName)
+    public Function[] GetFunctions(string name, string callingPackage)
     {
         var funcs = new List<IFunction>();
 
-        funcs.AddRange(Module.GetFunctions(functionName, null));
+        funcs.AddRange(Module.GetFunctions(name, null));
 
         foreach(Module used in _usings)
         {
-            funcs.AddRange(used.GetFunctions(functionName, null));
+            funcs.AddRange(
+                used.GetFunctions(name, null)
+                    .Where(x => x.Access == AccessModifier.Export
+                        || (x.Access == AccessModifier.Public && x.SourcePackage == callingPackage)
+                        || name == Modules.BaseModule.SliceFromPtrFuncName || name == Modules.BaseModule.SliceLengthFuncName));
         }
 
         return funcs.Where(x => x is Function).Select(x => (Function)x).ToArray();
     }
 
-    public GlobalVariable[] GetGlobalVariable(string name)
+    public GlobalVariable[] GetGlobalVariable(string name, string callingPackage)
     {
         var globalVariables = new List<GlobalVariable>();
 
@@ -291,7 +296,8 @@ public class ModuleContext
         foreach (var @using in _usings)
         {
             GlobalVariable? usingGlobal = @using.GetGlobalVariable(name);
-            if (usingGlobal != null)
+            if (usingGlobal != null
+                && (usingGlobal.Access == AccessModifier.Export|| (usingGlobal.Access == AccessModifier.Public && usingGlobal.SourcePackage == callingPackage)))
             {
                 globalVariables.Add(usingGlobal);
             }

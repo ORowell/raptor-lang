@@ -47,11 +47,11 @@ public class IdentifierLookupExpr : IExpr
             return new NoCodeGen(context.Primitives.Void);
         }
 
-        Function[] functions = context.ModuleContext.GetFunctions(_name)
+        Function[] functions = context.ModuleContext.GetFunctions(_name, context.GenericLookup.SourcePackage)
             .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || x.ModuleName.Matches(context.ModuleContext.ModuleName()))
             .ToArray();
 
-        GlobalVariable[] globalVariables = context.ModuleContext.GetGlobalVariable(_name)
+        GlobalVariable[] globalVariables = context.ModuleContext.GetGlobalVariable(_name, context.GenericLookup.SourcePackage)
             .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || x.ModuleName.Matches(context.ModuleContext.ModuleName()))
             .ToArray();
 
