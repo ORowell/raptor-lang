@@ -298,6 +298,10 @@ public static class Compiler
         foreach (IncludedLibrary library in libraries)
         {
             logger.Log($"Loading library '{library.Name}'");
+            if(library.Source != LibrarySource.Raptor)
+            {
+                continue;
+            }
 
             string manifest = $"{library.Name}.raptormanifest";
 
@@ -353,7 +357,10 @@ public static class Compiler
                 reader.ReadInt(),
                 reader.ReadString());
 
-            dependencies.Add(new IncludedLibrary(dependencyName, dependencyMinimumVersion, dependencyMaximumVersion));
+            LibrarySource source = (LibrarySource)reader.ReadInt();
+
+            dependencies.Add(
+                new IncludedLibrary(dependencyName, dependencyMinimumVersion, dependencyMaximumVersion, source));
         }
 
         return new LoadingLibrary(libraryName, applicationVersion, dependencies.ToArray(), reader);

@@ -180,6 +180,8 @@ public class ModuleRegistry
             writer.WriteInt(lib.MaximumVersion.Minor);
             writer.WriteInt(lib.MaximumVersion.Patch);
             writer.WriteString(lib.MaximumVersion.Description);
+
+            writer.WriteInt((int)lib.Source);
         }
 
         Struct[] exportedStructs = _modules.Values.SelectMany(x => x.GetAllExportedStructs()).ToArray();

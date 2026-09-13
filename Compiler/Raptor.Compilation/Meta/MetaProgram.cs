@@ -61,7 +61,8 @@ public static class MetaProgram
                 new IncludedLibrary(
                     "internals",
                     ApplicationVersion.Min,
-                    ApplicationVersion.Max)).
+                    ApplicationVersion.Max,
+                    LibrarySource.Raptor)).
             ToArray();
 
         var allFlags = new Dictionary<string, string>

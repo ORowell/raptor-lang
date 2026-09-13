@@ -1,5 +1,6 @@
 using Raptor.Compilation;
 using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.Meta;
 
 namespace Raptor.Tests.Libraries;
 
@@ -227,7 +228,8 @@ public class LibraryTests
             var baseLibDependency = new IncludedLibrary(
                 "baseLib",
                 new ApplicationVersion(1, 0, 0, string.Empty),
-                new ApplicationVersion(1, 99, 99, string.Empty));
+                new ApplicationVersion(1, 99, 99, string.Empty),
+                LibrarySource.Raptor);
 
             BuildLog[] middleLibLogs = TestRunner.Compile(
                 [FullPath(dir, "MiddleLib.raptor")],

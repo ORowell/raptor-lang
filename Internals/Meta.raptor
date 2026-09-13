@@ -42,6 +42,13 @@ export struct IncludedLibrary
 	get name string;
 	get minimumVersion ProjectVersion;
 	get maximumVersion ProjectVersion;
+	get source LibrarySource;
+}
+
+export enum LibrarySource
+{
+	Raptor = 0,
+	C = 1,
 }
 
 // If you're updating this, you also need to update the C# to match

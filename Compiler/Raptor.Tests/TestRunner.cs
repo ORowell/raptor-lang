@@ -1,5 +1,6 @@
 ﻿using Raptor.Compilation;
 using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.Meta;
 using System.Diagnostics;
 
 namespace Raptor.Tests;
@@ -24,7 +25,9 @@ public static class TestRunner
                 libraries: libraries,
                 logger: logger,
                 isMetaProgram: isMetaProgram,
-                includedLibraries: includeStandardLibrary ? [new IncludedLibrary("Raptor", ApplicationVersion.Min, ApplicationVersion.Max)] : null);
+                includedLibraries: includeStandardLibrary
+                    ? [new IncludedLibrary("Raptor", ApplicationVersion.Min, ApplicationVersion.Max, LibrarySource.Raptor)]
+                    : null);
 
             var errors = buildLogs.Where(x => x.LogType == BuildLogLevel.Error);
             Assert.AreEqual(
@@ -83,14 +86,16 @@ public static class TestRunner
         logger ??= new StoreLogger();
 
         var libs = new List<IncludedLibrary>();
-        libs.Add(new IncludedLibrary("internals", ApplicationVersion.Min, ApplicationVersion.Max));
+        libs.Add(new IncludedLibrary("internals", ApplicationVersion.Min, ApplicationVersion.Max, LibrarySource.Raptor));
         if (includedLibraries != null)
         {
             libs.AddRange(includedLibraries);
         }
         else if (libraries != null)
         {
-            libs.AddRange(libraries.Select(x => new IncludedLibrary(x, ApplicationVersion.Min, ApplicationVersion.Max)));
+            libs.AddRange(
+                libraries.Select(
+                    x => new IncludedLibrary(x, ApplicationVersion.Min, ApplicationVersion.Max, LibrarySource.Raptor)));
         }
 
         // TODO: disabling for now for speed of running tests, but probably worth re-enabling later

@@ -1,51 +1,18 @@
-﻿namespace Raptor.Compilation;
+﻿using Raptor.Compilation.Meta;
 
-public class CompileOptions
-{
-    public CompileOptions(
-        string[] files,
-        OptimisationLevel optimisationLevel,
-        OutputType outputType,
-        IncludedLibrary[] libraries,
-        string name,
-        ApplicationVersion version,
-        bool debugSymbols,
-        bool unsafeExtern,
-        bool isMetaProgram,
-        Dictionary<string, string> allFlags)
-    {
-        Files = files;
-        OptimisationLevel = optimisationLevel;
-        OutputType = outputType;
-        Libraries = libraries;
-        Name = name;
-        Version = version;
-        DebugSymbols = debugSymbols;
-        UnsafeExtern = unsafeExtern;
-        IsMetaProgram = isMetaProgram;
-        AllFlags = allFlags;
-    }
+namespace Raptor.Compilation;
 
-    public string[] Files { get; }
-
-    public OptimisationLevel OptimisationLevel { get; }
-
-    public OutputType OutputType { get; }
-
-    public IncludedLibrary[] Libraries { get; }
-
-    public string Name { get; }
-
-    public ApplicationVersion Version { get; }
-
-    public bool DebugSymbols { get; }
-
-    public bool UnsafeExtern { get; }
-
-    public bool IsMetaProgram { get; }
-
-    public Dictionary<string, string> AllFlags { get; }
-}
+public record CompileOptions(
+    string[] Files,
+    OptimisationLevel OptimisationLevel,
+    OutputType OutputType,
+    IncludedLibrary[] Libraries,
+    string Name,
+    ApplicationVersion Version,
+    bool DebugSymbols,
+    bool UnsafeExtern,
+    bool IsMetaProgram,
+    Dictionary<string, string> AllFlags);
 
 public enum OptimisationLevel
 {
@@ -61,21 +28,11 @@ public enum OutputType
     Lib = 1,
 }
 
-public class IncludedLibrary
-{
-    public IncludedLibrary(string name, ApplicationVersion minimumVersion, ApplicationVersion maximumVersion)
-    {
-        Name = name;
-        MinimumVersion = minimumVersion;
-        MaximumVersion = maximumVersion;
-    }
-
-    public string Name { get; }
-
-    public ApplicationVersion MinimumVersion { get; }
-
-    public ApplicationVersion MaximumVersion { get; }
-}
+public record IncludedLibrary(
+    string Name,
+    ApplicationVersion MinimumVersion,
+    ApplicationVersion MaximumVersion,
+    LibrarySource Source);
 
 public class ApplicationVersion
 {

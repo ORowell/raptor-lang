@@ -12,7 +12,9 @@ fn GetProject(flags CompileFlags*) Project*
     Add!<string>(&files, "Test.raptor");
     Add!<string>(&files, "Test2.raptor");
     
-    Add!<IncludedLibrary>(&libs, IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion() });
+    Add!<IncludedLibrary>(
+        &libs,
+        IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion(), source: LibrarySource::Raptor });
 
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
     Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "5" });

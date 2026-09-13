@@ -8,7 +8,9 @@ fn GetProject(flags CompileFlags*) Project*
     libs var mut = List!<IncludedLibrary>();
 
     Add!<string>(&files, Clone("../../../../Raptor.Tests/MetaProgram/Scripts/FromLibrary/Exe.raptor"));
-    Add!<IncludedLibrary>(&libs, IncludedLibrary { name: Clone("metaLib"), minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion() });
+    Add!<IncludedLibrary>(
+        &libs,
+        IncludedLibrary { name: Clone("metaLib"), minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion(), source: LibrarySource::Raptor });
     
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 

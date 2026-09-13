@@ -56,13 +56,22 @@ public struct RaptorIncludedLibrary
 
     public RaptorProjectVersion MaximumVersion;
 
+    public LibrarySource Source;
+
     public IncludedLibrary ToIncludedLibrary()
     {
         return new IncludedLibrary(
             Name.ToString(),
             MinimumVersion.ToApplicationVersion(),
-            MaximumVersion.ToApplicationVersion());
+            MaximumVersion.ToApplicationVersion(),
+            Source);
     }
+}
+
+public enum LibrarySource
+{
+    Raptor = 0,
+    C = 1,
 }
 
 public unsafe struct RaptorIncludedLibraryHeapArray

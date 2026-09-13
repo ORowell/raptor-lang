@@ -1,5 +1,6 @@
 ﻿using Raptor.Compilation;
 using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.Meta;
 using System.Diagnostics;
 
 namespace Raptor.Console;
@@ -73,7 +74,8 @@ internal class Program
         var libraries = new List<IncludedLibrary>();
         if(withInternals)
         {
-            libraries.Add(new IncludedLibrary("internals", ApplicationVersion.Min, ApplicationVersion.Max));
+            libraries.Add(
+                new IncludedLibrary("internals", ApplicationVersion.Min, ApplicationVersion.Max, LibrarySource.Raptor));
         }
 
         if (outputType == OutputType.Exe)
