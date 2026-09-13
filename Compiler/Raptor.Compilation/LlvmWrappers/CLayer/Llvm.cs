@@ -137,6 +137,9 @@ public class Llvm
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmStructCreateNamed", ExactSpelling = true)]
     public static unsafe extern LlvmTypeRef StructCreateNamed(LlvmContextRef context, sbyte* name);
 
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmStructCreateAnonymous", ExactSpelling = true)]
+    public static unsafe extern LlvmTypeRef LlvmStructCreateAnonymous(LlvmContextRef context, LlvmTypeRef* elements, uint elementsLength);
+
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmConstNamedStruct", ExactSpelling = true)]
     public static unsafe extern LlvmValueRef ConstNamedStruct(LlvmTypeRef type, LlvmValueRef* elements, uint elementsLength);
 

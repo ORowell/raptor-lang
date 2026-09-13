@@ -18,7 +18,7 @@ namespace Raptor.Compilation.CodeGen
         public ValueRef CodeGen(CodeGenContext context)
         {
             // Just make sure it's generated at least once
-            _global.ToLlvm(context.LlvmInfo);
+            _global.ToLlvm(context.LlvmInfo, context.ModuleContext);
 
             return ValueRef.ConstBool(false, context.LlvmInfo);
         }

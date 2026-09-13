@@ -306,6 +306,26 @@ public class TypeRef
             null);
     }
 
+    public static unsafe TypeRef ImmediateAnonymousStruct(LlvmInfo llvmInfo, TypeRef[] elements, ModuleName moduleName)
+    {
+        LlvmTypeRef[] fieldTypes = elements.Select(x => x.ToLlvm(llvmInfo)).ToArray();
+
+        fixed (LlvmTypeRef* fields = fieldTypes)
+        {
+            LlvmTypeRef result = Llvm.LlvmStructCreateAnonymous(llvmInfo.Context, fields, (uint)fieldTypes.Length);
+            return new TypeRef(
+                Guid.NewGuid().ToString(),
+                new ModuleName(string.Empty),
+                TypeVariety.Struct,
+                null,
+                null,
+                null,
+                false,
+                new List<StructField>(),
+                new LlvmTypeRefWrapper() { Llvm = result });
+        }
+    }
+
     public ValueRef CreatePhi(IrBuilder builder, string label)
     {
         return new ValueRef(builder.CreatePhi(ToLlvm(builder.LlvmInfo), label), this);

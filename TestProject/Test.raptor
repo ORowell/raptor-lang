@@ -1,11 +1,13 @@
 module Main;
 
+using Raptor.Math;
+
 extern printf(str i8*, ...);
 
 a i32 = 5;
 b f32 = 6.53;
 c bool = true;
-d Vec2 = Vec2 { x: 5, y: 10 };
+d Vec2 = Vec2 { x: 5.0, y: 10.0 };
 
 fn Main()
 {
@@ -13,12 +15,7 @@ fn Main()
 	{
 		printf(CStr("%d\n"), a);
 		printf(CStr("%f\n"), b as f64);
-		printf(CStr("%d, %d\n"), d.x, d.y);
+		printf(CStr("%f, %f\n"), d.x as f64, d.y as f64);
+		printf(CStr("%f\n"), Pi as f64);
 	}
-}
-
-struct Vec2
-{
-	x i32;
-	y i32;
 }

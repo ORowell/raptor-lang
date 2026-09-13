@@ -17,12 +17,12 @@ namespace Raptor.Compilation.Ast
 
         public ValueRef CodeGen(CodeGenContext context)
         {
-            return _global.ToLlvm(context.LlvmInfo).Load(context.Builder);
+            return _global.ToLlvm(context.LlvmInfo, context.ModuleContext).Load(context.Builder);
         }
 
         public ValueRef? GetAddress(CodeGenContext context)
         {
-            return _global.ToLlvm(context.LlvmInfo);
+            return _global.ToLlvm(context.LlvmInfo, context.ModuleContext);
         }
 
         public TypeRef Type(AnalysisContext context) => _global.Type;

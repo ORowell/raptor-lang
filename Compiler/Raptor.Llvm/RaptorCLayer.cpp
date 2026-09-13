@@ -262,6 +262,16 @@ extern "C"
 		return StructType::create(*context, StringRef(name));
 	}
 
+	RAPTOR_C_LAYER_API StructType* LlvmStructCreateAnonymous(LLVMContext* context, Type** elements, unsigned int elementsLength)
+	{
+		std::vector<Type*> vec;
+		for (unsigned int i = 0; i < elementsLength; i++)
+		{
+			vec.push_back(elements[i]);
+		}
+		return StructType::get(*context, vec);
+	}
+
 	RAPTOR_C_LAYER_API Constant* LlvmConstNamedStruct(StructType* type, Constant** elements, unsigned int elementsLength)
 	{
 		SmallVector<Constant*> elementVec;
