@@ -1796,7 +1796,9 @@ fn GetProject(flags CompileFlags*) Project*
     Add!<string>(&files, "Main.raptor");
     
     // Add the standard library
-    Add!<IncludedLibrary>(&libs, IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion() });
+    Add!<IncludedLibrary>(
+      &libs,
+      IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion(), source: LibrarySource::Raptor });
     
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
