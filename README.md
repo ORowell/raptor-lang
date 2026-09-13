@@ -210,6 +210,13 @@ fn Main()
 }
 ```
 
+### Global Variables
+You can declare a global variable, which will automatically be in scope in all functions with access to that [module](#modules). Local variables take precedence of global variables.
+
+Global variables must be [immutable](#mutability).
+
+Global variables must be known at compile time.
+
 ## Pointers
 Pointers are simply memory addresses. These are denoted in Raptor like:
 ```
