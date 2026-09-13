@@ -15,9 +15,11 @@ fn GetProject(flags CompileFlags*) Project*
     Add!<IncludedLibrary>(
         &libs,
         IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion(), source: LibrarySource::Raptor });
+    Add!<IncludedLibrary>(
+        &libs,
+        IncludedLibrary { name: "TestCLibrary", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion(), source: LibrarySource::C });
 
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
-    Add!<AdditionalCompileFlag>(&additionalCompileFlags, AdditionalCompileFlag { name: "MyCustomFlag", value: "5" });
 
     return Make!<Project>(Project
     {

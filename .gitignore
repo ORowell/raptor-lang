@@ -412,3 +412,4 @@ obj/
 !Raptor.raptormanifest
 !LLVM-C.dll
 !Raptor.Llvm.dll
+!TestCLibrary.lib

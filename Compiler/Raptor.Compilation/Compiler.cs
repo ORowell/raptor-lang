@@ -715,7 +715,7 @@ public static class Compiler
         string librariesArgs = string.Empty;
         for (int i = 0; i < libraries.Length; i++)
         {
-            string libFolder = GetLibraryDirectory($"{libraries[i].Name}.raptormanifest")
+            string libFolder = GetLibraryDirectory($"{libraries[i].Name}.lib")
                 ?? throw new CompilerException($"Library directory for {libraries[i].Name} not found.");
 
             librariesArgs += $"{Path.Combine(libFolder, $"{libraries[i].Name}.lib")} ";
@@ -728,7 +728,7 @@ public static class Compiler
         if (compileOptions.OutputType == OutputType.Exe)
         {
             linker = "lld-link";
-            args = $"\"obj\\{outputName}.obj\" {librariesArgs} -defaultlib:libcmt -out:\"bin\\{outputName}.exe\"";
+            args = $"\"obj\\{outputName}.obj\" {librariesArgs} -defaultlib:libcmt -defaultlib:libvcruntime -defaultlib:libucrt -out:\"bin\\{outputName}.exe\"";
             if(compileOptions.DebugSymbols)
             {
                 args += " /DEBUG";

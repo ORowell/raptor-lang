@@ -12,6 +12,12 @@ public class MetaProgramTests
     }
 
     [Test]
+    public void CLibrary()
+    {
+        TestRunner.TestResult([FullPath("CLibrary/Meta.raptor")], "243\n", isMetaProgram: true);
+    }
+
+    [Test]
     public void MetaProgramFileSystem()
     {
         const string fileName = "MetaTestFile.something";

@@ -1,21 +1,9 @@
 module Main;
 
-using Raptor.Math;
-
 extern printf(str i8*, ...);
-
-a i32 = 5;
-b f32 = 6.53;
-c bool = true;
-d Vec2 = Vec2 { x: 5.0, y: 10.0 };
+extern raiseToFifthPower(a i32) i32;
 
 fn Main()
 {
-	if(c)
-	{
-		printf(CStr("%d\n"), a);
-		printf(CStr("%f\n"), b as f64);
-		printf(CStr("%f, %f\n"), d.x as f64, d.y as f64);
-		printf(CStr("%f\n"), Pi as f64);
-	}
+	printf(CStr("%d\n"), raiseToFifthPower(3));
 }

@@ -48,4 +48,10 @@
     <Folder Include="StandardLibrary\Scripts\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="TestCLibrary.lib">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
