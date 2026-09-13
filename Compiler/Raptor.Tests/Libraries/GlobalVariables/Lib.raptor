@@ -1,0 +1,12 @@
+module testLib;
+
+export a i32 = 5;
+export b f32 = 6.53;
+export c bool = true;
+export d Test = Test { x: 5, y: 10 };
+
+export struct Test
+{
+	pub x i32;
+	pub y i32;
+}

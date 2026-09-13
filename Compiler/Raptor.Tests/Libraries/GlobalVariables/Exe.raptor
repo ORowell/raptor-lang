@@ -1,0 +1,15 @@
+module Main;
+
+using testLib;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	if(c)
+	{
+		printf(CStr("%d\n"), a);
+		printf(CStr("%f\n"), b as f64);
+		printf(CStr("%d, %d\n"), d.x, d.y);
+	}
+}

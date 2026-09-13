@@ -1,0 +1,9 @@
+module testLib;
+
+export d Test = Test { x: 5, y: 10 };
+
+struct Test
+{
+	pub x i32;
+	pub y i32;
+}

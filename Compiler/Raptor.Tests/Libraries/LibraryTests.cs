@@ -34,6 +34,7 @@ public class LibraryTests
     [TestCase("VarargsFunction", "1\n2\n3\n")]
     [TestCase("GenericFunctionVarargs", "Count: 3 \nDone\n")]
     [TestCase("ExportedGenericFunctionAccessPrivate", "Print: 42\nGeneric\nPrint i32: 43\n")]
+    [TestCase("GlobalVariables", "5\n6.530000\n5, 10\n")]
     public void TestResult(string folderName, string result)
     {
         string libFile = FullPath(folderName, "Lib.raptor");
@@ -70,6 +71,7 @@ public class LibraryTests
     [TestCase("GenericStructOtherModuleConstraintNotMet", LogRepo.InvalidGenericArgument)]
     [TestCase("GenericEnumOtherModuleConstraintNotMet", LogRepo.InvalidGenericArgument)]
     [TestCase("GenericFunctionOtherModuleConstraintNotMet", LogRepo.InvalidGenericArgument)]
+    [TestCase("GlobalVariablesNotExported", LogRepo.UnknownVariableOrFunction)]
     public void TestExeErrors(string folderName, params string[] errors)
     {
         string libFile = FullPath(folderName, "Lib.raptor");
@@ -99,6 +101,7 @@ public class LibraryTests
     [TestCase("ArgumentTypeNotExported", LogRepo.ExportedFunctionRequiresExportedTypes)]
     [TestCase("ArgumentTypeNotExportedPointer", LogRepo.ExportedFunctionRequiresExportedTypes)]
     [TestCase("ModuleNameDoesNotMatchLibraryName", LogRepo.InvalidModuleName)]
+    [TestCase("GlobalVariableTypeNotExported", LogRepo.ExportedGlobalVariableRequiresExportedType)]
     public void TestLibErrors(string folderName, params string[] errors)
     {
         string libFile = FullPath(folderName, "Lib.raptor");
