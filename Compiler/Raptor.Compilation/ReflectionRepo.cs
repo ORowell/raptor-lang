@@ -99,9 +99,13 @@ public class ReflectionRepo
         BuildState buildState,
         StringRepo stringRepo)
     {
-        // Minus 4 for the enum value itself
-        int paddedVariantSize = (int)typeKindEnum.Size - 4;
-        TypeRef fullPaddingType = moduleContext.I8.ArrayType(paddedVariantSize);
+        TypeRef fullPaddingType = typeKindEnum.Fields[1].Type;
+
+        // The padding is done in i64s, so the total size is the length of the array * 8 bytes.
+        // This is to ensure that the variant data is aligned to 8 bytes, which is a common alignment requirement for many architectures.
+        TypeArrayDetails arrayDetails = fullPaddingType.ArrayDetails()
+            ?? throw new CompilerException("Missing array details for reflection");
+        int paddedVariantSize = arrayDetails.Count * 8;
 
         TypeKind typeKind;
         ValueRef variantData;
@@ -177,8 +181,7 @@ public class ReflectionRepo
 
         return ValueRef.ConstAnonymousStruct(
             [ValueRef.ConstI32((int)typeKind, builder.LlvmInfo), variantData],
-            builder.LlvmInfo,
-            packed: true);
+            builder.LlvmInfo);
     }
 
     private ValueRef ConstStructForSliceOrPointerVariant(
@@ -321,7 +324,7 @@ public class ReflectionRepo
 
     private ValueRef Padding(int paddedVariantSize, int actualVariantSize, IrBuilder builder)
     {
-        return builder.LlvmInfo.Primitives.I8.ArrayType(paddedVariantSize - actualVariantSize)
+        return builder.LlvmInfo.Primitives.I64.ArrayType((paddedVariantSize - actualVariantSize) / 8)
             .ConstArrayZero(builder.LlvmInfo);
     }
 

@@ -12,7 +12,7 @@ public class ReflectionTests
     [TestCase("ReflectPointer", "i32*\n\ni32*\n2\n8\n8\ntrue\ni32\n\ni32\n2\n3\n4\ntrue\nfalse\n")]
     [TestCase("ReflectMutPointer", "i32*\n\ni32*\n2\n8\n8\ntrue\ni32\n\ni32\n2\n3\n4\ntrue\ntrue\n")]
     [TestCase("ReflectStruct", "Foo\nMain\nMain.Foo\n0\n9\n16\nfalse\n2\nx\ni32\n\ni32\n2\n3\n4\ntrue\n0\ny\ni64\n\ni64\n2\n4\n8\ntrue\n2\n")]
-    [TestCase("ReflectEnum", "Bar\nMain\nMain.Bar\n0\n10\n8\nfalse\n3\nOne\n5\n0\nTwo\n10\n1\nval\ni32\n\ni32\n2\n3\n4\ntrue\n2\nThree\n15\n0\n")]
+    [TestCase("ReflectEnum", "Bar\nMain\nMain.Bar\n0\n10\n16\nfalse\n3\nOne\n5\n0\nTwo\n10\n1\nval\ni32\n\ni32\n2\n3\n4\ntrue\n2\nThree\n15\n0\n")]
     [TestCase("ReflectArray", "internal-array-3$1$0_3i32\n\ninternal-array-3$1$0_3i32\n3\n11\n12\ntrue\ni32\n\ni32\n2\n3\n4\ntrue\n3\nfalse\n")]
     [TestCase("ReflectSlice", "i32[]\n\ni32[]\n2\n12\n16\ntrue\ni32\n\ni32\n2\n3\n4\ntrue\nfalse\n")]
     [TestCase("ReflectMutSlice", "i32[]\n\ni32[]\n2\n12\n16\ntrue\ni32\n\ni32\n2\n3\n4\ntrue\ntrue\n")]

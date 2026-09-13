@@ -118,36 +118,11 @@ public class Struct
 
         _calculatingSize = true;
 
-        if (StructType == StructType.Enum)
+        if (!FromLibrary)
         {
-            Struct? largestVariant = null;
-            foreach (KeyValuePair<string, EnumVariant> pair in EnumItems)
+            if (StructType == StructType.Enum)
             {
-                string className = GetVariantTypeName(Name, pair.Key);
-                Struct? variantStruct = _module.GetStruct(className, null, new ModuleContext(
-                    _module,
-                    moduleRegistry,
-                    new ConstraintProvider()));
-                if (variantStruct == null)
-                {
-                    continue;
-                }
-
-                variantStruct.FinaliseTypeSize(llvmInfo, buildState, allTypes, moduleRegistry);
-
-                if (largestVariant == null || variantStruct._size > largestVariant._size)
-                {
-                    largestVariant = variantStruct;
-                }
-            }
-
-            if (largestVariant != null)
-            {
-                ulong largestVariantSize = largestVariant.Size;
-                var newStructField = new StructField("@@data", llvmInfo.Primitives.I8.ArrayType((int)largestVariantSize), AccessModifier.Public);
-                AddFields([..Fields, newStructField]);
-                Type.AddStructFields([newStructField]);
-
+                Struct? largestVariant = null;
                 foreach (KeyValuePair<string, EnumVariant> pair in EnumItems)
                 {
                     string className = GetVariantTypeName(Name, pair.Key);
@@ -160,29 +135,60 @@ public class Struct
                         continue;
                     }
 
-                    var paddingField = new StructField(
-                        "@@padding",
-                        llvmInfo.Primitives.I8.ArrayType((int)(largestVariantSize - variantStruct.Size)),
-                        AccessModifier.Public);
+                    variantStruct.FinaliseTypeSize(llvmInfo, buildState, allTypes, moduleRegistry);
 
-                    // Only add to LLVM struct, as adding to the Struct would cause issues with extracts and libraries
-                    variantStruct.Type.AddStructFieldsWithLlvmSet([paddingField], llvmInfo);
+                    if (largestVariant == null || variantStruct._size > largestVariant._size)
+                    {
+                        largestVariant = variantStruct;
+                    }
+                }
+
+                if (largestVariant != null)
+                {
+                    ulong largestVariantSize = largestVariant.Size;
+                    var newStructField = new StructField(
+                        "@@data",
+                        llvmInfo.Primitives.I64.ArrayType((int)(largestVariantSize / 8) + (int)(largestVariantSize % 8 == 0 ? 0 : 1)),
+                        AccessModifier.Public);
+                    AddFields([.. Fields, newStructField]);
+                    Type.AddStructFields([newStructField]);
+
+                    foreach (KeyValuePair<string, EnumVariant> pair in EnumItems)
+                    {
+                        string className = GetVariantTypeName(Name, pair.Key);
+                        Struct? variantStruct = _module.GetStruct(className, null, new ModuleContext(
+                            _module,
+                            moduleRegistry,
+                            new ConstraintProvider()));
+                        if (variantStruct == null)
+                        {
+                            continue;
+                        }
+
+                        var paddingField = new StructField(
+                            "@@padding",
+                            llvmInfo.Primitives.I64.ArrayType((int)((largestVariantSize - variantStruct.Size) / 8)),
+                            AccessModifier.Public);
+
+                        // Only add to LLVM struct, as adding to the Struct would cause issues with extracts and libraries
+                        variantStruct.Type.AddStructFieldsWithLlvmSet([paddingField], llvmInfo);
+                    }
                 }
             }
-        }
-        else if (StructType == StructType.Struct)
-        {
-            foreach (StructField field in Fields)
+            else if (StructType == StructType.Struct)
             {
-                if(!allTypes.TryGetValue(field.Type, out Struct? s))
+                foreach (StructField field in Fields)
                 {
-                    continue;
-                }
+                    if (!allTypes.TryGetValue(field.Type, out Struct? s))
+                    {
+                        continue;
+                    }
 
-                s.FinaliseTypeSize(llvmInfo, buildState, allTypes, moduleRegistry);
-                if (s._size == null)
-                {
-                    throw new CompilerException("Class size was null after the type was finalised.");
+                    s.FinaliseTypeSize(llvmInfo, buildState, allTypes, moduleRegistry);
+                    if (s._size == null)
+                    {
+                        throw new CompilerException("Class size was null after the type was finalised.");
+                    }
                 }
             }
         }
