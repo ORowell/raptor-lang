@@ -1,0 +1,61 @@
+module Main;
+
+extern printf(str i8*, param i32);
+extern malloc(size i32) i8 mut*;
+extern free(ptr i8*);
+
+struct State
+{
+	allocCount i32;
+}
+
+fn CustomAlloc(action AllocatorAction, state State mut*, numberOfBytes i32, toFree i8*) i8 mut*
+{
+	switch(action)
+	{
+		case .Alloc:
+			state.allocCount = state.allocCount + 1;
+			printf(CStr("alloc called\n"), 0);
+			return malloc(numberOfBytes);
+		case .Free:
+			free(toFree);
+			fake i8 mut = 0 as i8;
+			return &fake;
+		case .FreeAll:
+			// Invalid. Should not be used - the arena frees allocations individually.
+			fake i8 mut = 0 as i8;
+			return &fake;
+	}
+}
+
+fn MakeContext(s State mut*) Context
+{
+	return Context
+	{
+		applicationName: context.applicationName,
+		applicationVersion: context.applicationVersion,
+		panicHandler: context.panicHandler,
+		globalAllocator: context.globalAllocator,
+		// The custom allocator here backs the arena's own buffer/state allocations,
+		// not every individual allocation made through the temp allocator.
+		tempAllocator: GetDefaultTempAllocator(Allocator!<State>(s, CustomAlloc))
+	};
+}
+
+fn Main()
+{
+	s State mut = State { allocCount: 0 };
+
+	using MakeContext(&s)
+	{
+		// Building the arena allocates its buffer and state via the custom allocator
+		printf(CStr("alloc count: %d\n"), s.allocCount);
+
+		// Small allocations are served from the arena's own buffer, so the custom
+		// allocator should not be called again
+		ptr i32 mut* = Alloc!<i32>(context.tempAllocator);
+		*ptr = 42;
+		printf(CStr("%d\n"), *ptr);
+		printf(CStr("alloc count: %d\n"), s.allocCount);
+	}
+}

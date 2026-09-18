@@ -1,0 +1,65 @@
+module Main;
+
+extern printf(str i8*, param i32);
+extern malloc(size i32) i8 mut*;
+extern free(ptr i8*);
+
+struct State
+{
+	allocCount i32;
+	freeCount i32;
+}
+
+fn CustomAlloc(action AllocatorAction, state State mut*, numberOfBytes i32, toFree i8*) i8 mut*
+{
+	switch(action)
+	{
+		case .Alloc:
+			state.allocCount = state.allocCount + 1;
+			printf(CStr("alloc called\n"), 0);
+			return malloc(numberOfBytes);
+		case .Free:
+			state.freeCount = state.freeCount + 1;
+			printf(CStr("free called\n"), 0);
+			free(toFree);
+			fake i8 mut = 0 as i8;
+			return &fake;
+		case .FreeAll:
+			// Invalid. Should not be used - the arena frees large allocations individually,
+			// rather than delegating to the underlying allocator's FreeAll.
+			fake i8 mut = 0 as i8;
+			return &fake;
+	}
+}
+
+fn MakeContext(s State mut*) Context
+{
+	return Context
+	{
+		applicationName: context.applicationName,
+		applicationVersion: context.applicationVersion,
+		panicHandler: context.panicHandler,
+		globalAllocator: context.globalAllocator,
+		tempAllocator: GetDefaultTempAllocator(Allocator!<State>(s, CustomAlloc))
+	};
+}
+
+fn Main()
+{
+	s State mut = State { allocCount: 0, freeCount: 0 };
+
+	using MakeContext(&s)
+	{
+		// __default_arena_size is 1000000 bytes, so this forces the large allocation path,
+		// which is allocated (and later freed) via the underlying custom global allocator
+		// rather than the arena's own buffer.
+		arr i8 mut[] = AllocArr!<i8>(1000001, context.tempAllocator);
+		arr[0] = 1 as i8;
+
+		printf(CStr("alloc count: %d\n"), s.allocCount);
+
+		FreeAll(context.tempAllocator);
+
+		printf(CStr("free count: %d\n"), s.freeCount);
+	}
+}

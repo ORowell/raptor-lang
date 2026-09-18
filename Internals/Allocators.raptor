@@ -86,6 +86,13 @@ export fn GetDefaultTempAllocator() Allocator
     return Allocator!<ArenaAllocatorState>(state, ArenaAlloc);
 }
 
+export fn GetDefaultTempAllocator(globalAllocator Allocator) Allocator
+{
+    arena Arena mut* = MakeArena(__default_arena_size, globalAllocator);
+    state ArenaAllocatorState mut* = Make!<ArenaAllocatorState>(ArenaAllocatorState { head: arena, current: arena, allocator: globalAllocator, largeAllocations: List!<i8*>() }, globalAllocator);
+    return Allocator!<ArenaAllocatorState>(state, ArenaAlloc);
+}
+
 export fn ArenaAlloc(action AllocatorAction, state ArenaAllocatorState mut*, numberOfBytes i32, toFree i8*) i8 mut*
 {
     switch(action)

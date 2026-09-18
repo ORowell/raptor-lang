@@ -1,0 +1,18 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32 mut[] = AllocArr!<i32>(3, context.tempAllocator);
+	arr[0] = 1;
+	arr[1] = 2;
+	arr[2] = 3;
+
+	printf(CStr("%d\n"), len(&arr));
+
+	for (i in 0..3)
+	{
+		printf(CStr("%d\n"), arr[i]);
+	}
+}
