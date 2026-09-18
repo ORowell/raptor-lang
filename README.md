@@ -1045,6 +1045,7 @@ Every function in Raptor contains a secret parameter named `context`. This is im
 * `applicationVersion` - `ApplicationVersion` - automatically set based on the `version` in the [meta-program](#meta-program)
 * `panicHandler` - `PanicHandler` - see more under [panic](#panic)
 * `globalAllocator` - `Allocator` - see more under [allocators](#allocators)
+* `tempAllocator` - `Allocator` - see more under [allocators](#allocators)
 
 The context is designed to allow easy configurability of certain core logic, such as how memory allocations are done.
 
@@ -1163,6 +1164,8 @@ Raptor utilises a complex, powerful, and flexible memory management technique kn
 Allocators allow you to request a block of memory at runtime of any size, where the size doesn't have to be known at compile time. This can be useful for large allocations or items of unknown size at compile time.
 
 The [context](#context) has a `globalAllocator` which can be overridden. The default `globalAllocator` uses `malloc` and `free`.
+
+The [context](#context) has a `tempAllocator` which can be overridden. The default `tempAllocator` is an arena allocator with 1MB arenas, and will add more arenas as needed. Large allocations are supported and will also be freed with `FreeAll`.
 
 ### Key Allocator Functions
 * `Alloc(size i32, allocator Allocator) i8 mut*` - allocate an unitialised block of memory of the given size, using the given allocator
