@@ -4,7 +4,7 @@ extern printf(str i8*, param i32);
 
 fn Main()
 {
-	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(), globalAllocator: context.globalAllocator }
+	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(), globalAllocator: context.globalAllocator, tempAllocator: context.tempAllocator }
 	{
 		arr i32[5] = [1, 2, 3, 4, 5];
 		slice i32[] = arr[0:6];

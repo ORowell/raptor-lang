@@ -242,6 +242,7 @@ public static class Internals
         CreateApplicationVersion(builder, contextAlloca, applicationVersion, stringRepo, moduleRegistry.BaseModule);
         CreatePanicHandler(builder, contextAlloca, moduleRegistry);
         CreateGlobalAllocator(builder, contextAlloca, moduleRegistry);
+        CreateTempAllocator(builder, contextAlloca, moduleRegistry);
 
         return contextAlloca;
     }
@@ -309,5 +310,18 @@ public static class Internals
 
         ValueRef contextGlobalAllocatorPtr = contextPtr.StructGep(builder, 3, globalAllocator.Type);
         contextGlobalAllocatorPtr.Store(builder, globalAllocator);
+    }
+
+    private static void CreateTempAllocator(IrBuilder builder, ValueRef contextPtr, ModuleRegistry moduleRegistry)
+    {
+        FunctionLookupResult getDefaultTempAllocator = moduleRegistry.BaseModule.GetInternalFunction(
+            "GetDefaultTempAllocator",
+            [contextPtr.Type],
+            moduleRegistry);
+
+        ValueRef tempAllocator = getDefaultTempAllocator.ExtractFunction().Call(builder, [contextPtr]);
+
+        ValueRef contextTempAllocatorPtr = contextPtr.StructGep(builder, 4, tempAllocator.Type);
+        contextTempAllocatorPtr.Store(builder, tempAllocator);
     }
 }

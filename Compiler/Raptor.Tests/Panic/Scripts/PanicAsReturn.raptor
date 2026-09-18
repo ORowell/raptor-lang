@@ -4,7 +4,7 @@ extern printf(str i8*);
 
 fn Main()
 {
-	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(), globalAllocator: context.globalAllocator }
+	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(), globalAllocator: context.globalAllocator, tempAllocator: context.tempAllocator }
 	{
 		DoThing();
 	}

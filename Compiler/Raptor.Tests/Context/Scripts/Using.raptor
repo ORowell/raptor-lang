@@ -79,7 +79,8 @@ fn NewContext(applicationName string, majorVersion i32) Context
 				description: applicationName
 			},
 		panicHandler: context.panicHandler,
-		globalAllocator: context.globalAllocator
+		globalAllocator: context.globalAllocator,
+		tempAllocator: context.tempAllocator
 	};
 }
 

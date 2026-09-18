@@ -5,5 +5,4 @@ extern raiseToFifthPower(a i32) i32;
 
 fn Main()
 {
-	printf(CStr("%d\n"), raiseToFifthPower(3));
 }
