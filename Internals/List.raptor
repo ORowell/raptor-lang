@@ -89,3 +89,8 @@ export fn Add!<T>(list List!<T> mut*, element T)
         list.count++;
     }
 }
+
+export fn Clear!<T>(list List!<T> mut*)
+{
+    list.count = 0;
+}

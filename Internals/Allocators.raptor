@@ -62,6 +62,97 @@ export fn HeapAlloc(action AllocatorAction, state i8 mut*, numberOfBytes i32, to
     }
 }
 
+export struct ArenaAllocatorState
+{
+    head Arena mut*;
+    current Arena mut*;
+    allocator Allocator;
+    largeAllocations i8*[+];
+}
+
+export struct Arena
+{
+    buffer i8 mut[];
+    position i32;
+    next Maybe!<Arena mut*>;
+}
+
+export __default_arena_size i32 = 1000000;
+
+export fn GetDefaultTempAllocator() Allocator
+{
+    arena Arena mut* = MakeArena(__default_arena_size, context.globalAllocator);
+    state ArenaAllocatorState mut* = Make!<ArenaAllocatorState>(ArenaAllocatorState { head: arena, current: arena, allocator: context.globalAllocator, largeAllocations: List!<i8*>() });
+    return Allocator!<ArenaAllocatorState>(state, ArenaAlloc);
+}
+
+export fn ArenaAlloc(action AllocatorAction, state ArenaAllocatorState mut*, numberOfBytes i32, toFree i8*) i8 mut*
+{
+    switch(action)
+    {
+        case .Alloc:
+            if(numberOfBytes > __default_arena_size)
+            {
+                result i8 mut* = Alloc(numberOfBytes, state.allocator);
+                Add!<i8*>(&state.largeAllocations, result);
+                return result;
+            }
+
+            currentArena Arena mut* = state.current;
+            if(currentArena.position + numberOfBytes <= len(&currentArena.buffer))
+            {
+                result i8 mut* = &(currentArena.buffer[currentArena.position]);
+                currentArena.position += numberOfBytes;
+                return result;
+            }
+
+            switch(currentArena.next)
+            {
+                case .Some(nextArena):
+                    nextArena.position = 0;
+                    state.current = nextArena;
+                    return ArenaAlloc(action, state, numberOfBytes, toFree);
+                case .None:
+                    newArena Arena mut* = MakeArena(__default_arena_size, state.allocator);
+                    state.current.next = Maybe!<Arena mut*>::Some { val: newArena };
+                    state.current = newArena;
+                    return ArenaAlloc(action, state, numberOfBytes, toFree);
+            }
+
+        case .Free:
+            // Invalid. Should not be used.
+            fake i8 mut = 0 as i8;
+            return &fake;
+
+        case .FreeAll:
+            state.current = state.head;
+            state.current.position = 0;
+
+            if(state.largeAllocations.count > 0)
+            {
+                for(i in 0..state.largeAllocations.count)
+                {
+                    Free!<i8>(state.largeAllocations[i], state.allocator);
+                }
+
+                Clear!<i8*>(&state.largeAllocations);
+            }
+
+            // Invalid. Should not be used.
+            fake i8 mut = 0 as i8;
+            return &fake;
+    }
+}
+
+export fn MakeArena(size i32, allocator Allocator) Arena mut*
+{
+    unsafe(CallUnsafe)
+    {
+        buffer i8 mut[] = AllocArr!<i8>(size, allocator);
+        return Make!<Arena>(Arena { buffer: buffer, position: 0, next: Maybe!<Arena mut*>::None });
+    }
+}
+
 export fn Alloc(size i32) i8 mut*
 {
     return Alloc(size, context.globalAllocator);
