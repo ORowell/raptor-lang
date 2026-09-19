@@ -3,7 +3,4 @@
 copy "bin\internals.lib" "../Compiler/Raptor.Compilation/internals.lib" /Y
 copy "bin\internals.raptormanifest" "../Compiler/Raptor.Compilation/internals.raptormanifest" /Y
 
-copy "bin\internals.lib" "../TestProject/internals.lib" /Y
-copy "bin\internals.raptormanifest" "../TestProject/internals.raptormanifest" /Y
-
 pause
