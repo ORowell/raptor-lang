@@ -6,7 +6,7 @@
             "type": "shell",
             "command": "cd ${workspaceFolder}; ../Compiler/Raptor.Console/bin/Debug/net8.0/Raptor.Console.exe Meta.raptor -debugSymbols -noUnsafeExtern /meta",
             "problemMatcher": {
-                "owner": "tri",
+                "owner": "raptor",
                 "fileLocation": ["absolute"],
                 "pattern": {
                     "regexp": "\\[(ERROR|WARN)\\]\\s(.*)\\s(line)\\s([0-9]*)\\s(RAP([0-9]*))\\s\\-\\s(.*)",

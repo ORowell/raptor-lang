@@ -305,6 +305,39 @@ public unsafe class IrBuilder
         }
     }
 
+    public LlvmMetadataRef? CreateDiEnumerator(string name, long value)
+    {
+        if (!_debugSymbols)
+        {
+            return null;
+        }
+
+        return Llvm.DiBuilderCreateEnumerator(_diBuilderRef, name.ToSbytes(), value);
+    }
+
+    public LlvmMetadataRef? CreateDiEnumerationType(string name, CodeLocation location, uint sizeInBits, LlvmMetadataRef underlyingType, LlvmMetadataRef[] enumerators)
+    {
+        if (!_debugSymbols)
+        {
+            return null;
+        }
+
+        fixed (LlvmMetadataRef* enumeratorsPtr = enumerators)
+        {
+            return Llvm.DiBuilderCreateEnumerationType(
+                _diBuilderRef,
+                CompileUnitRef,
+                name.ToSbytes(),
+                _fileRefRepo.Get(location.File, _diBuilderRef),
+                (uint)location.LineNumber,
+                sizeInBits,
+                0,
+                enumeratorsPtr,
+                (uint)enumerators.Length,
+                underlyingType);
+        }
+    }
+
     public LlvmMetadataRef? CreateDiStruct(string name, CodeLocation location, uint sizeInBits, LlvmMetadataRef[] fields)
     {
         if (!_debugSymbols)
@@ -324,6 +357,30 @@ public unsafe class IrBuilder
                 0,
                 LlvmDIFlags.LLVMDIFlagTypePassByValue,
                 new LlvmMetadataRef { Ref = nint.Zero },
+                fieldsPtr,
+                (uint)fields.Length,
+                1);
+        }
+    }
+
+    public LlvmMetadataRef? CreateDiUnion(string name, CodeLocation location, uint sizeInBits, LlvmMetadataRef[] fields)
+    {
+        if (!_debugSymbols)
+        {
+            return null;
+        }
+
+        fixed (LlvmMetadataRef* fieldsPtr = fields)
+        {
+            return Llvm.DiBuilderCreateUnionType(
+                _diBuilderRef,
+                CompileUnitRef,
+                name.ToSbytes(),
+                _fileRefRepo.Get(location.File, _diBuilderRef),
+                (uint)location.LineNumber,
+                sizeInBits,
+                0,
+                LlvmDIFlags.LLVMDIFlagTypePassByValue,
                 fieldsPtr,
                 (uint)fields.Length,
                 1);

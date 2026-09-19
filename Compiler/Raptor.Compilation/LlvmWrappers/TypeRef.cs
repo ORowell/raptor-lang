@@ -20,6 +20,9 @@ public class TypeRef
     private readonly List<StructField> _structFields;
     private readonly LlvmTypeRefWrapper _llvm;
 
+    private List<(string Name, TypeRef Type)>? _enumVariantTypes;
+    private List<(string Name, int Value)>? _enumTagValues;
+
     private string? _displayString;
     private string? _diDisplayString;
 
@@ -598,6 +601,16 @@ public class TypeRef
         _structFields.AddRange(fields);
     }
 
+    public void SetEnumVariantTypes(List<(string Name, TypeRef Type)> variantTypes)
+    {
+        _enumVariantTypes = variantTypes;
+    }
+
+    public void SetEnumTagValues(List<(string Name, int Value)> tagValues)
+    {
+        _enumTagValues = tagValues;
+    }
+
     public unsafe void AddStructFieldsWithLlvmSet(StructField[] fields, LlvmInfo llvmInfo)
     {
         AddStructFields(fields);
@@ -863,27 +876,94 @@ public class TypeRef
         }
 
         var debugFields = new List<LlvmMetadataRef>();
-        uint offset = 0;
+        LlvmDataLayoutRef dataLayout = Llvm.GetModuleDataLayout(builder.LlvmInfo.Module);
+        uint index = 0;
         foreach (StructField field in _structFields)
         {
-            LlvmMetadataRef? baseDiType = field.Type.GetDiType(builder, scope);
+            // This is a synthetic implementation-detail field only ever added to the LLVM type (to pad
+            // enum variants out to the size of the largest variant) and has no meaningful debug representation.
+            if (field.Name == "@@padding")
+            {
+                index++;
+                continue;
+            }
+
+            LlvmMetadataRef? baseDiType = field.Name switch
+            {
+                "!!inbuilt_enum_value" when _enumTagValues is { Count: > 0 } tagValues => GetEnumTagDiType(builder, tagValues),
+                "@@data" when _enumVariantTypes is { Count: > 0 } variants => GetEnumDataDiType(builder, scope, variants),
+                _ => field.Type.GetDiType(builder, scope),
+            };
             if (baseDiType == null)
             {
+                index++;
                 continue;
             }
 
             uint size = (uint)Llvm.DiTypeGetSizeInBits(baseDiType.Value);
+            uint offset = (uint)Llvm.OffsetOfElementInBits(dataLayout, llvm, index);
             LlvmMetadataRef? memberType = builder.CreateDiMemberType(scope, field.Name, CodeLocation.None, size, offset, baseDiType.Value);
 
             if (memberType != null)
             {
                 debugFields.Add(memberType.Value);
-                offset += size;
             }
+
+            index++;
         }
 
         var result = builder.CreateDiStruct(DiDisplayString(), CodeLocation.None, 0, debugFields.ToArray());
         builder.LlvmInfo.Primitives.DiTypes.Add(llvm, result);
         return result;
+    }
+
+    private LlvmMetadataRef? GetEnumDataDiType(IrBuilder builder, LlvmMetadataRef? scope, List<(string Name, TypeRef Type)> variants)
+    {
+        var unionFields = new List<LlvmMetadataRef>();
+        uint largestSize = 0;
+        foreach ((string variantName, TypeRef variantType) in variants)
+        {
+            LlvmMetadataRef? variantDiType = variantType.GetDiType(builder, scope);
+            if (variantDiType == null)
+            {
+                continue;
+            }
+
+            uint size = (uint)Llvm.DiTypeGetSizeInBits(variantDiType.Value);
+            largestSize = Math.Max(largestSize, size);
+
+            LlvmMetadataRef? memberType = builder.CreateDiMemberType(scope, variantName, CodeLocation.None, size, 0, variantDiType.Value);
+            if (memberType != null)
+            {
+                unionFields.Add(memberType.Value);
+            }
+        }
+
+        if (unionFields.Count == 0)
+        {
+            return null;
+        }
+
+        return builder.CreateDiUnion($"{DiDisplayString()}$$Data", CodeLocation.None, largestSize, unionFields.ToArray());
+    }
+
+    private LlvmMetadataRef? GetEnumTagDiType(IrBuilder builder, List<(string Name, int Value)> tagValues)
+    {
+        var enumerators = new List<LlvmMetadataRef>();
+        foreach ((string name, int value) in tagValues)
+        {
+            LlvmMetadataRef? enumerator = builder.CreateDiEnumerator(name, value);
+            if (enumerator != null)
+            {
+                enumerators.Add(enumerator.Value);
+            }
+        }
+
+        if (enumerators.Count == 0)
+        {
+            return builder.I32Type;
+        }
+
+        return builder.CreateDiEnumerationType($"{DiDisplayString()}$$Tag", CodeLocation.None, 32, builder.I32Type, enumerators.ToArray());
     }
 }

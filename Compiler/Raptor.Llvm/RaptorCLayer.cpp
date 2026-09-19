@@ -186,6 +186,12 @@ extern "C"
 		return dataLayout->getTypeStoreSize(type);
 	}
 
+	RAPTOR_C_LAYER_API uint64_t LlvmOffsetOfElementInBits(DataLayout* dataLayout, StructType* structTy, unsigned int elementIdx)
+	{
+		const StructLayout* layout = dataLayout->getStructLayout(structTy);
+		return layout->getElementOffsetInBits(elementIdx);
+	}
+
 	RAPTOR_C_LAYER_API Type* LlvmVoidType(LLVMContext* context)
 	{
 		return Type::getVoidTy(*context);
@@ -848,6 +854,77 @@ extern "C"
 			diBuilder->getOrCreateArray(elementTypesVec),
 			runTimeLang,
 			nullptr,
+			name);
+	}
+
+	RAPTOR_C_LAYER_API DICompositeType* LlvmDiBuilderCreateUnionType(
+		DIBuilder* diBuilder,
+		DIScope* scope,
+		const char* name,
+		DIFile* file,
+		unsigned int lineNumber,
+		uint64_t sizeInBits,
+		uint32_t alignInBits,
+		DINode::DIFlags flags,
+		DIType** elementTypes,
+		unsigned int elementTypesLength,
+		unsigned int runTimeLang)
+	{
+		SmallVector<Metadata*> elementTypesVec;
+		for (unsigned int i = 0; i < elementTypesLength; i++)
+		{
+			elementTypesVec.push_back(elementTypes[i]);
+		}
+
+		return diBuilder->createUnionType(
+			scope,
+			name,
+			file,
+			lineNumber,
+			sizeInBits,
+			alignInBits,
+			flags,
+			diBuilder->getOrCreateArray(elementTypesVec),
+			runTimeLang,
+			name);
+	}
+
+	RAPTOR_C_LAYER_API DIEnumerator* LlvmDiBuilderCreateEnumerator(
+		DIBuilder* diBuilder,
+		const char* name,
+		int64_t value)
+	{
+		return diBuilder->createEnumerator(StringRef(name), value, false);
+	}
+
+	RAPTOR_C_LAYER_API DICompositeType* LlvmDiBuilderCreateEnumerationType(
+		DIBuilder* diBuilder,
+		DIScope* scope,
+		const char* name,
+		DIFile* file,
+		unsigned int lineNumber,
+		uint64_t sizeInBits,
+		uint32_t alignInBits,
+		DIEnumerator** elements,
+		unsigned int elementsLength,
+		DIType* underlyingType)
+	{
+		SmallVector<Metadata*> elementsVec;
+		for (unsigned int i = 0; i < elementsLength; i++)
+		{
+			elementsVec.push_back(elements[i]);
+		}
+
+		return diBuilder->createEnumerationType(
+			scope,
+			name,
+			file,
+			lineNumber,
+			sizeInBits,
+			alignInBits,
+			diBuilder->getOrCreateArray(elementsVec),
+			underlyingType,
+			0,
 			name);
 	}
 

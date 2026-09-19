@@ -118,23 +118,43 @@ public class Struct
 
         _calculatingSize = true;
 
+        List<(string Name, Struct Struct)>? enumVariantStructs = null;
+        if (StructType == StructType.Enum)
+        {
+            enumVariantStructs = new List<(string Name, Struct Struct)>();
+            var enumTagValues = new List<(string Name, int Value)>();
+            foreach (KeyValuePair<string, EnumVariant> pair in EnumItems)
+            {
+                string className = GetVariantTypeName(Name, pair.Key);
+                Struct? variantStruct = _module.GetStruct(className, null, new ModuleContext(
+                    _module,
+                    moduleRegistry,
+                    new ConstraintProvider()));
+                if (variantStruct == null)
+                {
+                    continue;
+                }
+
+                enumVariantStructs.Add((pair.Key, variantStruct));
+                enumTagValues.Add((pair.Key, pair.Value.Value));
+            }
+
+            // Set this regardless of FromLibrary, as the debug info for a type only needs its variants' TypeRefs
+            // (which are always available), and doesn't depend on the size/padding calculations below.
+            if (enumVariantStructs.Count > 0)
+            {
+                Type.SetEnumVariantTypes(enumVariantStructs.Select(x => (x.Name, x.Struct.Type)).ToList());
+                Type.SetEnumTagValues(enumTagValues);
+            }
+        }
+
         if (!FromLibrary)
         {
             if (StructType == StructType.Enum)
             {
                 Struct? largestVariant = null;
-                foreach (KeyValuePair<string, EnumVariant> pair in EnumItems)
+                foreach ((string _, Struct variantStruct) in enumVariantStructs!)
                 {
-                    string className = GetVariantTypeName(Name, pair.Key);
-                    Struct? variantStruct = _module.GetStruct(className, null, new ModuleContext(
-                        _module,
-                        moduleRegistry,
-                        new ConstraintProvider()));
-                    if (variantStruct == null)
-                    {
-                        continue;
-                    }
-
                     variantStruct.FinaliseTypeSize(llvmInfo, buildState, allTypes, moduleRegistry);
 
                     if (largestVariant == null || variantStruct._size > largestVariant._size)
@@ -153,18 +173,8 @@ public class Struct
                     AddFields([.. Fields, newStructField]);
                     Type.AddStructFields([newStructField]);
 
-                    foreach (KeyValuePair<string, EnumVariant> pair in EnumItems)
+                    foreach ((string _, Struct variantStruct) in enumVariantStructs!)
                     {
-                        string className = GetVariantTypeName(Name, pair.Key);
-                        Struct? variantStruct = _module.GetStruct(className, null, new ModuleContext(
-                            _module,
-                            moduleRegistry,
-                            new ConstraintProvider()));
-                        if (variantStruct == null)
-                        {
-                            continue;
-                        }
-
                         var paddingField = new StructField(
                             "@@padding",
                             llvmInfo.Primitives.I64.ArrayType((int)((largestVariantSize - variantStruct.Size) / 8)),

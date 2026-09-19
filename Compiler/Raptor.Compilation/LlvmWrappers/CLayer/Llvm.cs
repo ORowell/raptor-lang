@@ -95,6 +95,9 @@ public class Llvm
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmAbiSizeOfType", ExactSpelling = true)]
     public static unsafe extern ulong AbiSizeOfType(LlvmDataLayoutRef dataLayout, LlvmTypeRef type);
 
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmOffsetOfElementInBits", ExactSpelling = true)]
+    public static unsafe extern ulong OffsetOfElementInBits(LlvmDataLayoutRef dataLayout, LlvmTypeRef structType, uint elementIdx);
+
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmVoidType", ExactSpelling = true)]
     public static unsafe extern LlvmTypeRef VoidType(LlvmContextRef context);
 
@@ -469,6 +472,39 @@ public class Llvm
         LlvmMetadataRef* elementTypes,
         uint elementTypesLength,
         uint runTimeLang);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmDiBuilderCreateUnionType", ExactSpelling = true)]
+    public static unsafe extern LlvmMetadataRef DiBuilderCreateUnionType(
+        LlvmDiBuilderRef diBuilder,
+        LlvmMetadataRef scope,
+        sbyte* name,
+        LlvmMetadataRef file,
+        uint lineNumber,
+        ulong sizeInBits,
+        uint alignInBits,
+        LlvmDIFlags flags,
+        LlvmMetadataRef* elementTypes,
+        uint elementTypesLength,
+        uint runTimeLang);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmDiBuilderCreateEnumerator", ExactSpelling = true)]
+    public static unsafe extern LlvmMetadataRef DiBuilderCreateEnumerator(
+        LlvmDiBuilderRef diBuilder,
+        sbyte* name,
+        long value);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmDiBuilderCreateEnumerationType", ExactSpelling = true)]
+    public static unsafe extern LlvmMetadataRef DiBuilderCreateEnumerationType(
+        LlvmDiBuilderRef diBuilder,
+        LlvmMetadataRef scope,
+        sbyte* name,
+        LlvmMetadataRef file,
+        uint lineNumber,
+        ulong sizeInBits,
+        uint alignInBits,
+        LlvmMetadataRef* elements,
+        uint elementsLength,
+        LlvmMetadataRef underlyingType);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmDiBuilderCreateCompileUnit", ExactSpelling = true)]
     public static unsafe extern LlvmMetadataRef DiBuilderCreateCompileUnit(
