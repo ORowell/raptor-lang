@@ -61,6 +61,11 @@ export struct FieldInit
     get value TypedExpr*;
 }
 
+export struct Function
+{
+    // TODO
+}
+
 export struct TypedArrayBultInitExpr
 {
     get length i32;
@@ -149,9 +154,17 @@ export struct TypedBreakExpr
     get location CodeLocation;
 }
 
+export enum TypedCallProvider
+{
+    Function { func Function* } = 0,
+    FunctionPtr { funcPtr TypedExpr* } = 1,
+}
+
 export struct TypedCallExpr
 {
-    // TODO
+    get provider TypedCallProvider;
+    get args TypedExpr*[];
+    get location CodeLocation;
 }
 
 export struct TypedCastExpr
@@ -186,7 +199,8 @@ export struct TypedDereferenceExpr
 
 export struct TypedEnumExpr
 {
-    // TODO
+    get type TypeRef*;
+    get location CodeLocation;
 }
 
 export struct TypedEnumInitExpr
@@ -219,7 +233,8 @@ export struct TypedFunctionExpr
 
 export struct TypedFunctionLookupExpr
 {
-    // TODO
+    get func Function*;
+    get location CodeLocation;
 }
 
 export struct TypedGetPtrExpr
@@ -336,7 +351,9 @@ export struct TypedStructAccessExpr
 
 export struct TypedStructExpr
 {
-    // TODO
+    get type TypeRef*;
+    get operatorOverloads TypedExpr*;
+    get location CodeLocation;
 }
 
 export struct TypedStructInitExpr
