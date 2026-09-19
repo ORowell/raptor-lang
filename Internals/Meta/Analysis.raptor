@@ -1,0 +1,385 @@
+module Meta;
+
+export enum TypedExpr
+{
+    ArrayBulkInit { expr TypedArrayBultInitExpr* } = 0,
+    ArrayDirectInit { expr TypedArrayDirectInitExpr* } = 1,
+    BinaryBitwise { expr TypedBinaryBitwiseExpr* } = 2,
+    Binary { expr TypedBinaryExpr* } = 3,
+    BitwiseNot { expr TypedBitwiseNotExpr* } = 4,
+    Block { expr TypedBlockExpr* } = 5,
+    Bool { expr TypedBoolExpr* } = 6,
+    Break { expr TypedBreakExpr* } = 7,
+    Call { expr TypedCallExpr* } = 8,
+    Cast { expr TypedCastExpr* } = 9,
+    Continue { expr TypedContinueExpr* } = 10,
+    Default { expr TypedDefaultExpr* } = 11,
+    Defer { expr TypedDeferExpr* } = 12,
+    Dereference { expr TypedDereferenceExpr* } = 13,
+    Enum { expr TypedEnumExpr* } = 14,
+    EnumInit { expr TypedEnumInitExpr* } = 15,
+    Float { expr TypedFloatExpr* } = 16,
+    For { expr TypedForExpr* } = 17,
+    Function { expr TypedFunctionExpr* } = 18,
+    FunctionLookup { expr TypedFunctionLookupExpr* } = 19,
+    GetPtr { expr TypedGetPtrExpr* } = 20,
+    GlobalVariable { expr TypedGlobalVariableExpr* } = 21,
+    If { expr TypedIfExpr* } = 22,
+    Integer { expr TypedIntegerExpr* } = 23,
+    Invert { expr TypedInvertExpr* } = 24,
+    MetaFunctionName { expr TypedMetaFunctionNameExpr* } = 25,
+    Negation { expr TypedNegationExpr* } = 26,
+    OperatorOverload { expr TypedOperatorOverloadExpr* } = 27,
+    Panic { expr TypedPanicExpr* } = 28,
+    Reflection { expr TypedReflectionExpr* } = 29,
+    Return { expr TypedReturnExpr* } = 30,
+    SizeOf { expr TypedSizeOfExpr* } = 31,
+    SliceAccess { expr TypedSliceAccessExpr* } = 32,
+    Slice { expr TypedSliceExpr* } = 33,
+    Store { expr TypedStoreExpr* } = 34,
+    String { expr TypedStringExpr* } = 35,
+    StructAccess { expr TypedStructAccessExpr* } = 36,
+    Struct { expr TypedStructExpr* } = 37,
+    StructInit { expr TypedStructInitExpr* } = 38,
+    Switch { expr TypedSwitchExpr* } = 39,
+    Unsafe { expr TypedUnsafeExpr* } = 40,
+    Using { expr TypedUsingExpr* } = 41,
+    Variable { expr TypedVariableExpr* } = 42,
+    VariableDeclaration { expr TypedVariableDeclarationExpr* } = 43,
+    While { expr TypedWhileExpr* } = 44,
+}
+
+// TODO: expand this
+export struct TypeRef
+{ 
+    get name i32;
+}
+
+export struct FieldInit
+{
+    get name string;
+    get value TypedExpr*;
+}
+
+export struct TypedArrayBultInitExpr
+{
+    get length i32;
+    get element TypedExpr*;
+    get elementsType TypeRef*;
+    get arrType TypeRef*;
+    get location CodeLocation;
+}
+
+export struct TypedArrayDirectInitExpr
+{
+    get elements TypedExpr*[];
+    get elementsType TypeRef*;
+    get arrType TypeRef*;
+    get location CodeLocation;
+}
+
+export enum BinaryBitwiseOperator
+{
+    BitAnd = 0,
+    BitOr = 1,
+    BitXor = 2,
+    BitShiftLeft = 3,
+    BitShiftRight = 4,
+}
+
+export struct TypedBinaryBitwiseExpr
+{
+    get lhs TypedExpr*;
+    get rhs TypedExpr*;
+    get op BinaryBitwiseOperator;
+    get location CodeLocation;
+}
+
+export enum BinaryOperator
+{
+    Plus = 0,
+    Minus = 1,
+    Multiply = 2,
+    Divide = 3,
+    Equals = 4,
+    NotEquals = 5,
+    LessThan = 6,
+    GreaterThan = 7,
+    LessThanOrEqual = 8,
+    GreaterThanOrEqual = 9,
+    And = 10,
+    Or = 11,
+    EmptyIndex = 12,
+    Modulo = 13,
+    PlusEqual = 14,
+    MinusEqual = 15,
+    MultiplyEqual = 16,
+    DivideEqual = 17,
+}
+
+export struct TypedBinaryExpr
+{
+    get lhs TypedExpr*;
+    get rhs TypedExpr*;
+    get op BinaryOperator;
+    get location CodeLocation;
+}
+
+export struct TypedBitwiseNotExpr
+{
+    get expr TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedBlockExpr
+{
+    get body TypedExpr*[];
+    get location CodeLocation;
+    get isNewScope bool;
+}
+
+export struct TypedBoolExpr
+{
+    get value bool;
+    get location CodeLocation;
+}
+
+export struct TypedBreakExpr
+{
+    get location CodeLocation;
+}
+
+export struct TypedCallExpr
+{
+    // TODO
+}
+
+export struct TypedCastExpr
+{
+    get toCast TypedExpr*;
+    get toCastTo TypeRef*;
+    get location CodeLocation;
+}
+
+export struct TypedContinueExpr
+{
+    get location CodeLocation;
+}
+
+export struct TypedDefaultExpr
+{
+    get type TypeRef*;
+    get location CodeLocation;
+}
+
+export struct TypedDeferExpr
+{
+    get toRun TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedDereferenceExpr
+{
+    get expr TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedEnumExpr
+{
+    // TODO
+}
+
+export struct TypedEnumInitExpr
+{
+    get type TypeRef*;
+    get variantName string;
+    get fieldInits FieldInit[];
+    get location CodeLocation;
+}
+
+export struct TypedFloatExpr
+{
+    get value f32;
+    get location CodeLocation;
+}
+
+export struct TypedForExpr
+{
+    get variable TypedExpr*;
+    get start TypedExpr*;
+    get end TypedExpr*;
+    get body TypedExpr*[];
+    get location CodeLocation;
+}
+
+export struct TypedFunctionExpr
+{
+    // TODO
+}
+
+export struct TypedFunctionLookupExpr
+{
+    // TODO
+}
+
+export struct TypedGetPtrExpr
+{
+    get expr TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedGlobalVariableExpr
+{
+    // TODO
+}
+
+export struct TypedIfExpr
+{
+    get cond TypedExpr*;
+    get ifBody TypedExpr*;
+    get elseBody Maybe!<TypedExpr*>;
+    get location CodeLocation;
+}
+
+export struct TypedIntegerExpr
+{
+    get value i32;
+    get location CodeLocation;
+}
+
+export struct TypedInvertExpr
+{
+    get expr TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedMetaFunctionNameExpr
+{
+    get location CodeLocation;
+}
+
+export struct TypedNegationExpr
+{
+    get expr TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedOperatorOverloadExpr
+{
+    get lhs TypedExpr*;
+    get op BinaryOperator;
+    get call TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedPanicExpr
+{
+    get message TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedReflectionExpr
+{
+    get type TypeRef*;
+    get location CodeLocation;
+}
+
+export struct TypedReturnExpr
+{
+    get value Maybe!<TypedExpr*>;
+    get location CodeLocation;
+}
+
+export struct TypedSizeOfExpr
+{
+    get type TypeRef*;
+    get location CodeLocation;
+}
+
+export struct TypedSliceAccessExpr
+{
+    get toAccess TypedExpr*;
+    get index TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedSliceExpr
+{
+    get arr TypedExpr*;
+    get start Maybe!<TypedExpr*>;
+    get end Maybe!<TypedExpr*>;
+    get sliceType TypeRef*;
+    get arrType TypeRef*;
+    get location CodeLocation;
+}
+
+export struct TypedStoreExpr
+{
+    get lhs TypedExpr*;
+    get rhs TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedStringExpr
+{
+    get value string;
+    get location CodeLocation;
+}
+
+export struct TypedStructAccessExpr
+{
+    get toAccess TypedExpr*;
+    get fieldName string;
+    get toAccessType TypeRef*;
+    get location CodeLocation;
+}
+
+export struct TypedStructExpr
+{
+    // TODO
+}
+
+export struct TypedStructInitExpr
+{
+    get type TypeRef*;
+    get fieldInits FieldInit[];
+    get location CodeLocation;
+}
+
+export struct TypedSwitchExpr
+{
+    // TODO
+}
+
+export struct TypedUnsafeExpr
+{
+    // TODO
+}
+
+export struct TypedUsingExpr
+{
+    get newContext TypedExpr*;
+    get body TypedExpr*;
+    get location CodeLocation;
+}
+
+export struct TypedVariableExpr
+{
+    get name string;
+    get type TypeRef*;
+    get location CodeLocation;
+}
+
+export struct TypedVariableDeclarationExpr
+{
+    get name string;
+    get type TypeRef*;
+    get location CodeLocation;
+}
+
+export struct TypedWhileExpr
+{
+    get cond TypedExpr*;
+    get body TypedExpr*[];
+    get location CodeLocation;
+}
