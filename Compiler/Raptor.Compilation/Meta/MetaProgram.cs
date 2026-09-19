@@ -23,13 +23,20 @@ public static class MetaProgram
         ModuleRegistry moduleRegistry)
     {
         Module metaModule = moduleRegistry.Get("Meta", false);
-        AddGetProjectEntryPoint(metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
+        AddGetProjectEntryPoint(metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry, out string? file);
         AddSuccessFailureEntryPoint("OnSuccess", metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
         AddSuccessFailureEntryPoint("OnFailure", metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
 
-        if (buildState.BuildLogs.Errored())
+        if (buildState.BuildLogs.Errored() || file == null)
         {
             return;
+        }
+
+        string? projectDirectory = Path.GetDirectoryName(Path.GetFullPath(file));
+        if (!string.IsNullOrEmpty(projectDirectory) && !string.Equals(Environment.CurrentDirectory, projectDirectory, StringComparison.OrdinalIgnoreCase))
+        {
+            logger.Log($"Setting working directory to '{projectDirectory}'.");
+            Environment.CurrentDirectory = projectDirectory;
         }
 
         var libraryFullPathsPtrs = new sbyte*[libraryFullPaths.Length];
@@ -226,8 +233,10 @@ public static class MetaProgram
         IrBuilder builder,
         CompileOptions compileOptions,
         StringRepo stringRepo,
-        ModuleRegistry moduleRegistry)
+        ModuleRegistry moduleRegistry,
+        out string? file)
     {
+        file = null;
         Struct? projectType = metaModule.GetStruct(
             "Project",
             null,
@@ -270,7 +279,8 @@ public static class MetaProgram
             [moduleRegistry.BaseModule.MutContextPtr(), compileFlagsType.Type.PointerType()],
             null,
             stringRepo,
-            moduleRegistry);
+            moduleRegistry,
+            out file);
     }
 
     private static void AddSuccessFailureEntryPoint(
@@ -319,7 +329,8 @@ public static class MetaProgram
             [moduleRegistry.BaseModule.MutContextPtr(), buildLogSliceType, compileFlagsType.Type.PointerType()],
             null,
             stringRepo,
-            moduleRegistry);
+            moduleRegistry,
+            out string? _);
     }
 
     private static unsafe RaptorBuildLog[] GetRaptorLogs(BuildLog[] buildLogs)

@@ -146,7 +146,8 @@ public static class Compiler
                 [baseModule.MutContextPtr(), baseModule.GetString().Type.SliceType()],
                 [baseModule.MutContextPtr()],
                 stringRepo,
-                moduleRegistry);
+                moduleRegistry,
+                out string? _);
 
             logger.Log($"Entry point created in {entryPointSw.ElapsedMilliseconds}ms.");
         }

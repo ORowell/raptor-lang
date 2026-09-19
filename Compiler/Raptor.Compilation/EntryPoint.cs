@@ -20,8 +20,10 @@ public static class EntryPoint
         TypeRef[] expectedArgs,
         TypeRef[]? backupExpectedArgs,
         StringRepo stringRepo,
-        ModuleRegistry moduleRegistry)
+        ModuleRegistry moduleRegistry,
+        out string? file)
     {
+        file = null;
         Module module = moduleRegistry.Get(moduleName, false);
         if (!module.Declared)
         {
@@ -48,8 +50,9 @@ public static class EntryPoint
         }
 
         Function main = toCall.ExtractFunction();
+        file = main.Location.File;
 
-        if(main.ReturnType != expectedReturnType)
+        if (main.ReturnType != expectedReturnType)
         {
             buildState.Add(LogRepo.MissingEntryPoint, $"Entry point must have return type '{expectedReturnType.DisplayString()}'.");
             return;

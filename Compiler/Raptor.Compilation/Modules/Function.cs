@@ -1,4 +1,5 @@
-﻿using Raptor.Compilation.LlvmWrappers;
+﻿using Raptor.Compilation.Lexing;
+using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Manifests;
 using System.Diagnostics;
 
@@ -21,7 +22,8 @@ public class Function : IFunction
         bool isVarargs,
         bool forGenericAnalysis,
         string sourcePackage,
-        Primitives primitives)
+        Primitives primitives,
+        CodeLocation location)
     {
         ModuleName = moduleName;
         MangledName = mangledName;
@@ -36,6 +38,7 @@ public class Function : IFunction
         IsVarargs = isVarargs;
         ForGenericAnalysis = forGenericAnalysis;
         SourcePackage = sourcePackage;
+        Location = location;
     }
 
     public string Name { get; }
@@ -65,6 +68,8 @@ public class Function : IFunction
     public bool FromLibrary => ExternSource != ExternSource.None || Name == BaseModule.SliceFromPtrFuncName || Name == BaseModule.SliceLengthFuncName;
 
     public string SourcePackage { get; }
+
+    public CodeLocation Location { get; }
 
     FunctionArgument[]? IFunction.Args(ModuleContext moduleContext, GenericArgument[]? genericArgs)
     {
@@ -149,6 +154,7 @@ public class Function : IFunction
             isVarargs,
             false,
             sourcePackage,
-            primitives);
+            primitives,
+            CodeLocation.None);
     }
 }

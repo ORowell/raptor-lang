@@ -110,7 +110,8 @@ public class Module
             isVarargs,
             forGenericAnalysis,
             sourcePackage,
-            moduleRegistry.Primitives);
+            moduleRegistry.Primitives,
+            buildState.Location);
         functions.Add(func);
 
         return func;
