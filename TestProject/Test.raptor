@@ -2,22 +2,8 @@ module Main;
 
 extern printf(str i8*, ...);
 
-// enum Test
-// {
-//     One { x i32 },
-//     Two { x i32, y i32 },
-// }
-
 fn Main()
 {
-    t Type* = typeof!<i32>();
-
-    // test Test = Test::Two { x: 5, y: 10 };
-    // switch(test)
-    // {
-    //     case .One(x):
-    //         printf(CStr("%d\n"), x);
-    //     case .Two(x, y):
-    //         printf(CStr("%d, %d\n"), x, y);
-    // }
+    type Type* = typeof!<i32>();
+    printf(CStr("%d\n"), type.id);
 }

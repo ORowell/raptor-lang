@@ -12,14 +12,74 @@ public unsafe struct TypedExpression
     public RaptorCodeLocation Location;
 }
 
-// TODO: tagged union info here
-public struct RaptorTypeKind
+public unsafe struct RaptorTypeKind
 {
     public TypeVariety Value;
 
     private int _padding;
 
+    private fixed long _vals[4];
 
+    public static RaptorTypeKind Create<T>(TypeVariety variety, T val) where T : unmanaged
+    {
+        var result = new RaptorTypeKind { Value = variety };
+
+        T* funcKind = (T*)&result._vals[0];
+        *funcKind = val;
+
+        return result;
+    }
+}
+
+public unsafe struct RaptorTypeKindFunction
+{
+    public RaptorType* ReturnType;
+    // IntPtr -> RaptorType* (C# generics don't like pointers annoyingly)
+    public RaptorSlice<IntPtr> Args;
+    public bool IsVarArgs;
+}
+
+public unsafe struct RaptorTypeKindPointer
+{
+    public RaptorType* DerefeType;
+    public bool DerefMut;
+}
+
+public unsafe struct RaptorStructField
+{
+    public RaptorString Name;
+    public RaptorType* Type;
+    public AccessModifier Access;
+}
+
+public struct RaptorTypeKindStruct
+{
+    public RaptorSlice<RaptorStructField> Fields;
+}
+
+public struct RaptorEnumVariant
+{
+    public RaptorString Name;
+    public int Value;
+    public RaptorSlice<RaptorStructField> Fields;
+}
+
+public struct RaptorTypeKindEnum
+{
+    public RaptorSlice<RaptorEnumVariant> Variants;
+}
+
+public unsafe struct RaptorTypeKindArray
+{
+    public RaptorType* ElementType;
+    public int Length;
+    public bool ElementTypeMut;
+}
+
+public unsafe struct RaptorTypeKindSlice
+{
+    public RaptorType* ElementType;
+    public bool ElementTypeMut;
 }
 
 public struct RaptorType

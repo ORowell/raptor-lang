@@ -2,7 +2,7 @@
   "profiles": {
     "Raptor.Console": {
       "commandName": "Project",
-      "commandLineArgs": "Meta.raptor -debugSymbols -noUnsafeExtern /meta",
+      "commandLineArgs": "Meta.raptor -noUnsafeExtern /meta",
       "workingDirectory": "../../TestProject"
     }
   }
