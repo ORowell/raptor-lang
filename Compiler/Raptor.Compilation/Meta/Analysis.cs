@@ -192,3 +192,77 @@ public unsafe struct TypedArrayBulkInitExpr
     public RaptorType* ElementsType;
     public RaptorType* ArrType;
 }
+
+public unsafe struct TypedArrayDirectInitExpr
+{
+    // Should be TypedExpression*
+    public RaptorSlice<IntPtr> Element;
+    public RaptorType* ElementsType;
+    public RaptorType* ArrType;
+}
+
+public enum BinaryBitwiseOperator
+{
+    BitAnd = 0,
+    BitOr = 1,
+    BitXor = 2,
+    BitShiftLeft = 3,
+    BitShiftRight = 4,
+}
+
+public unsafe struct TypedBinaryBitwiseExpr
+{
+    public TypedExpression* Left;
+    public TypedExpression* Right;
+    public BinaryBitwiseOperator Operator;
+}
+
+public enum BinaryOperator
+{
+    Plus = 0,
+    Minus = 1,
+    Multiply = 2,
+    Divide = 3,
+    Equals = 4,
+    NotEquals = 5,
+    LessThan = 6,
+    GreaterThan = 7,
+    LessThanOrEqual = 8,
+    GreaterThanOrEqual = 9,
+    And = 10,
+    Or = 11,
+    EmptyIndex = 12,
+    Modulo = 13,
+    PlusEqual = 14,
+    MinusEqual = 15,
+    MultiplyEqual = 16,
+    DivideEqual = 17,
+}
+
+public unsafe struct TypedBinaryExpr
+{
+    public TypedExpression* Lhs;
+    public TypedExpression* Rhs;
+    public BinaryOperator Operator;
+}
+
+public unsafe struct TypedBitwiseNotExpr
+{
+    public TypedExpression* Expr;
+}
+
+public struct TypedBlockExpr
+{
+    // TypedExpression*
+    public RaptorSlice<IntPtr> Body;
+    public bool IsNewScope;
+}
+
+public struct TypedBoolExpr
+{
+    public bool Value;
+}
+
+public struct TypedBreakExpr
+{}
+
