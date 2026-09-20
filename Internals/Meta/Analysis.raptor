@@ -61,15 +61,36 @@ export struct TypeRef
     get name i32;
 }
 
-export struct FieldInit
+export struct TypedFieldInit
 {
     get name string;
     get value TypedExpression*;
 }
 
-export struct Function
+export struct TypedFunctionArgument
 {
-    // TODO
+    get name string;
+    get type TypeRef*;
+}
+
+export enum ExternSource
+{
+    None = 0,
+    C = 1,
+    Raptor = 2,
+}
+
+export struct TypedFunction
+{
+    get name string;
+    get moduleName string;
+    get returnType TypeRef*;
+    get args TypedFunctionArgument[];
+    get accessModifier AccessModifier;
+    get externSource ExternSource;
+    get isUnsafe bool;
+    get sourcePackage string;
+    get location CodeLocation;
 }
 
 export struct TypedArrayBultInitExpr
@@ -153,7 +174,7 @@ export struct TypedBreakExpr
 
 export enum TypedCallProvider
 {
-    Function { func Function* } = 0,
+    Function { func TypedFunction* } = 0,
     FunctionPtr { funcPtr TypedExpression* } = 1,
 }
 
@@ -196,7 +217,7 @@ export struct TypedEnumInitExpr
 {
     get type TypeRef*;
     get variantName string;
-    get fieldInits FieldInit[];
+    get fieldInits TypedFieldInit[];
 }
 
 export struct TypedFloatExpr
@@ -219,7 +240,7 @@ export struct TypedFunctionExpr
 
 export struct TypedFunctionLookupExpr
 {
-    get func Function*;
+    get func TypedFunction*;
 }
 
 export struct TypedGetPtrExpr
@@ -326,7 +347,7 @@ export struct TypedStructExpr
 export struct TypedStructInitExpr
 {
     get type TypeRef*;
-    get fieldInits FieldInit[];
+    get fieldInits TypedFieldInit[];
 }
 
 export struct TypedSwitchExpr
