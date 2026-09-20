@@ -1,5 +1,11 @@
 module Meta;
 
+export struct TypedExpression
+{
+    get expr TypedExpr*;
+    get location CodeLocation;
+}
+
 export enum TypedExpr
 {
     ArrayBulkInit { expr TypedArrayBultInitExpr* } = 0,
@@ -58,7 +64,7 @@ export struct TypeRef
 export struct FieldInit
 {
     get name string;
-    get value TypedExpr*;
+    get value TypedExpression*;
 }
 
 export struct Function
@@ -69,18 +75,16 @@ export struct Function
 export struct TypedArrayBultInitExpr
 {
     get length i32;
-    get element TypedExpr*;
+    get element TypedExpression*;
     get elementsType TypeRef*;
     get arrType TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedArrayDirectInitExpr
 {
-    get elements TypedExpr*[];
+    get elements TypedExpression*[];
     get elementsType TypeRef*;
     get arrType TypeRef*;
-    get location CodeLocation;
 }
 
 export enum BinaryBitwiseOperator
@@ -94,10 +98,9 @@ export enum BinaryBitwiseOperator
 
 export struct TypedBinaryBitwiseExpr
 {
-    get lhs TypedExpr*;
-    get rhs TypedExpr*;
+    get lhs TypedExpression*;
+    get rhs TypedExpression*;
     get op BinaryBitwiseOperator;
-    get location CodeLocation;
 }
 
 export enum BinaryOperator
@@ -124,83 +127,69 @@ export enum BinaryOperator
 
 export struct TypedBinaryExpr
 {
-    get lhs TypedExpr*;
-    get rhs TypedExpr*;
+    get lhs TypedExpression*;
+    get rhs TypedExpression*;
     get op BinaryOperator;
-    get location CodeLocation;
 }
 
 export struct TypedBitwiseNotExpr
 {
-    get expr TypedExpr*;
-    get location CodeLocation;
+    get expr TypedExpression*;
 }
 
 export struct TypedBlockExpr
 {
-    get body TypedExpr*[];
-    get location CodeLocation;
+    get body TypedExpression*[];
     get isNewScope bool;
 }
 
 export struct TypedBoolExpr
 {
     get value bool;
-    get location CodeLocation;
 }
 
 export struct TypedBreakExpr
-{
-    get location CodeLocation;
-}
+{}
 
 export enum TypedCallProvider
 {
     Function { func Function* } = 0,
-    FunctionPtr { funcPtr TypedExpr* } = 1,
+    FunctionPtr { funcPtr TypedExpression* } = 1,
 }
 
 export struct TypedCallExpr
 {
     get provider TypedCallProvider;
-    get args TypedExpr*[];
-    get location CodeLocation;
+    get args TypedExpression*[];
 }
 
 export struct TypedCastExpr
 {
-    get toCast TypedExpr*;
+    get toCast TypedExpression*;
     get toCastTo TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedContinueExpr
-{
-    get location CodeLocation;
-}
+{}
 
 export struct TypedDefaultExpr
 {
     get type TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedDeferExpr
 {
-    get toRun TypedExpr*;
-    get location CodeLocation;
+    get toRun TypedExpression*;
 }
 
 export struct TypedDereferenceExpr
 {
-    get expr TypedExpr*;
-    get location CodeLocation;
+    get expr TypedExpression*;
 }
 
 export struct TypedEnumExpr
 {
     get type TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedEnumInitExpr
@@ -208,22 +197,19 @@ export struct TypedEnumInitExpr
     get type TypeRef*;
     get variantName string;
     get fieldInits FieldInit[];
-    get location CodeLocation;
 }
 
 export struct TypedFloatExpr
 {
     get value f32;
-    get location CodeLocation;
 }
 
 export struct TypedForExpr
 {
-    get variable TypedExpr*;
-    get start TypedExpr*;
-    get end TypedExpr*;
-    get body TypedExpr*[];
-    get location CodeLocation;
+    get variable TypedExpression*;
+    get start TypedExpression*;
+    get end TypedExpression*;
+    get body TypedExpression*[];
 }
 
 export struct TypedFunctionExpr
@@ -234,13 +220,11 @@ export struct TypedFunctionExpr
 export struct TypedFunctionLookupExpr
 {
     get func Function*;
-    get location CodeLocation;
 }
 
 export struct TypedGetPtrExpr
 {
-    get expr TypedExpr*;
-    get location CodeLocation;
+    get expr TypedExpression*;
 }
 
 export struct TypedGlobalVariableExpr
@@ -250,117 +234,99 @@ export struct TypedGlobalVariableExpr
 
 export struct TypedIfExpr
 {
-    get cond TypedExpr*;
-    get ifBody TypedExpr*;
-    get elseBody Maybe!<TypedExpr*>;
-    get location CodeLocation;
+    get cond TypedExpression*;
+    get ifBody TypedExpression*;
+    get elseBody Maybe!<TypedExpression*>;
 }
 
 export struct TypedIntegerExpr
 {
     get value i32;
-    get location CodeLocation;
 }
 
 export struct TypedInvertExpr
 {
-    get expr TypedExpr*;
-    get location CodeLocation;
+    get expr TypedExpression*;
 }
 
 export struct TypedMetaFunctionNameExpr
-{
-    get location CodeLocation;
-}
+{}
 
 export struct TypedNegationExpr
 {
-    get expr TypedExpr*;
-    get location CodeLocation;
+    get expr TypedExpression*;
 }
 
 export struct TypedOperatorOverloadExpr
 {
-    get lhs TypedExpr*;
+    get lhs TypedExpression*;
     get op BinaryOperator;
-    get call TypedExpr*;
-    get location CodeLocation;
+    get call TypedExpression*;
 }
 
 export struct TypedPanicExpr
 {
-    get message TypedExpr*;
-    get location CodeLocation;
+    get message TypedExpression*;
 }
 
 export struct TypedReflectionExpr
 {
     get type TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedReturnExpr
 {
-    get value Maybe!<TypedExpr*>;
-    get location CodeLocation;
+    get value Maybe!<TypedExpression*>;
 }
 
 export struct TypedSizeOfExpr
 {
     get type TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedSliceAccessExpr
 {
-    get toAccess TypedExpr*;
-    get index TypedExpr*;
-    get location CodeLocation;
+    get toAccess TypedExpression*;
+    get index TypedExpression*;
 }
 
 export struct TypedSliceExpr
 {
-    get arr TypedExpr*;
-    get start Maybe!<TypedExpr*>;
-    get end Maybe!<TypedExpr*>;
+    get arr TypedExpression*;
+    get start Maybe!<TypedExpression*>;
+    get end Maybe!<TypedExpression*>;
     get sliceType TypeRef*;
     get arrType TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedStoreExpr
 {
-    get lhs TypedExpr*;
-    get rhs TypedExpr*;
-    get location CodeLocation;
+    get lhs TypedExpression*;
+    get rhs TypedExpression*;
 }
 
 export struct TypedStringExpr
 {
     get value string;
-    get location CodeLocation;
 }
 
 export struct TypedStructAccessExpr
 {
-    get toAccess TypedExpr*;
+    get toAccess TypedExpression*;
     get fieldName string;
     get toAccessType TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedStructExpr
 {
     get type TypeRef*;
-    get operatorOverloads TypedExpr*;
-    get location CodeLocation;
+    get operatorOverloads TypedExpression*;
 }
 
 export struct TypedStructInitExpr
 {
     get type TypeRef*;
     get fieldInits FieldInit[];
-    get location CodeLocation;
 }
 
 export struct TypedSwitchExpr
@@ -375,28 +341,24 @@ export struct TypedUnsafeExpr
 
 export struct TypedUsingExpr
 {
-    get newContext TypedExpr*;
-    get body TypedExpr*;
-    get location CodeLocation;
+    get newContext TypedExpression*;
+    get body TypedExpression*;
 }
 
 export struct TypedVariableExpr
 {
     get name string;
     get type TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedVariableDeclarationExpr
 {
     get name string;
     get type TypeRef*;
-    get location CodeLocation;
 }
 
 export struct TypedWhileExpr
 {
-    get cond TypedExpr*;
-    get body TypedExpr*[];
-    get location CodeLocation;
+    get cond TypedExpression*;
+    get body TypedExpression*[];
 }
