@@ -278,7 +278,6 @@ export struct TypedNegationExpr
 
 export struct TypedOperatorOverloadExpr
 {
-    get lhs TypedExpression*;
     get op BinaryOperator;
     get call TypedExpression*;
 }

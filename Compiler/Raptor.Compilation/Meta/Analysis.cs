@@ -1,5 +1,6 @@
 ﻿using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
+using static Raptor.Compilation.Meta.TypedExpr;
 
 namespace Raptor.Compilation.Meta;
 
@@ -92,6 +93,26 @@ public struct RaptorType
     public RaptorTypeKind Kind;
     public int Size;
     public bool IsExported;
+}
+
+public enum RaptorMaybeKind
+{
+    None = 0,
+    Some = 1,
+}
+
+public unsafe struct RaptorMaybe<T>
+{
+    public RaptorMaybe(RaptorMaybeKind kind, T value)
+    {
+        Kind = kind;
+        Value = value;
+        _padding = 0;
+    }
+
+    public RaptorMaybeKind Kind;
+    private int _padding;
+    public T Value;
 }
 
 public unsafe struct TypedExpr
@@ -266,3 +287,199 @@ public struct TypedBoolExpr
 public struct TypedBreakExpr
 {}
 
+public unsafe struct TypedCallProvider
+{
+    public TypedCallProvider(TypedCallProviderKind kind, void* data)
+    {
+        Kind = kind;
+        Data = data;
+        _padding = 0;
+    }
+
+    public TypedCallProviderKind Kind;
+    private int _padding;
+    public void* Data;
+
+    public enum TypedCallProviderKind
+    {
+        Function = 0,
+        FunctionPtr = 1,
+    }
+}
+
+public struct TypedCallExpr
+{
+    public TypedCallProvider Provider;
+    // TypedExpression*
+    public RaptorSlice<IntPtr> Args;
+}
+
+public unsafe struct TypedCastExpr
+{
+    public TypedExpression* Expr;
+    public RaptorType* ToCastTo;
+}
+
+public struct TypedContinueExpr
+{}
+
+public unsafe struct TypedDefaultExpr
+{
+    public RaptorType* Type;
+}
+
+public unsafe struct TypedDeferExpr
+{
+    public TypedExpression* ToRun;
+}
+
+public unsafe struct TypedDereferenceExpr
+{
+    public TypedExpression* Expr;
+}
+
+public unsafe struct TypedEnumExpr
+{
+    public RaptorType* Type;
+}
+
+public unsafe struct TypedEnumInitExpr
+{
+    public RaptorType* Type;
+    public RaptorString VariantName;
+    // TypedFieldInit*
+    public RaptorSlice<IntPtr> FieldInits;
+}
+
+public struct TypedFloatExpr
+{
+    public float Value;
+}
+
+public unsafe struct TypedForExpr
+{
+    public TypedExpression* Variable;
+    public TypedExpr* Start;
+    public TypedExpr* End;
+    // TypedExpression*
+    public RaptorSlice<IntPtr> Body;
+}
+
+public unsafe struct TypedFunctionExpr
+{
+    public TypedFunction* Function;
+    // TypedExpression*
+    public RaptorMaybe<RaptorSlice<IntPtr>> Body;
+}
+
+public unsafe struct TypedFunctionLookupExpr
+{
+    public TypedFunction* Function;
+}
+
+public unsafe struct TypedGetPtrExpr
+{
+    public TypedExpression* Expr;
+}
+
+public unsafe struct TypedGlobalVariableExpr
+{
+    public RaptorString Name;
+    public RaptorType* Type;
+    public AccessModifier AccessModifier;
+}
+
+public unsafe struct TypedIfExpr
+{
+    public TypedExpression* Condition;
+    public TypedExpression* ThenBody;
+    // TypedExpression*
+    public RaptorMaybe<IntPtr> ElseBody;
+}
+
+public struct TypedIntegerExpr
+{
+    public int Value;
+}
+
+public unsafe struct TypedInvertExpr
+{
+    public TypedExpression* Expr;
+}
+
+public struct TypedMetaFunctionNameExpr
+{ }
+
+public unsafe struct TypedNegationExpr
+{
+    public TypedExpression* Expr;
+}
+
+public unsafe struct TypedOperatorOverloadExpr
+{
+    public BinaryOperator Op;
+    public TypedExpression* Call;
+}
+
+public unsafe struct TypedPanicExpr
+{
+    public TypedExpression* Message;
+}
+
+public unsafe struct TypedReflectionExpr
+{
+    public RaptorType* Type;
+}
+
+public struct TypedReturnExpr
+{
+    // TypedExpression*
+    public RaptorMaybe<IntPtr> Value;
+}
+
+public unsafe struct TypedSizeOfExpr
+{
+    public RaptorType* Type;
+}
+
+public unsafe struct TypedSliceAccessExpr
+{
+    public TypedExpression* Slice;
+    public TypedExpression* Index;
+}
+
+public unsafe struct TypedSliceExpr
+{
+    public TypedExpression* Arr;
+    // TypedExpression*
+    public RaptorMaybe<IntPtr> Start;
+    // TypedExpression*
+    public RaptorMaybe<IntPtr> End;
+    public RaptorType* SliceType;
+    public RaptorType* ArrType;
+}
+
+public unsafe struct TypedStoreExpr
+{
+    public TypedExpression* Lhs;
+    public TypedExpression* Rhs;
+}
+
+public struct TypedStringExpr
+{
+    public RaptorString Value;
+}
+
+public unsafe struct TypedStructAccessExpr
+{
+    public TypedExpression* Struct;
+    public RaptorString FieldName;
+    public RaptorType* ToAccessType;
+}
+
+public unsafe struct TypedStructExpr
+{
+    public RaptorType* Type;
+    // TypedExpression*
+    public RaptorSlice<IntPtr> OperatorOverloads;
+}
