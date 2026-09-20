@@ -1,4 +1,5 @@
-﻿using Raptor.Compilation.Modules;
+﻿using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Modules;
 
 namespace Raptor.Compilation.Meta;
 
@@ -14,9 +15,11 @@ public unsafe struct TypedExpression
 // TODO: tagged union info here
 public struct RaptorTypeKind
 {
-    public int Value;
+    public TypeVariety Value;
 
     private int _padding;
+
+
 }
 
 public struct RaptorType
@@ -120,4 +123,12 @@ public unsafe struct TypedFunction
     public bool IsUnsafe;
     public RaptorString SourcePackage;
     public RaptorCodeLocation Location;
+}
+
+public unsafe struct TypedArrayBulkInitExpr
+{
+    public int Length;
+    public TypedExpression* Element;
+    public RaptorType* ElementsType;
+    public RaptorType* ArrType;
 }
