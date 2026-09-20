@@ -55,12 +55,6 @@ export enum TypedExpr
     While { expr TypedWhileExpr* } = 44,
 }
 
-// TODO: expand this
-export struct TypeRef
-{ 
-    get name i32;
-}
-
 export struct TypedFieldInit
 {
     get name string;
@@ -70,7 +64,7 @@ export struct TypedFieldInit
 export struct TypedFunctionArgument
 {
     get name string;
-    get type TypeRef*;
+    get type Type*;
 }
 
 export enum ExternSource
@@ -84,7 +78,7 @@ export struct TypedFunction
 {
     get name string;
     get moduleName string;
-    get returnType TypeRef*;
+    get returnType Type*;
     get args TypedFunctionArgument[];
     get accessModifier AccessModifier;
     get externSource ExternSource;
@@ -97,15 +91,15 @@ export struct TypedArrayBultInitExpr
 {
     get length i32;
     get element TypedExpression*;
-    get elementsType TypeRef*;
-    get arrType TypeRef*;
+    get elementsType Type*;
+    get arrType Type*;
 }
 
 export struct TypedArrayDirectInitExpr
 {
     get elements TypedExpression*[];
-    get elementsType TypeRef*;
-    get arrType TypeRef*;
+    get elementsType Type*;
+    get arrType Type*;
 }
 
 export enum BinaryBitwiseOperator
@@ -187,7 +181,7 @@ export struct TypedCallExpr
 export struct TypedCastExpr
 {
     get toCast TypedExpression*;
-    get toCastTo TypeRef*;
+    get toCastTo Type*;
 }
 
 export struct TypedContinueExpr
@@ -195,7 +189,7 @@ export struct TypedContinueExpr
 
 export struct TypedDefaultExpr
 {
-    get type TypeRef*;
+    get type Type*;
 }
 
 export struct TypedDeferExpr
@@ -210,12 +204,12 @@ export struct TypedDereferenceExpr
 
 export struct TypedEnumExpr
 {
-    get type TypeRef*;
+    get type Type*;
 }
 
 export struct TypedEnumInitExpr
 {
-    get type TypeRef*;
+    get type Type*;
     get variantName string;
     get fieldInits TypedFieldInit[];
 }
@@ -235,7 +229,8 @@ export struct TypedForExpr
 
 export struct TypedFunctionExpr
 {
-    // TODO
+    get function TypedFunction*;
+    get body Maybe!<TypedExpression*[]>;
 }
 
 export struct TypedFunctionLookupExpr
@@ -250,7 +245,9 @@ export struct TypedGetPtrExpr
 
 export struct TypedGlobalVariableExpr
 {
-    // TODO
+    get name string;
+    get type Type*;
+    get accessModifier AccessModifier;
 }
 
 export struct TypedIfExpr
@@ -292,7 +289,7 @@ export struct TypedPanicExpr
 
 export struct TypedReflectionExpr
 {
-    get type TypeRef*;
+    get type Type*;
 }
 
 export struct TypedReturnExpr
@@ -302,7 +299,7 @@ export struct TypedReturnExpr
 
 export struct TypedSizeOfExpr
 {
-    get type TypeRef*;
+    get type Type*;
 }
 
 export struct TypedSliceAccessExpr
@@ -316,8 +313,8 @@ export struct TypedSliceExpr
     get arr TypedExpression*;
     get start Maybe!<TypedExpression*>;
     get end Maybe!<TypedExpression*>;
-    get sliceType TypeRef*;
-    get arrType TypeRef*;
+    get sliceType Type*;
+    get arrType Type*;
 }
 
 export struct TypedStoreExpr
@@ -335,29 +332,53 @@ export struct TypedStructAccessExpr
 {
     get toAccess TypedExpression*;
     get fieldName string;
-    get toAccessType TypeRef*;
+    get toAccessType Type*;
 }
 
 export struct TypedStructExpr
 {
-    get type TypeRef*;
+    get type Type*;
     get operatorOverloads TypedExpression*;
 }
 
 export struct TypedStructInitExpr
 {
-    get type TypeRef*;
+    get type Type*;
     get fieldInits TypedFieldInit[];
+}
+
+export enum SwitchCase
+{
+    Integer { val i32 } = 0,
+    Enum { variantName string, extracts string[] } = 1,
+}
+
+export struct TypedSwitchBlock
+{
+    get switchCase SwitchCase;
+    get block TypedExpression*[];
 }
 
 export struct TypedSwitchExpr
 {
-    // TODO
+    get switchOn TypedExpression*;
+    get cases TypedSwitchBlock[];
+    get defaultBlock TypedExpression*[];
+}
+
+export enum UnsafeFlag
+{
+    None = 0,
+    CallUnsafe = 1,
+    PointerCast = 2,
+    StructInternals = 4,
+    Default = 8,
 }
 
 export struct TypedUnsafeExpr
 {
-    // TODO
+    get flags UnsafeFlag[];
+    get body TypedExpression*[];
 }
 
 export struct TypedUsingExpr
@@ -369,13 +390,13 @@ export struct TypedUsingExpr
 export struct TypedVariableExpr
 {
     get name string;
-    get type TypeRef*;
+    get type Type*;
 }
 
 export struct TypedVariableDeclarationExpr
 {
     get name string;
-    get type TypeRef*;
+    get type Type*;
 }
 
 export struct TypedWhileExpr
