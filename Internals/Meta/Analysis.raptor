@@ -3,6 +3,7 @@ module Meta;
 export struct TypedExpression
 {
     get expr TypedExpr*;
+    get type Type*;
     get location CodeLocation;
 }
 
