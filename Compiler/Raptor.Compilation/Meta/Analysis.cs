@@ -1,6 +1,6 @@
-﻿using Raptor.Compilation.LlvmWrappers;
+﻿using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
-using static Raptor.Compilation.Meta.TypedExpr;
 
 namespace Raptor.Compilation.Meta;
 
@@ -482,4 +482,86 @@ public unsafe struct TypedStructExpr
     public RaptorType* Type;
     // TypedExpression*
     public RaptorSlice<IntPtr> OperatorOverloads;
+}
+
+public unsafe struct TypedStructInitExpr
+{
+    public RaptorType* Type;
+    // TypedFieldInit*
+    public RaptorSlice<IntPtr> FieldInits;
+}
+
+public unsafe struct TypedSwitchCase
+{
+    public TypedSwitchCaseType Type;
+
+    private int _padding;
+
+    private fixed long _vals[2];
+
+    public static TypedSwitchCase Create<T>(TypedSwitchCaseType type, T val) where T : unmanaged
+    {
+        var result = new TypedSwitchCase { Type = type };
+
+        T* funcKind = (T*)&result._vals[0];
+        *funcKind = val;
+
+        return result;
+    }
+
+    public enum TypedSwitchCaseType
+    {
+        Integer = 0,
+        Enum = 1,
+    }
+}
+
+
+public struct TypedSwitchBlock
+{
+    public TypedSwitchCase SwitchCase;
+
+    // TypedExpression*
+    public RaptorSlice<IntPtr> Body;
+}
+
+public unsafe struct TypedSwitchExpr
+{
+    public TypedExpression* Condition;
+    // TypedSwitchBlock*
+    public RaptorSlice<IntPtr> Cases;
+    // TypedExpression*
+    public RaptorMaybe<RaptorSlice<IntPtr>> DefaultCase;
+}
+
+public struct TypedUnsafeExpr
+{
+    public RaptorSlice<UnsafeFlag> Flags;
+    // TypedExpression*
+    public RaptorSlice<IntPtr> Body;
+}
+
+public unsafe struct TypedUsingExpr
+{
+    public TypedExpression* NewContext;
+    public TypedExpr* Body;
+}
+
+public unsafe struct TypedVariableExpr
+{
+    public RaptorString Name;
+    public RaptorType* Type;
+}
+
+public unsafe struct TypedVariableDeclarationExpr
+{
+    public RaptorString Name;
+    public RaptorType* Type;
+}
+
+public unsafe struct TypedWhileExpr
+{
+    public TypedExpression* Cond;
+    // TypedExpression*
+    public RaptorSlice<IntPtr> Body;
 }

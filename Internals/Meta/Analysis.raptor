@@ -363,7 +363,7 @@ export struct TypedSwitchExpr
 {
     get switchOn TypedExpression*;
     get cases TypedSwitchBlock[];
-    get defaultBlock TypedExpression*[];
+    get defaultBlock Maybe!<TypedExpression*[]>;
 }
 
 export enum UnsafeFlag
