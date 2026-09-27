@@ -1,7 +1,17 @@
-﻿namespace Raptor.Compilation.Meta;
+﻿using System.Runtime.InteropServices;
+
+namespace Raptor.Compilation.Meta;
 
 public unsafe struct RaptorString
 {
+    public RaptorString(string str)
+    {
+        Length = str.Length;
+        Allocator = new RaptorAllocator();
+        Data = (sbyte*)Marshal.StringToHGlobalAnsi(str);
+        ShouldDestroy = false;
+    }
+
     public RaptorAllocator Allocator;
     public sbyte* Data;
     public int Length;

@@ -15,13 +15,13 @@ public unsafe struct TypedExpression
 
 public unsafe struct RaptorTypeKind
 {
-    public TypeVariety Value;
+    public TypeKind Value;
 
     private int _padding;
 
     private fixed long _vals[4];
 
-    public static RaptorTypeKind Create<T>(TypeVariety variety, T val) where T : unmanaged
+    public static RaptorTypeKind Create<T>(TypeKind variety, T val) where T : unmanaged
     {
         var result = new RaptorTypeKind { Value = variety };
 
@@ -29,6 +29,11 @@ public unsafe struct RaptorTypeKind
         *funcKind = val;
 
         return result;
+    }
+
+    public static RaptorTypeKind Create(TypeKind variety)
+    {
+        return Create<byte>(variety, 0);
     }
 }
 

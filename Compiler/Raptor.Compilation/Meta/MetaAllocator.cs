@@ -15,9 +15,9 @@ namespace Raptor.Compilation.Meta
             AddNewArena();
         }
 
-        public unsafe T* Alloc<T>() where T: unmanaged
+        public unsafe T* Alloc<T>(int count = 1) where T: unmanaged
         {
-            int size = sizeof(T);
+            int size = sizeof(T) * count;
 
             int newPosition = _currentArenaPosition + size;
             if(newPosition > ArenaSize)

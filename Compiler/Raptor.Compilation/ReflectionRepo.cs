@@ -1,6 +1,7 @@
 ﻿using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
 
 namespace Raptor.Compilation;
@@ -9,10 +10,286 @@ public class ReflectionRepo
 {
     private readonly Dictionary<TypeRef, ValueRef> _reflectionPointers = new();
 
+    // RaptorType*
+    private readonly Dictionary<TypeRef, IntPtr> _analysisTypes = new();
+
+    public unsafe RaptorType* GetAnalysisType(
+        TypeRef type,
+        ModuleContext moduleContext,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo)
+    {
+        if(_analysisTypes.TryGetValue(type, out IntPtr ptr))
+        {
+            return (RaptorType*)ptr;
+        }
+
+        Struct? typeStruct = moduleContext.GetStruct(type);
+
+        RaptorType* newType = allocator.Alloc<RaptorType>();
+        _analysisTypes.Add(type, (IntPtr)newType);
+
+        newType->Id = type.GetHashCode();
+        newType->Name = new RaptorString(type.Name);
+        newType->ModuleName = new RaptorString(type.ModuleName.Name);
+        newType->FullName = new RaptorString(type.FullName);
+        newType->AccessModifier = typeStruct?.Access ?? AccessModifier.Public;
+        newType->IsExported = typeStruct?.Export ?? true;
+        newType->Size = (int)type.AbiSize(llvmInfo);
+        newType->Kind = GetAnalsisTypeKind(type, typeStruct, moduleContext, allocator, llvmInfo);
+
+        return newType;
+    }
+
+    private unsafe RaptorTypeKind GetAnalsisTypeKind(
+        TypeRef type,
+        Struct? typeStruct,
+        ModuleContext moduleContext,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo)
+    {
+        if (type.IsSlice())
+        {
+            return RaptorTypeKind.Create(
+                TypeKind.Slice,
+                GetAnalysisSliceData(type, moduleContext, allocator, llvmInfo));
+        }
+        else if (typeStruct != null)
+        {
+            if (typeStruct.IsArray())
+            {
+                return RaptorTypeKind.Create(
+                    TypeKind.Array,
+                    GetAnalysisArrayData(typeStruct, moduleContext, allocator, llvmInfo));
+            }
+            else if (typeStruct.StructType == StructType.Struct)
+            {
+                return RaptorTypeKind.Create(
+                    TypeKind.Struct,
+                    GetAnalysisStructData(typeStruct, moduleContext, allocator, llvmInfo));
+            }
+            else
+            {
+                return RaptorTypeKind.Create(
+                    TypeKind.Enum,
+                    GetAnalysisEnumData(typeStruct, moduleContext, allocator, llvmInfo));
+            }
+        }
+        else if (type.IsPointer())
+        {
+            return RaptorTypeKind.Create(
+                TypeKind.Pointer,
+                GetAnalysisPointerData(type, moduleContext, allocator, llvmInfo));
+        }
+        else if (type == moduleContext.I8)
+        {
+            return RaptorTypeKind.Create(TypeKind.I8);
+        }
+        else if (type == moduleContext.I16)
+        {
+            return RaptorTypeKind.Create(TypeKind.I16);
+        }
+        else if (type == moduleContext.I32)
+        {
+            return RaptorTypeKind.Create(TypeKind.I32);
+        }
+        else if (type == moduleContext.I64)
+        {
+            return RaptorTypeKind.Create(TypeKind.I64);
+        }
+        else if (type == moduleContext.F32)
+        {
+            return RaptorTypeKind.Create(TypeKind.F32);
+        }
+        else if (type == moduleContext.F64)
+        {
+            return RaptorTypeKind.Create(TypeKind.F64);
+        }
+        else if (type.IsFunction())
+        {
+            return RaptorTypeKind.Create(
+                TypeKind.Function,
+                GetAnalysisFunctionData(type, moduleContext, allocator, llvmInfo));
+        }
+        else
+        {
+            return RaptorTypeKind.Create(TypeKind.Void);
+        }
+    }
+
+    private unsafe RaptorTypeKindPointer GetAnalysisPointerData(
+        TypeRef type,
+        ModuleContext moduleContext,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo)
+    {
+        TypeRef? derefType = type.DereferenceType() ?? throw new CompilerException("Missing dereference type for reflection");
+
+        RaptorType* derefAnalysisType = GetAnalysisType(
+            derefType,
+            moduleContext,
+            allocator,
+            llvmInfo);
+
+        return new RaptorTypeKindPointer
+        {
+            DerefeType = derefAnalysisType,
+            DerefMut = derefType.Mut,
+        };
+    }
+
+    private unsafe RaptorTypeKindSlice GetAnalysisSliceData(
+        TypeRef type,
+        ModuleContext moduleContext,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo)
+    {
+        TypeRef dereferenceType = type.DereferenceType()
+            ?? throw new CompilerException("Missing dereference type for reflection");
+
+        return new RaptorTypeKindSlice
+        {
+            ElementType = GetAnalysisType(
+                dereferenceType,
+                moduleContext,
+                allocator,
+                llvmInfo),
+            ElementTypeMut = dereferenceType.Mut,
+        };
+    }
+
+    private unsafe RaptorTypeKindArray GetAnalysisArrayData(
+        Struct typeStruct,
+        ModuleContext moduleContext,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo)
+    {
+        TypeArrayDetails arrDetails = typeStruct.Fields[0].Type.ArrayDetails()
+            ?? throw new CompilerException("Array details missing for array");
+
+        return new RaptorTypeKindArray
+        {
+            ElementType = GetAnalysisType(
+                arrDetails.ElementType,
+                moduleContext,
+                allocator,
+                llvmInfo),
+            Length = arrDetails.Count,
+            ElementTypeMut = arrDetails.ElementType.Mut,
+        };
+    }
+
+    private unsafe RaptorTypeKindStruct GetAnalysisStructData(
+        Struct typeStruct,
+        ModuleContext moduleContext,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo)
+    {
+        RaptorStructField* fieldPtr = allocator.Alloc<RaptorStructField>(typeStruct.Fields.Length);
+        for (int i = 0; i < typeStruct.Fields.Length; i++)
+        {
+            var structField = new RaptorStructField
+            {
+                Name = new RaptorString(typeStruct.Fields[i].Name),
+                Type = GetAnalysisType(
+                    typeStruct.Fields[i].Type,
+                    moduleContext,
+                    allocator,
+                    llvmInfo),
+                Access = typeStruct.Fields[i].Access,
+            };
+            fieldPtr[i] = structField;
+        }
+
+        return new RaptorTypeKindStruct
+        {
+            Fields = new RaptorSlice<RaptorStructField> { Ptr = fieldPtr, Length = typeStruct.Fields.Length }
+        };
+    }
+
+    private unsafe RaptorTypeKindEnum GetAnalysisEnumData(
+        Struct typeStruct,
+        ModuleContext moduleContext,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo)
+    {
+        RaptorEnumVariant* fieldPtr = allocator.Alloc<RaptorEnumVariant>(typeStruct.EnumItems.Count);
+        int counter = 0;
+        foreach(var pair in typeStruct.EnumItems)
+        {
+            var enumVariant = new RaptorEnumVariant
+            {
+                Name = new RaptorString(pair.Key),
+                Value = pair.Value.Value,
+                Fields = new RaptorSlice<RaptorStructField>
+                {
+                    Ptr = allocator.Alloc<RaptorStructField>(pair.Value.Fields.Length),
+                    Length = pair.Value.Fields.Length
+                }
+            };
+
+            for (int i = 0; i < pair.Value.Fields.Length; i++)
+            {
+                var structField = new RaptorStructField
+                {
+                    Name = new RaptorString(pair.Value.Fields[i].Name),
+                    Type = GetAnalysisType(
+                        pair.Value.Fields[i].Type,
+                        moduleContext,
+                        allocator,
+                        llvmInfo),
+                    Access = pair.Value.Fields[i].Access,
+                };
+                enumVariant.Fields.Ptr[i] = structField;
+            }
+
+            fieldPtr[counter] = enumVariant;
+            counter++;
+        }
+
+        return new RaptorTypeKindEnum
+        {
+            Variants = new RaptorSlice<RaptorEnumVariant> { Ptr = fieldPtr, Length = typeStruct.Fields.Length }
+        };
+    }
+
+    private unsafe RaptorTypeKindFunction GetAnalysisFunctionData(
+        TypeRef type,
+        ModuleContext moduleContext,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo)
+    {
+        TypeFunctionDetails funcDetails = type.GetFunctionDetails();
+
+        RaptorType** argsPtr = (RaptorType**)allocator.Alloc<IntPtr>(funcDetails.Args.Length);
+        for(int i = 0; i < funcDetails.Args.Length; i++)
+        {
+            argsPtr[i] = GetAnalysisType(
+                funcDetails.Args[i],
+                moduleContext,
+                allocator,
+                llvmInfo);
+        }
+
+        return new RaptorTypeKindFunction
+        {
+            ReturnType = GetAnalysisType(
+                funcDetails.ReturnType,
+                moduleContext,
+                allocator,
+                llvmInfo),
+            Args = new RaptorSlice<IntPtr>
+            {
+                Ptr = allocator.Alloc<IntPtr>(funcDetails.Args.Length),
+                Length = funcDetails.Args.Length
+            },
+            IsVarArgs = funcDetails.IsVarArg
+        };
+    }
+
     public CompTimeValue GetCompTimeReflection(TypeRef type, ModuleContext moduleContext)
     {
         Struct? typeStruct = moduleContext.GetStruct(type);
-
 
         // This is missing kind and size
         var dict = new Dictionary<string, CompTimeValue>
