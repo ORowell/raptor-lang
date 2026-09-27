@@ -1,4 +1,6 @@
-﻿using Raptor.Compilation.Ast.Abstractions;
+﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
 
@@ -11,6 +13,32 @@ public unsafe struct TypedExpression
     public RaptorType* Type;
 
     public RaptorCodeLocation Location;
+
+    public static TypedExpression* Create<T>(
+        AnalysisContext context,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo,
+        TypeRef type,
+        BuildState buildState,
+        T expr) where T : unmanaged
+    {
+        TypedExpression* result = allocator.Alloc<TypedExpression>();
+        result->Type = context.Reflection.GetAnalysisType(type, context.ModuleContext, allocator, llvmInfo);
+        result->Location = new RaptorCodeLocation(buildState);
+
+        T* exprPtr = allocator.Alloc<T>();
+        *exprPtr = expr;
+
+        TypedExpr* typedExpr = allocator.Alloc<TypedExpr>();
+        *typedExpr = new TypedExpr
+        {
+            Kind = TypedExpr.TypedExprKind.ArrayBulkInit,
+            Data = exprPtr,
+        };
+        result->Expr = typedExpr;
+
+        return result;
+    }
 }
 
 public unsafe struct RaptorTypeKind

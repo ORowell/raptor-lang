@@ -2,6 +2,7 @@
 using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.CodeGen;
@@ -94,4 +95,17 @@ internal class ArrayBulkInitCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => true;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedArrayBulkInitExpr
+        {
+            Length = _length,
+            Element = _element.AsTypedExpression(context, allocator, llvmInfo),
+            ArrType = context.Reflection.GetAnalysisType(_arrType, context.ModuleContext, allocator, llvmInfo),
+            ElementsType = context.Reflection.GetAnalysisType(_elementsType, context.ModuleContext, allocator, llvmInfo),
+        };
+
+        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+    }
 }

@@ -3,6 +3,7 @@ using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Variables;
 
@@ -25,6 +26,8 @@ public interface ICodeGen
     bool Branches(Primitives primitives);
 
     bool IsAddressable();
+
+    unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo);
 }
 
 public readonly record struct CodeGenContext(
