@@ -2,6 +2,7 @@
 using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Variables;
 
@@ -69,4 +70,15 @@ public class CastCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedCastExpr
+        {
+            Expr = _toCast.AsTypedExpression(context, allocator, llvmInfo),
+            ToCastTo = context.Reflection.GetAnalysisType(_toCastTo, context.ModuleContext, allocator, llvmInfo),
+        };
+
+        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+    }
 }

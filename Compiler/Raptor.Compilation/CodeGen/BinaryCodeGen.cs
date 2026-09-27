@@ -4,7 +4,9 @@ using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.Lexing;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Variables;
+using System.Xml.Linq;
 
 namespace Raptor.Compilation.CodeGen;
 
@@ -262,4 +264,31 @@ public class BinaryCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedBinaryExpr
+        {
+            Lhs = _lhs.AsTypedExpression(context, allocator, llvmInfo),
+            Rhs = _rhs.AsTypedExpression(context, allocator, llvmInfo),
+            Operator = _op switch
+            {
+                '+' => BinaryOperator.Plus,
+                '-' => BinaryOperator.Minus,
+                '*' => BinaryOperator.Multiply,
+                '/' => BinaryOperator.Divide,
+                Tokens.EqualsCheck => BinaryOperator.Equals,
+                Tokens.NotEqualsCheck => BinaryOperator.NotEquals,
+                '<' => BinaryOperator.LessThan,
+                '>' => BinaryOperator.GreaterThan,
+                Tokens.LessThanOrEqual => BinaryOperator.LessThanOrEqual,
+                Tokens.GreaterThanOrEqual => BinaryOperator.GreaterThanOrEqual,
+                Tokens.And => BinaryOperator.And,
+                Tokens.Or => BinaryOperator.Or,
+                _ => throw new CompilerException("Unexpected binary operator was passed through to code generation phase."),
+            }
+        };
+
+        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+    }
 }

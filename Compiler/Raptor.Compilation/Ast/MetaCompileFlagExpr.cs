@@ -55,11 +55,11 @@ namespace Raptor.Compilation.Ast
                         return new NoCodeGen(context.Primitives.Unknown);
                     }
 
-                    return new BoolCodeGen(parsedValue);
+                    return new BoolCodeGen(parsedValue, _buildState);
                 }
                 else
                 {
-                    return new BoolCodeGen(defaultCompTime.AsValueType<bool>());
+                    return new BoolCodeGen(defaultCompTime.AsValueType<bool>(), _buildState);
                 }
             }
             else if(defaultType == context.Primitives.I32)

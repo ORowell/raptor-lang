@@ -3,7 +3,9 @@ using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.Lexing;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Variables;
+using System.Xml.Linq;
 
 namespace Raptor.Compilation.CodeGen;
 
@@ -54,4 +56,24 @@ public class BinaryBitwiseCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedBinaryBitwiseExpr
+        {
+            Left = _lhs.AsTypedExpression(context, allocator, llvmInfo),
+            Right = _rhs.AsTypedExpression(context, allocator, llvmInfo),
+            Operator = _op switch
+            {
+                Tokens.BitAnd => BinaryBitwiseOperator.BitAnd,
+                Tokens.BitOr => BinaryBitwiseOperator.BitOr,
+                Tokens.BitXor => BinaryBitwiseOperator.BitXor,
+                Tokens.BitShiftLeft => BinaryBitwiseOperator.BitShiftLeft,
+                Tokens.BitShiftRight => BinaryBitwiseOperator.BitShiftRight,
+                _ => throw new InvalidOperationException($"Invalid binary bitwise operator: {_op}")
+            }
+        };
+
+        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+    }
 }

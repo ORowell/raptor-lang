@@ -2,7 +2,10 @@
 using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
+using Raptor.Compilation.Utility;
 using Raptor.Compilation.Variables;
+using System.Xml.Linq;
 
 namespace Raptor.Compilation.CodeGen;
 
@@ -53,4 +56,15 @@ public class BlockCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => _body.Any(x => x.Branches(primitives));
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedBlockExpr
+        {
+            Body = _body.ToAnalysisSlice(allocator, context, llvmInfo),
+            IsNewScope = _newScope
+        };
+
+        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+    }
 }

@@ -26,7 +26,7 @@ public class DefaultExpr : IExpr
             _buildState.Add(LogRepo.DefaultOutsideUnsafe, "Default must be used within unsafe block.");
         }
 
-        return new DefaultCodeGen(type);
+        return new DefaultCodeGen(type, _buildState);
     }
 
 }

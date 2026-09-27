@@ -1,4 +1,10 @@
-﻿namespace Raptor.Compilation.Utility;
+﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.CodeGen;
+using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
+using System.Xml.Linq;
+
+namespace Raptor.Compilation.Utility;
 
 public static class CollectionExtensions
 {
@@ -7,8 +13,18 @@ public static class CollectionExtensions
         return new Dictionary<U, V>(orig);
     }
 
-    public static List<T> Clone<T>(this List<T> orig) where T : notnull
+    public static unsafe RaptorSlice<IntPtr> ToAnalysisSlice(
+        this ICodeGen[] list,
+        MetaAllocator allocator,
+        AnalysisContext context,
+        LlvmInfo llvmInfo)
     {
-        return new List<T>(orig);
+        TypedExpression** elements = (TypedExpression**)allocator.Alloc<IntPtr>(list.Length);
+        for (int i = 0; i < list.Length; i++)
+        {
+            elements[i] = list[i].AsTypedExpression(context, allocator, llvmInfo);
+        }
+
+        return new RaptorSlice<IntPtr> { Ptr = (IntPtr*)elements, Length = list.Length };
     }
 }

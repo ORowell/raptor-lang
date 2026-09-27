@@ -257,9 +257,10 @@ public class Parser
                     return ParseDereference();
                 case Tokens.True:
                 case Tokens.False:
+                    BuildState buildState = _lexer.GetBuildState();
                     _lexer.Next();
                     isBlock = false;
-                    return new BoolExpr(state.Token == Tokens.True);
+                    return new BoolExpr(state.Token == Tokens.True, buildState);
                 case Tokens.If:
                     isBlock = true;
                     return ParseIf(false);

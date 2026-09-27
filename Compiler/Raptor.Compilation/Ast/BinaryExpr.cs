@@ -117,8 +117,8 @@ public class BinaryExpr : IExpr
         ICodeGen[] codeGen;
         if (_op == Tokens.EmptyIndex)
         {
-            args = [lhsOpOverload.Item1, rhsOpOverload.Item1, new BoolExpr(forStore)];
-            codeGen = [lhsOpOverload.Item2, rhsOpOverload.Item2, new BoolCodeGen(forStore)];
+            args = [lhsOpOverload.Item1, rhsOpOverload.Item1, new BoolExpr(forStore, _buildState)];
+            codeGen = [lhsOpOverload.Item2, rhsOpOverload.Item2, new BoolCodeGen(forStore, _buildState)];
         }
         else
         {
