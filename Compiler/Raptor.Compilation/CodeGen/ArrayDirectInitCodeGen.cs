@@ -98,6 +98,13 @@ public class ArrayDirectInitCodeGen : ICodeGen
             ElementsType = context.Reflection.GetAnalysisType(_elementsType, context.ModuleContext, allocator, llvmInfo),
         };
 
-        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.ArrayDirectInit);
     }
 }

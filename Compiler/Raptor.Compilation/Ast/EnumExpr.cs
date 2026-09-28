@@ -180,6 +180,6 @@ public class EnumExpr : ITopLevelExpr
             }
         }
 
-        return new EnumCodeGen(_struct.Type);
+        return new EnumCodeGen(_struct.Type, _buildState);
     }
 }

@@ -49,6 +49,13 @@ public class ContinueCodeGen : ICodeGen
     {
         var expr = new TypedContinueExpr();
 
-        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Continue);
     }
 }

@@ -44,6 +44,13 @@ public class DefaultCodeGen : ICodeGen
             Type = context.Reflection.GetAnalysisType(_type, context.ModuleContext, allocator, llvmInfo),
         };
 
-        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Default);
     }
 }

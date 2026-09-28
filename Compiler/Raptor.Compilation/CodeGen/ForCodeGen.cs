@@ -3,7 +3,9 @@ using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
+using Raptor.Compilation.Utility;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.CodeGen;
@@ -137,4 +139,24 @@ public class ForCodeGen : ICodeGen, ILoop
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedForExpr
+        {
+            Variable = _variableExpr.AsTypedExpression(context, allocator, llvmInfo),
+            Start = _start.AsTypedExpression(context, allocator, llvmInfo),
+            End = _end.AsTypedExpression(context, allocator, llvmInfo),
+            Body = _body.ToAnalysisSlice(allocator, context, llvmInfo),
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.For);
+    }
 }

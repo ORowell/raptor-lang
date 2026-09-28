@@ -47,6 +47,13 @@ public class BoolCodeGen : ICodeGen
             Value = _value,
         };
 
-        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Bool);
     }
 }

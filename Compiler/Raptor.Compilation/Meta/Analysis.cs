@@ -20,7 +20,8 @@ public unsafe struct TypedExpression
         LlvmInfo llvmInfo,
         TypeRef type,
         BuildState buildState,
-        T expr) where T : unmanaged
+        T expr,
+        TypedExpr.TypedExprKind kind) where T : unmanaged
     {
         TypedExpression* result = allocator.Alloc<TypedExpression>();
         result->Type = context.Reflection.GetAnalysisType(type, context.ModuleContext, allocator, llvmInfo);
@@ -32,7 +33,7 @@ public unsafe struct TypedExpression
         TypedExpr* typedExpr = allocator.Alloc<TypedExpr>();
         *typedExpr = new TypedExpr
         {
-            Kind = TypedExpr.TypedExprKind.ArrayBulkInit,
+            Kind = kind,
             Data = exprPtr,
         };
         result->Expr = typedExpr;
@@ -392,8 +393,8 @@ public struct TypedFloatExpr
 public unsafe struct TypedForExpr
 {
     public TypedExpression* Variable;
-    public TypedExpr* Start;
-    public TypedExpr* End;
+    public TypedExpression* Start;
+    public TypedExpression* End;
     // TypedExpression*
     public RaptorSlice<IntPtr> Body;
 }

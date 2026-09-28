@@ -1,6 +1,8 @@
 ﻿using Raptor.Compilation.Ast;
 using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.CodeGen;
@@ -8,10 +10,12 @@ namespace Raptor.Compilation.CodeGen;
 public class DeferCodeGen : ICodeGen
 {
     private readonly ICodeGen _toRun;
+    private readonly BuildState _buildState;
 
-    public DeferCodeGen(ICodeGen toRun)
+    public DeferCodeGen(ICodeGen toRun, BuildState buildState)
     {
         _toRun = toRun;
+        _buildState = buildState;
     }
 
     public ValueRef CodeGen(CodeGenContext context)
@@ -33,4 +37,21 @@ public class DeferCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => _toRun.Branches(primitives);
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedDeferExpr
+        {
+            ToRun = _toRun.AsTypedExpression(context, allocator, llvmInfo)
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Defer);
+    }
 }

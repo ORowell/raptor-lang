@@ -16,6 +16,6 @@ public class DeferExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        return new DeferCodeGen(_toRun.Analyse(context, forStore));
+        return new DeferCodeGen(_toRun.Analyse(context, forStore), _buildState);
     }
 }

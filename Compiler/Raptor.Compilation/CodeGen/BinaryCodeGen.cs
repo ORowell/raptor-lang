@@ -289,6 +289,13 @@ public class BinaryCodeGen : ICodeGen
             }
         };
 
-        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Binary);
     }
 }

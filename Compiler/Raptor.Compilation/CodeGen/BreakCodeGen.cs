@@ -49,6 +49,13 @@ public class BreakCodeGen : ICodeGen
     {
         var expr = new TypedBreakExpr();
 
-        return TypedExpression.Create(context, allocator, llvmInfo, Type(context), _buildState, expr);
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Break);
     }
 }

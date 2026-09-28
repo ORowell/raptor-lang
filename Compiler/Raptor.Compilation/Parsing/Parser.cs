@@ -713,13 +713,14 @@ public class Parser
 
     private IExpr ParseNumber()
     {
+        BuildState buildState = _lexer.GetBuildState();
         string numStr = _lexer.Current().NumStr();
 
         if(!numStr.Contains('.'))
         {
             if (!int.TryParse(numStr, out int intVal))
             {
-                _lexer.GetBuildState().Add(
+                buildState.Add(
                     LogRepo.InvalidNumericValue,
                     $"Invalid integer value: {numStr}");
 
@@ -733,7 +734,7 @@ public class Parser
 
         if (!float.TryParse(numStr, out float floatVal))
         {
-            _lexer.GetBuildState().Add(
+            buildState.Add(
                 LogRepo.InvalidNumericValue,
                 $"Invalid floating point value: {numStr}");
 
@@ -742,7 +743,7 @@ public class Parser
 
         _lexer.Next();
 
-        return new FloatConstantExpr(floatVal);
+        return new FloatConstantExpr(floatVal, buildState);
     }
 
     private StringExpr ParseString()
