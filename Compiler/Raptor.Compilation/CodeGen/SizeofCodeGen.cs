@@ -1,6 +1,8 @@
 ﻿using Raptor.Compilation.Ast;
 using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.CodeGen;
@@ -8,10 +10,12 @@ namespace Raptor.Compilation.CodeGen;
 public class SizeOfCodeGen : ICodeGen
 {
     private readonly TypeRef _type;
+    private readonly BuildState _buildState;
 
-    public SizeOfCodeGen(TypeRef type)
+    public SizeOfCodeGen(TypeRef type, BuildState buildState)
     {
         _type = type;
+        _buildState = buildState;
     }
 
     public ValueRef CodeGen(CodeGenContext context)
@@ -32,4 +36,21 @@ public class SizeOfCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedSizeOfExpr
+        {
+            Type = context.Reflection.GetAnalysisType(_type, context.ModuleContext, allocator, llvmInfo),
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.SizeOf);
+    }
 }

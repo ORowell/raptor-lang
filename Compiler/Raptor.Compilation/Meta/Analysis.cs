@@ -578,7 +578,7 @@ public struct TypedUnsafeExpr
 public unsafe struct TypedUsingExpr
 {
     public TypedExpression* NewContext;
-    public TypedExpr* Body;
+    public TypedExpression* Body;
 }
 
 public unsafe struct TypedVariableExpr

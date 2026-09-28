@@ -1,6 +1,8 @@
 ﻿using Raptor.Compilation.Ast;
 using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.CodeGen;
@@ -8,10 +10,12 @@ namespace Raptor.Compilation.CodeGen;
 public class InvertCodeGen : ICodeGen
 {
     private readonly ICodeGen _toInvert;
+    private readonly BuildState _buildState;
 
-    public InvertCodeGen(ICodeGen toInvert)
+    public InvertCodeGen(ICodeGen toInvert, BuildState buildState)
     {
         _toInvert = toInvert;
+        _buildState = buildState;
     }
 
     public ValueRef CodeGen(CodeGenContext context)
@@ -42,4 +46,21 @@ public class InvertCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedInvertExpr
+        {
+            Expr = _toInvert.AsTypedExpression(context, allocator, llvmInfo)
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Invert);
+    }
 }

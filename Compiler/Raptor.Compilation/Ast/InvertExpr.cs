@@ -31,6 +31,6 @@ public class InvertExpr : IExpr
             _buildState.Add(LogRepo.InvalidBinaryOperation, "Can not use '!' on a value that is not 'bool'.");
         }
 
-        return new InvertCodeGen(codeGen);
+        return new InvertCodeGen(codeGen, _buildState);
     }
 }

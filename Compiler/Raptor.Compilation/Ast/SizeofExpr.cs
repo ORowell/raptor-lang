@@ -19,7 +19,7 @@ public class SizeofExpr : IExpr
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
         TypeRef type = _type.ToType(context.ModuleContext, context.GenericLookup);
-        return new SizeOfCodeGen(type);
+        return new SizeOfCodeGen(type, _buildState);
     }
 
 }
