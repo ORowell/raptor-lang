@@ -1,0 +1,39 @@
+module Main;
+
+using Meta;
+
+fn GetProject(flags CompileFlags*) Project*
+{
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    Add!<string>(&files, "Main.raptor");
+
+    Add!<IncludedLibrary>(
+        &libs,
+        IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion(), source: LibrarySource::Raptor });
+
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
+
+    return Make!<Project>(Project
+    {
+        name: "GeneratedBenchmark",
+        version: ProjectVersion { major: 0, minor: 0, patch: 1, description: "prerelease" },
+        outputType: OutputType::Exe,
+        debugSymbols: false,
+        optimisationLevel: OptimisationLevel::None,
+        externUnsafe: false,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags
+    });
+}
+
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
+{
+}
+
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
+{
+}
