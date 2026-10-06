@@ -10,11 +10,14 @@ namespace Raptor.Compilation.CodeGen;
 public class VariableCodeGen : ICodeGen
 {
     private readonly string _name;
+    private readonly TypeRef _variableType;
+
     private readonly BuildState _buildState;
 
-    public VariableCodeGen(string name, BuildState buildState)
+    public VariableCodeGen(string name, TypeRef variableType, BuildState buildState)
     {
         _name = name;
+        _variableType = variableType;
         _buildState = buildState;
     }
 
@@ -37,15 +40,7 @@ public class VariableCodeGen : ICodeGen
         return var.Ptr ?? throw new CompilerException("Var was null after allocation");
     }
 
-    public TypeRef Type(AnalysisContext context)
-    {
-        if (context.VarInfos.Contains(_name))
-        {
-            return context.VarInfos.Get(_name).Type;
-        }
-
-        return context.Primitives.Unknown;
-    }
+    public TypeRef Type(AnalysisContext context) => _variableType;
 
     public VariableInfo? GetVarInfo(AnalysisContext context)
     {

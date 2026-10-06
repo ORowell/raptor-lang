@@ -98,6 +98,8 @@ public static class Compiler
 
         FinaliseTypeSizes(internalBuildState, llvmInfo, logger, moduleRegistry);
 
+        PerformMetaAnalysis(codeGen, compileOptions.Name, compileOptions.UnsafeExtern, reflectionRepo, llvmInfo);
+
         var stringRepo = new StringRepo(baseModule);
         CodeGen(codeGen, logger, llvmInfo, builder, internalBuildState, stringRepo, reflectionRepo, moduleRegistry, compileOptions.Name);
 
@@ -557,15 +559,7 @@ public static class Compiler
                 {
                     codegens.Add(
                         expr.Analyse(
-                            new AnalysisContext(
-                                ast.ModuleContext,
-                                varInfos,
-                                UnsafeFlag.None,
-                                new GenericLookup(packageName),
-                                null,
-                                null,
-                                unsafeExtern,
-                                reflectionRepo),
+                            GetAnalysisContext(ast.ModuleContext, varInfos, packageName, unsafeExtern, reflectionRepo),
                             false));
                 }
             }
@@ -577,6 +571,52 @@ public static class Compiler
 
         logger.Log($"Performed analysis in {sw.ElapsedMilliseconds}ms.");
         return fileCodeGen.ToArray();
+    }
+
+    private static AnalysisContext GetAnalysisContext(
+        ModuleContext moduleContext,
+        VariableInfos varInfos,
+        string packageName,
+        bool unsafeExtern,
+        ReflectionRepo reflectionRepo)
+    {
+        return new AnalysisContext(
+            moduleContext,
+            varInfos,
+            UnsafeFlag.None,
+            new GenericLookup(packageName),
+            null,
+            null,
+            unsafeExtern,
+            reflectionRepo);
+    }
+
+    private static unsafe void PerformMetaAnalysis(
+        FileCodeGen[] files,
+        string packageName,
+        bool unsafeExtern,
+        ReflectionRepo reflectionRepo,
+        LlvmInfo llvmInfo)
+    {
+        var allocator = new MetaAllocator();
+
+        foreach (FileCodeGen file in files)
+        {
+            var analysisFileElements = new List<IntPtr>();
+
+            foreach(ICodeGen ast in file.Ast)
+            {
+                AnalysisContext analysisContext = GetAnalysisContext(
+                    file.ModuleContext,
+                    new VariableInfos(),
+                    packageName,
+                    unsafeExtern,
+                    reflectionRepo);
+
+                TypedExpression* typedExpression = ast.AsTypedExpression(analysisContext, allocator, llvmInfo);
+                analysisFileElements.Add((IntPtr)typedExpression);
+            }
+        }
     }
 
     private static unsafe (LlvmInfo, IrBuilder builder) SetupLlvm(

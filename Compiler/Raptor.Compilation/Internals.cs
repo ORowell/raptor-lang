@@ -225,7 +225,7 @@ public static class Internals
 
     public static ValueRef ContextValueRef(CodeGenContext context, BuildState buildState)
     {
-        var expr = new VariableCodeGen("context", buildState);
+        var expr = new VariableCodeGen("context", context.ModuleContext.MutContextPtr(), buildState);
         return expr.CodeGen(context);
     }
 

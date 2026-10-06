@@ -160,6 +160,10 @@ public class BinaryCodeGen : ICodeGen
             case '*':
             case '/':
             case '%':
+            case Tokens.PlusEqual:
+            case Tokens.MinusEqual:
+            case Tokens.MultiplyEqual:
+            case Tokens.DivideEqual:
                 TypeRef lhsType = _lhs.Type(context);
                 return lhsType;
 
@@ -172,6 +176,9 @@ public class BinaryCodeGen : ICodeGen
             case Tokens.And:
             case Tokens.Or:
                 return context.Primitives.Bool;
+
+            case Tokens.Module:
+                return context.Primitives.I32;
 
             default:
                 _buildState.Add(LogRepo.InvalidBinaryOperation, $"Invalid binary operator: '{Tokens.ToString(_op)}'");
@@ -285,7 +292,12 @@ public class BinaryCodeGen : ICodeGen
                 Tokens.GreaterThanOrEqual => BinaryOperator.GreaterThanOrEqual,
                 Tokens.And => BinaryOperator.And,
                 Tokens.Or => BinaryOperator.Or,
-                _ => throw new CompilerException("Unexpected binary operator was passed through to code generation phase."),
+                '%' => BinaryOperator.Modulo,
+                Tokens.PlusEqual => BinaryOperator.PlusEqual,
+                Tokens.MinusEqual => BinaryOperator.MinusEqual,
+                Tokens.MultiplyEqual => BinaryOperator.MultiplyEqual,
+                Tokens.DivideEqual => BinaryOperator.DivideEqual,
+                _ => throw new CompilerException("Unexpected binary operator was passed through to analysis serialisation phase."),
             }
         };
 

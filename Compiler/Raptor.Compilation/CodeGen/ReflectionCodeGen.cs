@@ -11,6 +11,7 @@ public class ReflectionCodeGen : ICodeGen
 {
     private readonly TypeRef _type;
     private readonly string _variableName;
+
     private readonly BuildState _buildState;
 
     public ReflectionCodeGen(TypeRef type, string variableName, BuildState buildState)

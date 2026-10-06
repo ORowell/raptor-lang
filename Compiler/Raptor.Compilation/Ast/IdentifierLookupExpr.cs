@@ -3,6 +3,7 @@ using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Parsing;
+using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.Ast;
 
@@ -27,12 +28,14 @@ public class IdentifierLookupExpr : IExpr
 
         if (context.VarInfos.Contains(_name))
         {
+            VariableInfo varInfo = context.VarInfos.Get(_name);
+
             if (!forStore)
             {
-                context.VarInfos.Get(_name).ValidateUse(_buildState);
+                varInfo.ValidateUse(_buildState);
             }
 
-            return new VariableCodeGen(_name, _buildState);
+            return new VariableCodeGen(_name, varInfo.Type, _buildState);
         }
         else
         {
