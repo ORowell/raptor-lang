@@ -3,6 +3,7 @@ using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.CodeGen.Abstractions;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Variables;
 
@@ -100,4 +101,34 @@ public class EnumInitCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => true;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        TypedFieldInit* fieldInits = allocator.Alloc<TypedFieldInit>(_fieldInits.Length);
+        for (int i = 0; i < _fieldInits.Length; i++)
+        {
+            FieldInit field = _fieldInits[i];
+            fieldInits[i] = new TypedFieldInit
+            {
+                Name = new RaptorString(field.Name),
+                Value = field.Value.AsTypedExpression(context, allocator, llvmInfo),
+            };
+        }
+
+        var expr = new TypedEnumInitExpr
+        {
+            Type = context.Reflection.GetAnalysisType(_type, context.ModuleContext, allocator, llvmInfo),
+            VariantName = new RaptorString(_variantName),
+            FieldInits = new RaptorSlice<IntPtr> { Ptr = (IntPtr*)fieldInits, Length = _fieldInits.Length },
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.EnumInit);
+    }
 }

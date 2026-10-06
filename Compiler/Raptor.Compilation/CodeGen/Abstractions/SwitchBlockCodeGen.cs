@@ -1,6 +1,9 @@
-﻿using Raptor.Compilation.Ast.Abstractions;
+﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
+using Raptor.Compilation.Utility;
 
 namespace Raptor.Compilation.CodeGen.Abstractions;
 
@@ -25,4 +28,9 @@ public class SwitchBlockCodeGen
     public bool Returns(Primitives primitives) => _ast.Any(x => x.Returns(primitives));
 
     public bool Branches(Primitives primitives) => _ast.Any(x => x.Branches(primitives));
+
+    public unsafe RaptorSlice<IntPtr> BodyAsTypedExpressions(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        return _ast.ToAnalysisSlice(allocator, context, llvmInfo);
+    }
 }

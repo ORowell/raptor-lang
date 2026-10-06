@@ -2,6 +2,7 @@
 using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.CodeGen;
@@ -63,4 +64,21 @@ public class ReflectionCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedReflectionExpr
+        {
+            Type = context.Reflection.GetAnalysisType(_type, context.ModuleContext, allocator, llvmInfo),
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Reflection);
+    }
 }

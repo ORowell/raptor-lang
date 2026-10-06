@@ -73,7 +73,7 @@ public class IdentifierLookupExpr : IExpr
 
         if (globalVariables.Length == 1)
         {
-            return new GlobalVariableUseCodeGen(globalVariables[0]);
+            return new GlobalVariableUseCodeGen(globalVariables[0], _buildState);
         }
 
         if (functions[0].ExternSource != ExternSource.Raptor && functions[0].ExternSource != ExternSource.None)
@@ -91,6 +91,6 @@ public class IdentifierLookupExpr : IExpr
                 $"Can not use '{func.Name}' outside of an unsafe block, as the function is marked as unsafe.");
         }
 
-        return new FunctionLookupCodeGen(func);
+        return new FunctionLookupCodeGen(func, _buildState);
     }
 }

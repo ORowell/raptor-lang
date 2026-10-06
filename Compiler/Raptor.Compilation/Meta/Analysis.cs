@@ -550,6 +550,13 @@ public unsafe struct TypedSwitchCase
     }
 }
 
+public unsafe struct TypedSwitchCaseEnumData
+{
+    public RaptorString VariantName;
+    // RaptorString
+    public RaptorSlice<RaptorString> Extracts;
+}
+
 
 public struct TypedSwitchBlock
 {
@@ -589,7 +596,6 @@ public struct TypedVariableExpr
 public unsafe struct TypedVariableDeclarationExpr
 {
     public RaptorString Name;
-    public RaptorType* Type;
 }
 
 public unsafe struct TypedWhileExpr

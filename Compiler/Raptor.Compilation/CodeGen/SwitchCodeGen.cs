@@ -4,6 +4,7 @@ using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.CodeGen.Abstractions;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Variables;
 
@@ -304,4 +305,64 @@ public class SwitchCodeGen : ICodeGen
     }
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        TypedSwitchBlock** casesPtr = (TypedSwitchBlock**)allocator.Alloc<IntPtr>(_sections.Count);
+        int i = 0;
+        foreach (KeyValuePair<SwitchCase, SwitchBlockCodeGen> pair in _sections)
+        {
+            TypedSwitchBlock* block = allocator.Alloc<TypedSwitchBlock>();
+            *block = new TypedSwitchBlock
+            {
+                SwitchCase = ToTypedSwitchCase(pair.Key, allocator),
+                Body = pair.Value.BodyAsTypedExpressions(context, allocator, llvmInfo),
+            };
+
+            casesPtr[i] = block;
+            i++;
+        }
+
+        var expr = new TypedSwitchExpr
+        {
+            Condition = _switchOn.AsTypedExpression(context, allocator, llvmInfo),
+            Cases = new RaptorSlice<IntPtr> { Ptr = (IntPtr*)casesPtr, Length = _sections.Count },
+            DefaultCase = _defaultBlock != null
+                ? new RaptorMaybe<RaptorSlice<IntPtr>>(RaptorMaybeKind.Some, _defaultBlock.BodyAsTypedExpressions(context, allocator, llvmInfo))
+                : new RaptorMaybe<RaptorSlice<IntPtr>>(RaptorMaybeKind.None, default),
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Switch);
+    }
+
+    private unsafe TypedSwitchCase ToTypedSwitchCase(SwitchCase switchCase, MetaAllocator allocator)
+    {
+        if (switchCase.SwitchCaseType == SwitchCaseType.Int)
+        {
+            return TypedSwitchCase.Create(TypedSwitchCase.TypedSwitchCaseType.Integer, switchCase.IntVal());
+        }
+
+        string[] extracts = switchCase.Extracts();
+        RaptorString* extractsPtr = allocator.Alloc<RaptorString>(extracts.Length);
+        for (int j = 0; j < extracts.Length; j++)
+        {
+            extractsPtr[j] = new RaptorString(extracts[j]);
+        }
+
+        TypedSwitchCaseEnumData* dataPtr = allocator.Alloc<TypedSwitchCaseEnumData>();
+        *dataPtr = new TypedSwitchCaseEnumData
+        {
+            VariantName = new RaptorString(switchCase.EnumVal()),
+            Extracts = new RaptorSlice<RaptorString> { Ptr = extractsPtr, Length = extracts.Length },
+        };
+
+        return TypedSwitchCase.Create(TypedSwitchCase.TypedSwitchCaseType.Enum, (IntPtr)dataPtr);
+    }
 }

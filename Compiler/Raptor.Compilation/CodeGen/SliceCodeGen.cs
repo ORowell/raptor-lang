@@ -3,6 +3,7 @@ using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Variables;
 
@@ -205,4 +206,29 @@ public class SliceCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => true;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedSliceExpr
+        {
+            Arr = _arr.AsTypedExpression(context, allocator, llvmInfo),
+            Start = _start != null
+                ? new RaptorMaybe<IntPtr>(RaptorMaybeKind.Some, (IntPtr)_start.AsTypedExpression(context, allocator, llvmInfo))
+                : new RaptorMaybe<IntPtr>(RaptorMaybeKind.None, 0),
+            End = _end != null
+                ? new RaptorMaybe<IntPtr>(RaptorMaybeKind.Some, (IntPtr)_end.AsTypedExpression(context, allocator, llvmInfo))
+                : new RaptorMaybe<IntPtr>(RaptorMaybeKind.None, 0),
+            SliceType = context.Reflection.GetAnalysisType(_sliceType, context.ModuleContext, allocator, llvmInfo),
+            ArrType = context.Reflection.GetAnalysisType(_arrStruct.Type, context.ModuleContext, allocator, llvmInfo),
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Slice);
+    }
 }

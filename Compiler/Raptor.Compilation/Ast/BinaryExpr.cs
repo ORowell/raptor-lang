@@ -132,7 +132,8 @@ public class BinaryExpr : IExpr
             lhsCodeGen,
             _op,
             callExpr.Analyse(context, codeGen),
-            lhsCodeGen.Type(context).IsPointer());
+            lhsCodeGen.Type(context).IsPointer(),
+            _buildState);
     }
 
     private ICodeGen AnalysePrimitives(AnalysisContext context, ICodeGen lhsCodeGen, ICodeGen rhsCodeGen, TypeRef lhsType, TypeRef rhsType)

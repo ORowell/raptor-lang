@@ -390,13 +390,11 @@ export struct TypedUsingExpr
 export struct TypedVariableExpr
 {
     get name string;
-    get type Type*;
 }
 
 export struct TypedVariableDeclarationExpr
 {
     get name string;
-    get type Type*;
 }
 
 export struct TypedWhileExpr

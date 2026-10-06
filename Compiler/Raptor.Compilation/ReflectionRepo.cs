@@ -13,6 +13,48 @@ public class ReflectionRepo
     // RaptorType*
     private readonly Dictionary<TypeRef, IntPtr> _analysisTypes = new();
 
+    // TypedFunction*
+    private readonly Dictionary<Function, IntPtr> _analysisFunctions = new();
+
+    public unsafe TypedFunction* GetAnalysisFunction(
+        Function func,
+        ModuleContext moduleContext,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo,
+        BuildState buildState)
+    {
+        if (_analysisFunctions.TryGetValue(func, out IntPtr ptr))
+        {
+            return (TypedFunction*)ptr;
+        }
+
+        TypedFunction* result = allocator.Alloc<TypedFunction>();
+        _analysisFunctions.Add(func, (IntPtr)result);
+
+        TypedFunctionArgument* argsPtr = allocator.Alloc<TypedFunctionArgument>(func.Args.Length);
+        for (int i = 0; i < func.Args.Length; i++)
+        {
+            argsPtr[i] = new TypedFunctionArgument
+            {
+                Name = new RaptorString(func.Args[i].Name),
+                Type = GetAnalysisType(func.Args[i].Type, moduleContext, allocator, llvmInfo),
+            };
+        }
+
+        result->Name = new RaptorString(func.Name);
+        result->ModuleName = new RaptorString(func.ModuleName.Name);
+        result->ReturnType = GetAnalysisType(func.ReturnType, moduleContext, allocator, llvmInfo);
+        result->Args = new RaptorSlice<TypedFunctionArgument> { Ptr = argsPtr, Length = func.Args.Length };
+        result->AccessModifier = func.Access;
+        result->ExternSource = func.ExternSource;
+        result->IsUnsafe = func.Unsafe;
+        result->SourcePackage = new RaptorString(func.SourcePackage);
+        result->Location = new RaptorCodeLocation(buildState);
+
+        return result;
+    }
+
+
     public unsafe RaptorType* GetAnalysisType(
         TypeRef type,
         ModuleContext moduleContext,

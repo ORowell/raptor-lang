@@ -25,6 +25,6 @@ internal class UnsafeExpr : IExpr
             return new NoCodeGen(context.Primitives.Void);
         }
 
-        return new UnsafeCodeGen(_body.Analyse(context.WithUnsafe(_flags), false));
+        return new UnsafeCodeGen(_body.Analyse(context.WithUnsafe(_flags), false), _flags, _buildState);
     }
 }

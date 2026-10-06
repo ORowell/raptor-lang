@@ -99,7 +99,7 @@ namespace Raptor.Compilation.Ast
             }
 
             _globalVariable.SetInit(initConst);
-            return new GlobalVariableCodeGen(_globalVariable);
+            return new GlobalVariableCodeGen(_globalVariable, _buildState);
         }
 
         public void RegisterTypes(ModuleContext moduleContext, GenericLookup genericLookup)

@@ -2,7 +2,9 @@
 using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
+using Raptor.Compilation.Utility;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.CodeGen;
@@ -195,4 +197,40 @@ public class CallCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => !_returnType.IsVoid();
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        TypedCallProvider provider;
+        if (_func != null)
+        {
+            provider = new TypedCallProvider(
+                TypedCallProvider.TypedCallProviderKind.Function,
+                context.Reflection.GetAnalysisFunction(_func, context.ModuleContext, allocator, llvmInfo, _buildState));
+        }
+        else if (_funcPtr != null)
+        {
+            provider = new TypedCallProvider(
+                TypedCallProvider.TypedCallProviderKind.FunctionPtr,
+                _funcPtr.AsTypedExpression(context, allocator, llvmInfo));
+        }
+        else
+        {
+            throw new CompilerException("Neither function nor function pointer was set in CallExpr during analysis.");
+        }
+
+        var expr = new TypedCallExpr
+        {
+            Provider = provider,
+            Args = _args.ToAnalysisSlice(allocator, context, llvmInfo),
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Call);
+    }
 }

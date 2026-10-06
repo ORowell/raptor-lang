@@ -3,7 +3,9 @@ using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
+using Raptor.Compilation.Utility;
 using Raptor.Compilation.Variables;
 using System.Text;
 
@@ -169,4 +171,24 @@ internal class FunctionCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedFunctionExpr
+        {
+            Function = context.Reflection.GetAnalysisFunction(_func, context.ModuleContext, allocator, llvmInfo, _buildState),
+            Body = _body != null
+                ? new RaptorMaybe<RaptorSlice<IntPtr>>(RaptorMaybeKind.Some, _body.ToAnalysisSlice(allocator, context, llvmInfo))
+                : new RaptorMaybe<RaptorSlice<IntPtr>>(RaptorMaybeKind.None, default),
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Function);
+    }
 }
