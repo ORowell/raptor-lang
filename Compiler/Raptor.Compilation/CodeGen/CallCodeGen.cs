@@ -52,7 +52,7 @@ public class CallCodeGen : ICodeGen
 
         if (_externSource == ExternSource.None || _externSource == ExternSource.Raptor)
         {
-            ValueRef runtimeContext = Internals.ContextValueRef(context);
+            ValueRef runtimeContext = Internals.ContextValueRef(context, _buildState);
             args = [runtimeContext, .. args];
         }
 

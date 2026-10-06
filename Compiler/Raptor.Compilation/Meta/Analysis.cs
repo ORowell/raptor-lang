@@ -581,10 +581,9 @@ public unsafe struct TypedUsingExpr
     public TypedExpression* Body;
 }
 
-public unsafe struct TypedVariableExpr
+public struct TypedVariableExpr
 {
     public RaptorString Name;
-    public RaptorType* Type;
 }
 
 public unsafe struct TypedVariableDeclarationExpr

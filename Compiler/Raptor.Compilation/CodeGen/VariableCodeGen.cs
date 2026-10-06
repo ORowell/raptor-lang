@@ -1,6 +1,8 @@
 ﻿using Raptor.Compilation.Ast;
 using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.CodeGen;
@@ -8,10 +10,12 @@ namespace Raptor.Compilation.CodeGen;
 public class VariableCodeGen : ICodeGen
 {
     private readonly string _name;
+    private readonly BuildState _buildState;
 
-    public VariableCodeGen(string name)
+    public VariableCodeGen(string name, BuildState buildState)
     {
         _name = name;
+        _buildState = buildState;
     }
 
     public ValueRef CodeGen(CodeGenContext context)
@@ -70,4 +74,21 @@ public class VariableCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => true;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedVariableExpr
+        {
+            Name = new RaptorString(_name),
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.Variable);
+    }
 }

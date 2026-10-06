@@ -32,7 +32,7 @@ public class SliceAccessCodeGen : ICodeGen
     {
         context.Builder.EmitLocation(_buildState.Location, context.DebugScope);
 
-        ValueRef runtimeContext = Internals.ContextValueRef(context);
+        ValueRef runtimeContext = Internals.ContextValueRef(context, _buildState);
         ValueRef index = _index.CodeGen(context);
 
         ValueRef toAccess;

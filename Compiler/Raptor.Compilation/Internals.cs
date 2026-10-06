@@ -223,9 +223,9 @@ public static class Internals
         return new FunctionArgumentDescription("context", TypeDescription.MutContextPtr(buildState), false);
     }
 
-    public static ValueRef ContextValueRef(CodeGenContext context)
+    public static ValueRef ContextValueRef(CodeGenContext context, BuildState buildState)
     {
-        var expr = new VariableCodeGen("context");
+        var expr = new VariableCodeGen("context", buildState);
         return expr.CodeGen(context);
     }
 

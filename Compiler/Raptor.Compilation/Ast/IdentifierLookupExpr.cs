@@ -32,7 +32,7 @@ public class IdentifierLookupExpr : IExpr
                 context.VarInfos.Get(_name).ValidateUse(_buildState);
             }
 
-            return new VariableCodeGen(_name);
+            return new VariableCodeGen(_name, _buildState);
         }
         else
         {

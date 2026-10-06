@@ -72,22 +72,22 @@ namespace Raptor.Compilation.Ast
                         return new NoCodeGen(context.Primitives.Unknown);
                     }
 
-                    return new IntegerConstantCodeGen(parsedValue);
+                    return new IntegerConstantCodeGen(parsedValue, _buildState);
                 }
                 else
                 {
-                    return new IntegerConstantCodeGen(defaultCompTime.AsValueType<int>());
+                    return new IntegerConstantCodeGen(defaultCompTime.AsValueType<int>(), _buildState);
                 }
             }
             else if(defaultType == context.ModuleContext.StringType())
             {
                 if (flagValue != null)
                 {
-                    return new StringCodeGen(flagValue);
+                    return new StringCodeGen(flagValue, _buildState);
                 }
                 else
                 {
-                    return new StringCodeGen(defaultCompTime.AsReferenceType<string>());
+                    return new StringCodeGen(defaultCompTime.AsReferenceType<string>(), _buildState);
                 }
             }
             else

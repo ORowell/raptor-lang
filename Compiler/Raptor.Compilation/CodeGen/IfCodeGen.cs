@@ -3,6 +3,7 @@ using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Variables;
 
@@ -99,4 +100,25 @@ public class IfCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => _elseBody != null && _ifBody.Branches(primitives) && _elseBody.Branches(primitives);
 
     public bool IsAddressable() => false;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedIfExpr
+        {
+            Condition = _cond.AsTypedExpression(context, allocator, llvmInfo),
+            ThenBody = _ifBody.AsTypedExpression(context, allocator, llvmInfo),
+            ElseBody = _elseBody != null
+                ? new RaptorMaybe<IntPtr>(RaptorMaybeKind.Some, (IntPtr)_elseBody.AsTypedExpression(context, allocator, llvmInfo))
+                : new RaptorMaybe<IntPtr>(RaptorMaybeKind.None, 0)
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.If);
+    }
 }

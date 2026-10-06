@@ -85,7 +85,7 @@ public class SliceCodeGen : ICodeGen
         ValueRef alloca,
         TypeArrayDetails arrayDetails)
     {
-        ValueRef runtimeContext = Internals.ContextValueRef(context);
+        ValueRef runtimeContext = Internals.ContextValueRef(context, _buildState);
         TypeRef returnType = context.ReturnType
             ?? throw new CompilerException("Return type missing for SliceExpr");
 
@@ -106,7 +106,7 @@ public class SliceCodeGen : ICodeGen
             context.Builder,
             context.LlvmInfo,
             runtimeContext,
-            new StringCodeGen("Slice start was greater than or equal to end").CodeGen(context),
+            new StringCodeGen("Slice start was greater than or equal to end", _buildState).CodeGen(context),
             returnType,
             context.ModuleRegistry);
 
@@ -122,7 +122,7 @@ public class SliceCodeGen : ICodeGen
             context.Builder,
             context.LlvmInfo,
             runtimeContext,
-            new StringCodeGen("Slice start was less than zero").CodeGen(context),
+            new StringCodeGen("Slice start was less than zero", _buildState).CodeGen(context),
             returnType,
             context.ModuleRegistry);
 
@@ -138,7 +138,7 @@ public class SliceCodeGen : ICodeGen
             context.Builder,
             context.LlvmInfo,
             runtimeContext,
-            new StringCodeGen("Slice end was greater than the length").CodeGen(context),
+            new StringCodeGen("Slice end was greater than the length", _buildState).CodeGen(context),
             returnType,
             context.ModuleRegistry);
 

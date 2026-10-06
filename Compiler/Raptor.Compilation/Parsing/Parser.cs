@@ -748,12 +748,13 @@ public class Parser
 
     private StringExpr ParseString()
     {
+        BuildState buildState = _lexer.GetBuildState();
         LexerState state = _lexer.Current();
         string str = state.String();
 
         _lexer.Next();
 
-        return new StringExpr(str);
+        return new StringExpr(str, buildState);
     }
 
     private FunctionExpr ParseExtern()

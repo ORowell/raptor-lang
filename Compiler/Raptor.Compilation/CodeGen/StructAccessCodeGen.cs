@@ -2,6 +2,7 @@
 using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Meta;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Variables;
 
@@ -215,4 +216,23 @@ internal class StructAccessCodeGen : ICodeGen
     public bool Branches(Primitives primitives) => false;
 
     public bool IsAddressable() => true;
+
+    public unsafe TypedExpression* AsTypedExpression(AnalysisContext context, MetaAllocator allocator, LlvmInfo llvmInfo)
+    {
+        var expr = new TypedStructAccessExpr
+        {
+            Struct = _toAccess.AsTypedExpression(context, allocator, llvmInfo),
+            FieldName = new RaptorString(_fieldName),
+            ToAccessType = context.Reflection.GetAnalysisType(_toAccessType, context.ModuleContext, allocator, llvmInfo)
+        };
+
+        return TypedExpression.Create(
+            context,
+            allocator,
+            llvmInfo,
+            Type(context),
+            _buildState,
+            expr,
+            TypedExpr.TypedExprKind.StructAccess);
+    }
 }
