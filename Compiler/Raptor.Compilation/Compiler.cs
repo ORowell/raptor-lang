@@ -159,6 +159,8 @@ public static class Compiler
             return;
         }
 
+        builder.Finalise();
+
         WriteIiToFile(llvmInfo, logger, compileOptions.Name);
         OutputBitcode(llvmInfo, logger, compileOptions.Name);
 

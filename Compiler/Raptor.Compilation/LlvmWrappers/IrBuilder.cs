@@ -84,6 +84,39 @@ public unsafe class IrBuilder
         return Llvm.DiBuilderCreatePointerType(_diBuilderRef, baseType.Value, 8 * 8, 8 * 8, name.ToSbytes());
     }
 
+    // Creates a temporary "forward declaration" DI type. This is used as a placeholder for a composite
+    // type (struct/union) while its fields are still being computed, so that fields which refer back to
+    // the same type (directly, or indirectly through a pointer) don't cause infinite recursion. Once the
+    // real type has been built, callers must swap this out via ResolveDiForwardDeclaration.
+    public unsafe LlvmMetadataRef? CreateDiForwardDeclaration(string name, CodeLocation location)
+    {
+        if (!_debugSymbols)
+        {
+            return null;
+        }
+
+        return Llvm.DiBuilderCreateForwardDeclaration(
+            _diBuilderRef,
+            CompileUnitRef,
+            name.ToSbytes(),
+            _fileRefRepo.Get(location.File, _diBuilderRef),
+            (uint)location.LineNumber,
+            0);
+    }
+
+    // Replaces every use of a temporary type created by CreateDiForwardDeclaration with the finalised
+    // DI type, so debug info produced while the forward declaration was still "live" ends up pointing at
+    // the real, fully-built type.
+    public void ResolveDiForwardDeclaration(LlvmMetadataRef forwardDeclaration, LlvmMetadataRef resolvedType)
+    {
+        if (!_debugSymbols)
+        {
+            return;
+        }
+
+        Llvm.MetadataReplaceAllUsesWith(forwardDeclaration, resolvedType);
+    }
+
     public void Finalise()
     {
         Llvm.DiBuilderFinalize(_diBuilderRef);

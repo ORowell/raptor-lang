@@ -875,6 +875,19 @@ public class TypeRef
                 return builder.F64Type;
         }
 
+        // Register a forward declaration for this type *before* computing its fields, and put it in the
+        // cache immediately. A struct can contain itself indirectly as a pointer (e.g. a linked-list node
+        // pointing at another node of the same type) - without this, resolving such a field's DI type
+        // would recurse right back into this method before it's finished (and before it's in the
+        // DiTypes cache), causing unbounded recursion and a stack overflow. Any such recursive reference
+        // instead picks up the forward declaration below, which is swapped out for the real type - via
+        // ResolveDiForwardDeclaration - once it has finished being built.
+        LlvmMetadataRef? forwardDeclaration = builder.CreateDiForwardDeclaration(DiDisplayString(), CodeLocation.None);
+        if (forwardDeclaration != null)
+        {
+            builder.LlvmInfo.Primitives.DiTypes[llvm] = forwardDeclaration;
+        }
+
         var debugFields = new List<LlvmMetadataRef>();
         LlvmDataLayoutRef dataLayout = Llvm.GetModuleDataLayout(builder.LlvmInfo.Module);
         uint index = 0;
@@ -913,7 +926,13 @@ public class TypeRef
         }
 
         var result = builder.CreateDiStruct(DiDisplayString(), CodeLocation.None, 0, debugFields.ToArray());
-        builder.LlvmInfo.Primitives.DiTypes.Add(llvm, result);
+
+        if (forwardDeclaration != null && result != null)
+        {
+            builder.ResolveDiForwardDeclaration(forwardDeclaration.Value, result.Value);
+        }
+
+        builder.LlvmInfo.Primitives.DiTypes[llvm] = result;
         return result;
     }
 

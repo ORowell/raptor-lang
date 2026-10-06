@@ -45,6 +45,8 @@ public static class MetaProgram
             libraryFullPathsPtrs[i] = libraryFullPaths[i].ToSbytes();
         }
 
+        builder.Finalise();
+
         LlvmExecutionEngineRef executionEngine;
         fixed (sbyte** libraryPaths = libraryFullPathsPtrs)
         {

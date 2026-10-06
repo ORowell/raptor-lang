@@ -458,6 +458,18 @@ public class Llvm
         LlvmDIFlags flags,
         bool localToUnit);
 
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmDiBuilderCreateForwardDeclaration", ExactSpelling = true)]
+    public static unsafe extern LlvmMetadataRef DiBuilderCreateForwardDeclaration(
+        LlvmDiBuilderRef diBuilder,
+        LlvmMetadataRef scope,
+        sbyte* name,
+        LlvmMetadataRef file,
+        uint lineNumber,
+        uint runTimeLang);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmMetadataReplaceAllUsesWith", ExactSpelling = true)]
+    public static unsafe extern void MetadataReplaceAllUsesWith(LlvmMetadataRef tempTarget, LlvmMetadataRef replacement);
+
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmDiBuilderCreateStructType", ExactSpelling = true)]
     public static unsafe extern LlvmMetadataRef DiBuilderCreateStructType(
         LlvmDiBuilderRef diBuilder,

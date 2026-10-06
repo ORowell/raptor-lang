@@ -6,6 +6,7 @@
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/DIBuilder.h"
 #include "llvm/IR/DerivedTypes.h"
+#include "llvm/BinaryFormat/Dwarf.h"
 #include "llvm/IR/GlobalValue.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/TargetSelect.h"
@@ -820,6 +821,33 @@ extern "C"
 			line,
 			flags,
 			DISubprogram::DISPFlags::SPFlagLocalToUnit | DISubprogram::DISPFlags::SPFlagDefinition);
+	}
+
+	RAPTOR_C_LAYER_API DICompositeType* LlvmDiBuilderCreateForwardDeclaration(
+		DIBuilder* diBuilder,
+		DIScope* scope,
+		const char* name,
+		DIFile* file,
+		unsigned int lineNumber,
+		unsigned int runTimeLang)
+	{
+		return diBuilder->createReplaceableCompositeType(
+			dwarf::DW_TAG_structure_type,
+			name,
+			scope,
+			file,
+			lineNumber,
+			runTimeLang,
+			0,
+			0,
+			DINode::FlagFwdDecl,
+			name);
+	}
+
+	RAPTOR_C_LAYER_API void LlvmMetadataReplaceAllUsesWith(MDNode* tempTarget, Metadata* replacement)
+	{
+		tempTarget->replaceAllUsesWith(replacement);
+		MDNode::deleteTemporary(tempTarget);
 	}
 
 	RAPTOR_C_LAYER_API DICompositeType* LlvmDiBuilderCreateStructType(

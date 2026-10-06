@@ -5,5 +5,4 @@ extern printf(str i8*, ...);
 fn Main()
 {
     type Type* = typeof!<i32>();
-    printf(CStr("%d\n"), type.id);
 }
