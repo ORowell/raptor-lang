@@ -15,6 +15,7 @@ public interface ICodeGen
 
     ValueRef? GetAddress(CodeGenContext context);
 
+    // TODO: this should probably just be the module context and primitives
     TypeRef Type(AnalysisContext context);
 
     VariableInfo? GetVarInfo(AnalysisContext context);
