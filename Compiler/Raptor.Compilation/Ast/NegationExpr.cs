@@ -31,7 +31,7 @@ public class NegationExpr : IExpr
             _buildState.Add(LogRepo.InvalidBinaryOperation, $"Negation operator is not valid for type {type.DisplayString()}.");
         }
 
-        return new NegationCodeGen(codeGen);
+        return new NegationCodeGen(codeGen, _buildState);
     }
 
 }

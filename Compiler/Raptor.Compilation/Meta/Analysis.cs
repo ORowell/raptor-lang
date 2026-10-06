@@ -1,6 +1,7 @@
 ﻿using Raptor.Compilation.Ast;
 using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.Lexing;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
 
@@ -19,13 +20,13 @@ public unsafe struct TypedExpression
         MetaAllocator allocator,
         LlvmInfo llvmInfo,
         TypeRef type,
-        BuildState buildState,
+        CodeLocation codeLocation,
         T expr,
         TypedExpr.TypedExprKind kind) where T : unmanaged
     {
         TypedExpression* result = allocator.Alloc<TypedExpression>();
         result->Type = context.Reflection.GetAnalysisType(type, context.ModuleContext, allocator, llvmInfo);
-        result->Location = new RaptorCodeLocation(buildState);
+        result->Location = new RaptorCodeLocation(codeLocation);
 
         T* exprPtr = allocator.Alloc<T>();
         *exprPtr = expr;
@@ -39,6 +40,18 @@ public unsafe struct TypedExpression
         result->Expr = typedExpr;
 
         return result;
+    }
+
+    public static TypedExpression* Create<T>(
+        AnalysisContext context,
+        MetaAllocator allocator,
+        LlvmInfo llvmInfo,
+        TypeRef type,
+        BuildState buildState,
+        T expr,
+        TypedExpr.TypedExprKind kind) where T : unmanaged
+    {
+        return Create<T>(context, allocator, llvmInfo, type, buildState.Location, expr, kind);
     }
 }
 
@@ -167,51 +180,52 @@ public unsafe struct TypedExpr
 
     public enum TypedExprKind
     {
-        ArrayBulkInit = 0,
-        ArrayDirectInit = 1,
-        BinaryBitwise = 2,
-        Binary = 3,
-        BitwiseNot = 4,
-        Block = 5,
-        Bool = 6,
-        Break = 7,
-        Call = 8,
-        Cast = 9,
-        Continue = 10,
-        Default = 11,
-        Defer = 12,
-        Dereference = 13,
-        Enum = 14,
-        EnumInit = 15,
-        Float = 16,
-        For = 17,
-        Function = 18,
-        FunctionLookup = 19,
-        GetPtr = 20,
-        GlobalVariable = 21,
-        If = 22,
-        Integer = 23,
-        Invert = 24,
-        MetaFunctionName = 25,
-        Negation = 26,
-        OperatorOverload = 27,
-        Panic = 28,
-        Reflection = 29,
-        Return = 30,
-        SizeOf = 31,
-        SliceAccess = 32,
-        Slice = 33,
-        Store = 34,
-        String = 35,
-        StructAccess = 36,
-        Struct = 37,
-        StructInit = 38,
-        Switch = 39,
-        Unsafe = 40,
-        Using = 41,
-        Variable = 42,
-        VariableDeclaration = 43,
-        While = 44,
+        NoCodeGen = 0,
+        ArrayBulkInit = 1,
+        ArrayDirectInit = 2,
+        BinaryBitwise = 3,
+        Binary = 4,
+        BitwiseNot = 5,
+        Block = 6,
+        Bool = 7,
+        Break = 8,
+        Call = 9,
+        Cast = 10,
+        Continue = 11,
+        Default = 12,
+        Defer = 13,
+        Dereference = 14,
+        Enum = 15,
+        EnumInit = 16,
+        Float = 17,
+        For = 18,
+        Function = 19,
+        FunctionLookup = 20,
+        GetPtr = 21,
+        GlobalVariable = 22,
+        If = 23,
+        Integer = 24,
+        Invert = 25,
+        MetaFunctionName = 26,
+        Negation = 27,
+        OperatorOverload = 28,
+        Panic = 29,
+        Reflection = 30,
+        Return = 31,
+        SizeOf = 32,
+        SliceAccess = 33,
+        Slice = 34,
+        Store = 35,
+        String = 36,
+        StructAccess = 37,
+        Struct = 38,
+        StructInit = 39,
+        Switch = 40,
+        Unsafe = 41,
+        Using = 42,
+        Variable = 43,
+        VariableDeclaration = 44,
+        While = 45,
     }
 }
 
@@ -239,6 +253,9 @@ public unsafe struct TypedFunction
     public RaptorString SourcePackage;
     public RaptorCodeLocation Location;
 }
+
+public struct TypedNoCodeGenExpr
+{ }
 
 public unsafe struct TypedArrayBulkInitExpr
 {

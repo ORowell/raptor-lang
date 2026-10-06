@@ -54,6 +54,6 @@ public class FloatConstantCodeGen : ICodeGen
             Type(context),
             _buildState,
             expr,
-            TypedExpr.TypedExprKind.FloatConstant);
+            TypedExpr.TypedExprKind.Float);
     }
 }

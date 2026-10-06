@@ -20,6 +20,6 @@ internal class MetaFunctionNameExpr : IExpr
             return new NoCodeGen(context.Primitives.Unknown);
         }
 
-        return new MetaFunctionNameCodeGen();
+        return new MetaFunctionNameCodeGen(_buildState);
     }
 }

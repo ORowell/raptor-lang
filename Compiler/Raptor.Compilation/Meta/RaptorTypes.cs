@@ -1,4 +1,5 @@
 ﻿using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.Lexing;
 using System.Runtime.InteropServices;
 
 namespace Raptor.Compilation.Meta;
@@ -165,6 +166,12 @@ public struct RaptorCodeLocation
     {
         File = new RaptorString(buildState.Location.File);
         Line = buildState.Location.LineNumber;
+    }
+
+    public RaptorCodeLocation(CodeLocation location)
+    {
+        File = new RaptorString(location.File);
+        Line = location.LineNumber;
     }
 
     public RaptorString File;

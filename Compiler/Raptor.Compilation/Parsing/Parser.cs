@@ -729,7 +729,7 @@ public class Parser
 
             _lexer.Next();
 
-            return new IntegerConstantExpr(intVal);
+            return new IntegerConstantExpr(intVal, buildState);
         }
 
         if (!float.TryParse(numStr, out float floatVal))
@@ -1955,7 +1955,7 @@ public class Parser
             expr,
             new BinaryExpr(
                 expr,
-                new IntegerConstantExpr(1),
+                new IntegerConstantExpr(1, buildState),
                 tok == Tokens.PlusPlus ? '+' : '-',
                 buildState),
             buildState);
@@ -2096,7 +2096,7 @@ public class Parser
                 lhs = new CastExpr(
                     lhs,
                     rhsType,
-                    _lexer.GetBuildState());
+                    buildState);
             }
             else if (binOp == Tokens.PlusPlus || binOp == Tokens.MinusMinus)
             {
@@ -2105,10 +2105,10 @@ public class Parser
                     lhs,
                     new BinaryExpr(
                         lhs,
-                        new IntegerConstantExpr(1),
+                        new IntegerConstantExpr(1, buildState),
                         op,
-                        _lexer.GetBuildState()),
-                    _lexer.GetBuildState());
+                        buildState),
+                    buildState);
             }
             else if (isSlice)
             {
