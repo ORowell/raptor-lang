@@ -1,0 +1,5150 @@
+module GeneratedBenchmark.Gen18;
+
+using Main;
+using GeneratedBenchmark.Gen17;
+
+struct GenStruct_1134!<T>
+{
+    value T;
+}
+
+fn GenFunc_1134!<T>(val T) GenStruct_1134!<T>
+{
+    return GenStruct_1134!<T> { value: val };
+}
+
+pub fn GenFn_1134(x i32) i32
+{
+    value i32 mut = x + 1134;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1134!<i32> = GenFunc_1134!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1133(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1135!<T>
+{
+    value T;
+}
+
+fn GenFunc_1135!<T>(val T) GenStruct_1135!<T>
+{
+    return GenStruct_1135!<T> { value: val };
+}
+
+pub fn GenFn_1135(x i32) i32
+{
+    value i32 mut = x + 1135;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1135!<f32> = GenFunc_1135!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1134(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1136!<T>
+{
+    value T;
+}
+
+fn GenFunc_1136!<T>(val T) GenStruct_1136!<T>
+{
+    return GenStruct_1136!<T> { value: val };
+}
+
+pub fn GenFn_1136(x i32) i32
+{
+    value i32 mut = x + 1136;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1136!<bool> = GenFunc_1136!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1135(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1137!<T>
+{
+    value T;
+}
+
+fn GenFunc_1137!<T>(val T) GenStruct_1137!<T>
+{
+    return GenStruct_1137!<T> { value: val };
+}
+
+pub fn GenFn_1137(x i32) i32
+{
+    value i32 mut = x + 1137;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1137!<i32> = GenFunc_1137!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1136(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1138!<T>
+{
+    value T;
+}
+
+fn GenFunc_1138!<T>(val T) GenStruct_1138!<T>
+{
+    return GenStruct_1138!<T> { value: val };
+}
+
+pub fn GenFn_1138(x i32) i32
+{
+    value i32 mut = x + 1138;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1138!<f32> = GenFunc_1138!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1137(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1139!<T>
+{
+    value T;
+}
+
+fn GenFunc_1139!<T>(val T) GenStruct_1139!<T>
+{
+    return GenStruct_1139!<T> { value: val };
+}
+
+pub fn GenFn_1139(x i32) i32
+{
+    value i32 mut = x + 1139;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1139!<bool> = GenFunc_1139!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1138(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1140!<T>
+{
+    value T;
+}
+
+fn GenFunc_1140!<T>(val T) GenStruct_1140!<T>
+{
+    return GenStruct_1140!<T> { value: val };
+}
+
+pub fn GenFn_1140(x i32) i32
+{
+    value i32 mut = x + 1140;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1140!<i32> = GenFunc_1140!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1139(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1141!<T>
+{
+    value T;
+}
+
+fn GenFunc_1141!<T>(val T) GenStruct_1141!<T>
+{
+    return GenStruct_1141!<T> { value: val };
+}
+
+pub fn GenFn_1141(x i32) i32
+{
+    value i32 mut = x + 1141;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1141!<f32> = GenFunc_1141!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1140(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1142!<T>
+{
+    value T;
+}
+
+fn GenFunc_1142!<T>(val T) GenStruct_1142!<T>
+{
+    return GenStruct_1142!<T> { value: val };
+}
+
+pub fn GenFn_1142(x i32) i32
+{
+    value i32 mut = x + 1142;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1142!<bool> = GenFunc_1142!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1141(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1143!<T>
+{
+    value T;
+}
+
+fn GenFunc_1143!<T>(val T) GenStruct_1143!<T>
+{
+    return GenStruct_1143!<T> { value: val };
+}
+
+pub fn GenFn_1143(x i32) i32
+{
+    value i32 mut = x + 1143;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1143!<i32> = GenFunc_1143!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1142(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1144!<T>
+{
+    value T;
+}
+
+fn GenFunc_1144!<T>(val T) GenStruct_1144!<T>
+{
+    return GenStruct_1144!<T> { value: val };
+}
+
+pub fn GenFn_1144(x i32) i32
+{
+    value i32 mut = x + 1144;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1144!<f32> = GenFunc_1144!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1143(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1145!<T>
+{
+    value T;
+}
+
+fn GenFunc_1145!<T>(val T) GenStruct_1145!<T>
+{
+    return GenStruct_1145!<T> { value: val };
+}
+
+pub fn GenFn_1145(x i32) i32
+{
+    value i32 mut = x + 1145;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1145!<bool> = GenFunc_1145!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1144(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1146!<T>
+{
+    value T;
+}
+
+fn GenFunc_1146!<T>(val T) GenStruct_1146!<T>
+{
+    return GenStruct_1146!<T> { value: val };
+}
+
+pub fn GenFn_1146(x i32) i32
+{
+    value i32 mut = x + 1146;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1146!<i32> = GenFunc_1146!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1145(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1147!<T>
+{
+    value T;
+}
+
+fn GenFunc_1147!<T>(val T) GenStruct_1147!<T>
+{
+    return GenStruct_1147!<T> { value: val };
+}
+
+pub fn GenFn_1147(x i32) i32
+{
+    value i32 mut = x + 1147;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1147!<f32> = GenFunc_1147!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1146(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1148!<T>
+{
+    value T;
+}
+
+fn GenFunc_1148!<T>(val T) GenStruct_1148!<T>
+{
+    return GenStruct_1148!<T> { value: val };
+}
+
+pub fn GenFn_1148(x i32) i32
+{
+    value i32 mut = x + 1148;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1148!<bool> = GenFunc_1148!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1147(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1149!<T>
+{
+    value T;
+}
+
+fn GenFunc_1149!<T>(val T) GenStruct_1149!<T>
+{
+    return GenStruct_1149!<T> { value: val };
+}
+
+pub fn GenFn_1149(x i32) i32
+{
+    value i32 mut = x + 1149;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1149!<i32> = GenFunc_1149!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1148(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1150!<T>
+{
+    value T;
+}
+
+fn GenFunc_1150!<T>(val T) GenStruct_1150!<T>
+{
+    return GenStruct_1150!<T> { value: val };
+}
+
+pub fn GenFn_1150(x i32) i32
+{
+    value i32 mut = x + 1150;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1150!<f32> = GenFunc_1150!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1149(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1151!<T>
+{
+    value T;
+}
+
+fn GenFunc_1151!<T>(val T) GenStruct_1151!<T>
+{
+    return GenStruct_1151!<T> { value: val };
+}
+
+pub fn GenFn_1151(x i32) i32
+{
+    value i32 mut = x + 1151;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1151!<bool> = GenFunc_1151!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1150(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1152!<T>
+{
+    value T;
+}
+
+fn GenFunc_1152!<T>(val T) GenStruct_1152!<T>
+{
+    return GenStruct_1152!<T> { value: val };
+}
+
+pub fn GenFn_1152(x i32) i32
+{
+    value i32 mut = x + 1152;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1152!<i32> = GenFunc_1152!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1151(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1153!<T>
+{
+    value T;
+}
+
+fn GenFunc_1153!<T>(val T) GenStruct_1153!<T>
+{
+    return GenStruct_1153!<T> { value: val };
+}
+
+pub fn GenFn_1153(x i32) i32
+{
+    value i32 mut = x + 1153;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1153!<f32> = GenFunc_1153!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1152(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1154!<T>
+{
+    value T;
+}
+
+fn GenFunc_1154!<T>(val T) GenStruct_1154!<T>
+{
+    return GenStruct_1154!<T> { value: val };
+}
+
+pub fn GenFn_1154(x i32) i32
+{
+    value i32 mut = x + 1154;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1154!<bool> = GenFunc_1154!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1153(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1155!<T>
+{
+    value T;
+}
+
+fn GenFunc_1155!<T>(val T) GenStruct_1155!<T>
+{
+    return GenStruct_1155!<T> { value: val };
+}
+
+pub fn GenFn_1155(x i32) i32
+{
+    value i32 mut = x + 1155;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1155!<i32> = GenFunc_1155!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1154(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1156!<T>
+{
+    value T;
+}
+
+fn GenFunc_1156!<T>(val T) GenStruct_1156!<T>
+{
+    return GenStruct_1156!<T> { value: val };
+}
+
+pub fn GenFn_1156(x i32) i32
+{
+    value i32 mut = x + 1156;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1156!<f32> = GenFunc_1156!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1155(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1157!<T>
+{
+    value T;
+}
+
+fn GenFunc_1157!<T>(val T) GenStruct_1157!<T>
+{
+    return GenStruct_1157!<T> { value: val };
+}
+
+pub fn GenFn_1157(x i32) i32
+{
+    value i32 mut = x + 1157;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1157!<bool> = GenFunc_1157!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1156(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1158!<T>
+{
+    value T;
+}
+
+fn GenFunc_1158!<T>(val T) GenStruct_1158!<T>
+{
+    return GenStruct_1158!<T> { value: val };
+}
+
+pub fn GenFn_1158(x i32) i32
+{
+    value i32 mut = x + 1158;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1158!<i32> = GenFunc_1158!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1157(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1159!<T>
+{
+    value T;
+}
+
+fn GenFunc_1159!<T>(val T) GenStruct_1159!<T>
+{
+    return GenStruct_1159!<T> { value: val };
+}
+
+pub fn GenFn_1159(x i32) i32
+{
+    value i32 mut = x + 1159;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1159!<f32> = GenFunc_1159!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1158(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1160!<T>
+{
+    value T;
+}
+
+fn GenFunc_1160!<T>(val T) GenStruct_1160!<T>
+{
+    return GenStruct_1160!<T> { value: val };
+}
+
+pub fn GenFn_1160(x i32) i32
+{
+    value i32 mut = x + 1160;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1160!<bool> = GenFunc_1160!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1159(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1161!<T>
+{
+    value T;
+}
+
+fn GenFunc_1161!<T>(val T) GenStruct_1161!<T>
+{
+    return GenStruct_1161!<T> { value: val };
+}
+
+pub fn GenFn_1161(x i32) i32
+{
+    value i32 mut = x + 1161;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1161!<i32> = GenFunc_1161!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1160(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1162!<T>
+{
+    value T;
+}
+
+fn GenFunc_1162!<T>(val T) GenStruct_1162!<T>
+{
+    return GenStruct_1162!<T> { value: val };
+}
+
+pub fn GenFn_1162(x i32) i32
+{
+    value i32 mut = x + 1162;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1162!<f32> = GenFunc_1162!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1161(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1163!<T>
+{
+    value T;
+}
+
+fn GenFunc_1163!<T>(val T) GenStruct_1163!<T>
+{
+    return GenStruct_1163!<T> { value: val };
+}
+
+pub fn GenFn_1163(x i32) i32
+{
+    value i32 mut = x + 1163;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1163!<bool> = GenFunc_1163!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1162(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1164!<T>
+{
+    value T;
+}
+
+fn GenFunc_1164!<T>(val T) GenStruct_1164!<T>
+{
+    return GenStruct_1164!<T> { value: val };
+}
+
+pub fn GenFn_1164(x i32) i32
+{
+    value i32 mut = x + 1164;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1164!<i32> = GenFunc_1164!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1163(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1165!<T>
+{
+    value T;
+}
+
+fn GenFunc_1165!<T>(val T) GenStruct_1165!<T>
+{
+    return GenStruct_1165!<T> { value: val };
+}
+
+pub fn GenFn_1165(x i32) i32
+{
+    value i32 mut = x + 1165;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1165!<f32> = GenFunc_1165!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1164(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1166!<T>
+{
+    value T;
+}
+
+fn GenFunc_1166!<T>(val T) GenStruct_1166!<T>
+{
+    return GenStruct_1166!<T> { value: val };
+}
+
+pub fn GenFn_1166(x i32) i32
+{
+    value i32 mut = x + 1166;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1166!<bool> = GenFunc_1166!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1165(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1167!<T>
+{
+    value T;
+}
+
+fn GenFunc_1167!<T>(val T) GenStruct_1167!<T>
+{
+    return GenStruct_1167!<T> { value: val };
+}
+
+pub fn GenFn_1167(x i32) i32
+{
+    value i32 mut = x + 1167;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1167!<i32> = GenFunc_1167!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1166(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1168!<T>
+{
+    value T;
+}
+
+fn GenFunc_1168!<T>(val T) GenStruct_1168!<T>
+{
+    return GenStruct_1168!<T> { value: val };
+}
+
+pub fn GenFn_1168(x i32) i32
+{
+    value i32 mut = x + 1168;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1168!<f32> = GenFunc_1168!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1167(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1169!<T>
+{
+    value T;
+}
+
+fn GenFunc_1169!<T>(val T) GenStruct_1169!<T>
+{
+    return GenStruct_1169!<T> { value: val };
+}
+
+pub fn GenFn_1169(x i32) i32
+{
+    value i32 mut = x + 1169;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1169!<bool> = GenFunc_1169!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1168(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1170!<T>
+{
+    value T;
+}
+
+fn GenFunc_1170!<T>(val T) GenStruct_1170!<T>
+{
+    return GenStruct_1170!<T> { value: val };
+}
+
+pub fn GenFn_1170(x i32) i32
+{
+    value i32 mut = x + 1170;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1170!<i32> = GenFunc_1170!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1169(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1171!<T>
+{
+    value T;
+}
+
+fn GenFunc_1171!<T>(val T) GenStruct_1171!<T>
+{
+    return GenStruct_1171!<T> { value: val };
+}
+
+pub fn GenFn_1171(x i32) i32
+{
+    value i32 mut = x + 1171;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1171!<f32> = GenFunc_1171!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1170(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1172!<T>
+{
+    value T;
+}
+
+fn GenFunc_1172!<T>(val T) GenStruct_1172!<T>
+{
+    return GenStruct_1172!<T> { value: val };
+}
+
+pub fn GenFn_1172(x i32) i32
+{
+    value i32 mut = x + 1172;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1172!<bool> = GenFunc_1172!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1171(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1173!<T>
+{
+    value T;
+}
+
+fn GenFunc_1173!<T>(val T) GenStruct_1173!<T>
+{
+    return GenStruct_1173!<T> { value: val };
+}
+
+pub fn GenFn_1173(x i32) i32
+{
+    value i32 mut = x + 1173;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1173!<i32> = GenFunc_1173!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1172(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1174!<T>
+{
+    value T;
+}
+
+fn GenFunc_1174!<T>(val T) GenStruct_1174!<T>
+{
+    return GenStruct_1174!<T> { value: val };
+}
+
+pub fn GenFn_1174(x i32) i32
+{
+    value i32 mut = x + 1174;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1174!<f32> = GenFunc_1174!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1173(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1175!<T>
+{
+    value T;
+}
+
+fn GenFunc_1175!<T>(val T) GenStruct_1175!<T>
+{
+    return GenStruct_1175!<T> { value: val };
+}
+
+pub fn GenFn_1175(x i32) i32
+{
+    value i32 mut = x + 1175;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1175!<bool> = GenFunc_1175!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1174(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1176!<T>
+{
+    value T;
+}
+
+fn GenFunc_1176!<T>(val T) GenStruct_1176!<T>
+{
+    return GenStruct_1176!<T> { value: val };
+}
+
+pub fn GenFn_1176(x i32) i32
+{
+    value i32 mut = x + 1176;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1176!<i32> = GenFunc_1176!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1175(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1177!<T>
+{
+    value T;
+}
+
+fn GenFunc_1177!<T>(val T) GenStruct_1177!<T>
+{
+    return GenStruct_1177!<T> { value: val };
+}
+
+pub fn GenFn_1177(x i32) i32
+{
+    value i32 mut = x + 1177;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1177!<f32> = GenFunc_1177!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1176(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1178!<T>
+{
+    value T;
+}
+
+fn GenFunc_1178!<T>(val T) GenStruct_1178!<T>
+{
+    return GenStruct_1178!<T> { value: val };
+}
+
+pub fn GenFn_1178(x i32) i32
+{
+    value i32 mut = x + 1178;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1178!<bool> = GenFunc_1178!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1177(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1179!<T>
+{
+    value T;
+}
+
+fn GenFunc_1179!<T>(val T) GenStruct_1179!<T>
+{
+    return GenStruct_1179!<T> { value: val };
+}
+
+pub fn GenFn_1179(x i32) i32
+{
+    value i32 mut = x + 1179;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1179!<i32> = GenFunc_1179!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1178(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1180!<T>
+{
+    value T;
+}
+
+fn GenFunc_1180!<T>(val T) GenStruct_1180!<T>
+{
+    return GenStruct_1180!<T> { value: val };
+}
+
+pub fn GenFn_1180(x i32) i32
+{
+    value i32 mut = x + 1180;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1180!<f32> = GenFunc_1180!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1179(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1181!<T>
+{
+    value T;
+}
+
+fn GenFunc_1181!<T>(val T) GenStruct_1181!<T>
+{
+    return GenStruct_1181!<T> { value: val };
+}
+
+pub fn GenFn_1181(x i32) i32
+{
+    value i32 mut = x + 1181;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1181!<bool> = GenFunc_1181!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1180(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1182!<T>
+{
+    value T;
+}
+
+fn GenFunc_1182!<T>(val T) GenStruct_1182!<T>
+{
+    return GenStruct_1182!<T> { value: val };
+}
+
+pub fn GenFn_1182(x i32) i32
+{
+    value i32 mut = x + 1182;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1182!<i32> = GenFunc_1182!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1181(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1183!<T>
+{
+    value T;
+}
+
+fn GenFunc_1183!<T>(val T) GenStruct_1183!<T>
+{
+    return GenStruct_1183!<T> { value: val };
+}
+
+pub fn GenFn_1183(x i32) i32
+{
+    value i32 mut = x + 1183;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1183!<f32> = GenFunc_1183!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1182(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1184!<T>
+{
+    value T;
+}
+
+fn GenFunc_1184!<T>(val T) GenStruct_1184!<T>
+{
+    return GenStruct_1184!<T> { value: val };
+}
+
+pub fn GenFn_1184(x i32) i32
+{
+    value i32 mut = x + 1184;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1184!<bool> = GenFunc_1184!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1183(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1185!<T>
+{
+    value T;
+}
+
+fn GenFunc_1185!<T>(val T) GenStruct_1185!<T>
+{
+    return GenStruct_1185!<T> { value: val };
+}
+
+pub fn GenFn_1185(x i32) i32
+{
+    value i32 mut = x + 1185;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1185!<i32> = GenFunc_1185!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1184(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1186!<T>
+{
+    value T;
+}
+
+fn GenFunc_1186!<T>(val T) GenStruct_1186!<T>
+{
+    return GenStruct_1186!<T> { value: val };
+}
+
+pub fn GenFn_1186(x i32) i32
+{
+    value i32 mut = x + 1186;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1186!<f32> = GenFunc_1186!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1185(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1187!<T>
+{
+    value T;
+}
+
+fn GenFunc_1187!<T>(val T) GenStruct_1187!<T>
+{
+    return GenStruct_1187!<T> { value: val };
+}
+
+pub fn GenFn_1187(x i32) i32
+{
+    value i32 mut = x + 1187;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1187!<bool> = GenFunc_1187!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1186(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1188!<T>
+{
+    value T;
+}
+
+fn GenFunc_1188!<T>(val T) GenStruct_1188!<T>
+{
+    return GenStruct_1188!<T> { value: val };
+}
+
+pub fn GenFn_1188(x i32) i32
+{
+    value i32 mut = x + 1188;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1188!<i32> = GenFunc_1188!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1187(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1189!<T>
+{
+    value T;
+}
+
+fn GenFunc_1189!<T>(val T) GenStruct_1189!<T>
+{
+    return GenStruct_1189!<T> { value: val };
+}
+
+pub fn GenFn_1189(x i32) i32
+{
+    value i32 mut = x + 1189;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1189!<f32> = GenFunc_1189!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1188(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1190!<T>
+{
+    value T;
+}
+
+fn GenFunc_1190!<T>(val T) GenStruct_1190!<T>
+{
+    return GenStruct_1190!<T> { value: val };
+}
+
+pub fn GenFn_1190(x i32) i32
+{
+    value i32 mut = x + 1190;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1190!<bool> = GenFunc_1190!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1189(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1191!<T>
+{
+    value T;
+}
+
+fn GenFunc_1191!<T>(val T) GenStruct_1191!<T>
+{
+    return GenStruct_1191!<T> { value: val };
+}
+
+pub fn GenFn_1191(x i32) i32
+{
+    value i32 mut = x + 1191;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1191!<i32> = GenFunc_1191!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1190(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1192!<T>
+{
+    value T;
+}
+
+fn GenFunc_1192!<T>(val T) GenStruct_1192!<T>
+{
+    return GenStruct_1192!<T> { value: val };
+}
+
+pub fn GenFn_1192(x i32) i32
+{
+    value i32 mut = x + 1192;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1192!<f32> = GenFunc_1192!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1191(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1193!<T>
+{
+    value T;
+}
+
+fn GenFunc_1193!<T>(val T) GenStruct_1193!<T>
+{
+    return GenStruct_1193!<T> { value: val };
+}
+
+pub fn GenFn_1193(x i32) i32
+{
+    value i32 mut = x + 1193;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1193!<bool> = GenFunc_1193!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1192(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1194!<T>
+{
+    value T;
+}
+
+fn GenFunc_1194!<T>(val T) GenStruct_1194!<T>
+{
+    return GenStruct_1194!<T> { value: val };
+}
+
+pub fn GenFn_1194(x i32) i32
+{
+    value i32 mut = x + 1194;
+
+    color Color = Color::Red;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Circle { radius: 2.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1194!<i32> = GenFunc_1194!<i32>(value);
+    genContribution i32 mut = 0;
+    genContribution = genStruct.value;
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1193(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1195!<T>
+{
+    value T;
+}
+
+fn GenFunc_1195!<T>(val T) GenStruct_1195!<T>
+{
+    return GenStruct_1195!<T> { value: val };
+}
+
+pub fn GenFn_1195(x i32) i32
+{
+    value i32 mut = x + 1195;
+
+    color Color = Color::Green;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Rectangle { width: 2.0, height: 3.0 };
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1195!<f32> = GenFunc_1195!<f32>(area);
+    genContribution i32 mut = 0;
+    if(genStruct.value > 0.0)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1194(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+
+struct GenStruct_1196!<T>
+{
+    value T;
+}
+
+fn GenFunc_1196!<T>(val T) GenStruct_1196!<T>
+{
+    return GenStruct_1196!<T> { value: val };
+}
+
+pub fn GenFn_1196(x i32) i32
+{
+    value i32 mut = x + 1196;
+
+    color Color = Color::Blue;
+    switch(color)
+    {
+        case .Red:
+            value += 1;
+        case .Green:
+            value += 2;
+        case .Blue:
+            value += 3;
+    }
+
+    shape Shape = Shape::Point;
+    area f32 = AreaOf(&shape);
+    if(area > 0.0)
+    {
+        value += 1;
+    }
+
+    genStruct GenStruct_1196!<bool> = GenFunc_1196!<bool>((value > 0));
+    genContribution i32 mut = 0;
+    if(genStruct.value)
+    {
+        genContribution = 1;
+    }
+    else
+    {
+        genContribution = 0;
+    }
+
+    arr i32[4] = [value, value + 1, value + 2, value + 3];
+    total i32 mut = 0;
+    for(k in 0..4)
+    {
+        if(arr[k] % 2 == 0)
+        {
+            continue;
+        }
+
+        total += arr[k];
+
+        if(total > 100000)
+        {
+            break;
+        }
+    }
+
+    list i32[+] mut = List!<i32>();
+    defer FreeList!<i32>(&list);
+    Add!<i32>(&list, total);
+    Add!<i32>(&list, value);
+
+    for(k in 0..list.count)
+    {
+        total += list[k];
+    }
+
+    v1 Vec2 = Vec2 { x: value, y: total };
+    v2 Vec2 = Vec2 { x: 1, y: 1 };
+    v3 Vec2 = v1 + v2;
+    firstComponent i32 = v3[0];
+
+    doubled i32 = Identity!<i32>(firstComponent) * 2;
+    bits i32 = bitAnd(doubled, 255);
+
+    prev i32 = GenFn_1195(x);
+
+    result i32 = total + firstComponent + bits + prev + genContribution;
+    return result;
+}
+

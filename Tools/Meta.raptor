@@ -8,6 +8,26 @@ fn GetProject(flags CompileFlags*) Project*
     libs var mut = List!<IncludedLibrary>();
 
     Add!<string>(&files, "Main.raptor");
+    Add!<string>(&files, "Gen0.raptor");
+    Add!<string>(&files, "Gen1.raptor");
+    Add!<string>(&files, "Gen2.raptor");
+    Add!<string>(&files, "Gen3.raptor");
+    Add!<string>(&files, "Gen4.raptor");
+    Add!<string>(&files, "Gen5.raptor");
+    Add!<string>(&files, "Gen6.raptor");
+    Add!<string>(&files, "Gen7.raptor");
+    Add!<string>(&files, "Gen8.raptor");
+    Add!<string>(&files, "Gen9.raptor");
+    Add!<string>(&files, "Gen10.raptor");
+    Add!<string>(&files, "Gen11.raptor");
+    Add!<string>(&files, "Gen12.raptor");
+    Add!<string>(&files, "Gen13.raptor");
+    Add!<string>(&files, "Gen14.raptor");
+    Add!<string>(&files, "Gen15.raptor");
+    Add!<string>(&files, "Gen16.raptor");
+    Add!<string>(&files, "Gen17.raptor");
+    Add!<string>(&files, "Gen18.raptor");
+    Add!<string>(&files, "Gen19.raptor");
 
     Add!<IncludedLibrary>(
         &libs,
@@ -20,7 +40,7 @@ fn GetProject(flags CompileFlags*) Project*
         name: "GeneratedBenchmark",
         version: ProjectVersion { major: 0, minor: 0, patch: 1, description: "prerelease" },
         outputType: OutputType::Exe,
-        debugSymbols: false,
+        debugSymbols: true,
         optimisationLevel: OptimisationLevel::None,
         externUnsafe: false,
         files: files,
@@ -29,6 +49,9 @@ fn GetProject(flags CompileFlags*) Project*
         additionalCompileFlags: additionalCompileFlags
     });
 }
+
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
+{}
 
 fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {

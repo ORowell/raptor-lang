@@ -4,12 +4,13 @@ using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Manifests;
 using Raptor.Compilation.Utility;
 using Raptor.Compilation.Variables;
+using System.Collections.Concurrent;
 
 namespace Raptor.Compilation.Modules;
 
 public class ModuleRegistry
 {
-    private readonly Dictionary<string, Module> _modules = new();
+    private readonly ConcurrentDictionary<string, Module> _modules = new();
     private readonly List<PartiallyGeneratedGenericType> _partiallyGeneratedGenericStructs = new();
     private readonly List<PartiallyGeneratedGenericFunction> _partiallyGeneratedGenericFuncs = new();
     private readonly List<PartiallyGeneratedArray> _partiallyGeneratedArrays = new();
@@ -20,7 +21,7 @@ public class ModuleRegistry
     public ModuleRegistry(BaseModule baseModule)
     {
         BaseModule = baseModule;
-        _modules.Add(string.Empty, baseModule);
+        _modules.GetOrAdd(string.Empty, baseModule);
         Primitives = new Primitives();
         ExternCFunctions = new();
     }
@@ -37,16 +38,7 @@ public class ModuleRegistry
 
     public Module Get(string name, bool isDeclaration)
     {
-        Module mod;
-        if (!_modules.ContainsKey(name))
-        {
-            mod = new Module(new ModuleName(name));
-            _modules.Add(name, mod);
-        }
-        else
-        {
-            mod = _modules[name];
-        }
+        Module mod = _modules.GetOrAdd(name, _ => new Module(new ModuleName(name)));
 
         if (isDeclaration)
         {
@@ -221,7 +213,7 @@ public class ModuleRegistry
         while(reader.HasNext())
         {
             Module module = Module.Deserialise(reader, packageName, typeLookup, buildState, this, compileOptions);
-            _modules[module.Name.Name] = module;
+            _modules.GetOrAdd(module.Name.Name, module);
         }
 
         return typeLookup;

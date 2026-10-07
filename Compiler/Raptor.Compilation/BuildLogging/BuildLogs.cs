@@ -1,18 +1,19 @@
 ﻿using Raptor.Compilation.Lexing;
+using System.Collections.Concurrent;
 
 namespace Raptor.Compilation.BuildLogging;
 
 public class BuildLogs
 {
-    private readonly List<BuildLog> _info;
-    private readonly List<BuildLog> _warnings;
-    private readonly List<BuildLog> _errors;
+    private readonly ConcurrentBag<BuildLog> _info;
+    private readonly ConcurrentBag<BuildLog> _warnings;
+    private readonly ConcurrentBag<BuildLog> _errors;
 
     public BuildLogs(ILogger logger)
     {
-        _info = new List<BuildLog>();
-        _warnings = new List<BuildLog>();
-        _errors = new List<BuildLog>();
+        _info = new ConcurrentBag<BuildLog>();
+        _warnings = new ConcurrentBag<BuildLog>();
+        _errors = new ConcurrentBag<BuildLog>();
 
         Logger = logger;
     }

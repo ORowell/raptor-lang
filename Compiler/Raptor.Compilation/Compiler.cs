@@ -12,6 +12,7 @@ using Raptor.Compilation.Modules;
 using Raptor.Compilation.Parsing;
 using Raptor.Compilation.Utility;
 using Raptor.Compilation.Variables;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 
 namespace Raptor.Compilation;
@@ -214,39 +215,45 @@ public static class Compiler
 
     private static StateLexer[] PerformLexing(string[] files, BuildLogs buildLogs, ILogger logger)
     {
+        var myLock = new object();
+
         var sw = Stopwatch.StartNew();
 
-        var lexers = new List<StateLexer>();
-        foreach (string file in files)
+        var lexers = new ConcurrentBag<StateLexer>();
+        Parallel.ForEach(files, (file) =>
         {
-            if(!File.Exists(file))
+            if (!File.Exists(file))
             {
                 buildLogs.Add(true, LogRepo.UnknownFile, $"Could not find file: '{file}'.", CodeLocation.None, BuildLogLevel.Error);
-                continue;
+                return;
             }
 
             var stringLexer = new StringLexer(file);
             List<LexerState> states = stringLexer.ReadStates();
-            if(states.Count == 0)
+            if (states.Count == 0)
             {
-                var buildState = new BuildState(CodeLocation.None, buildLogs);
-                buildState.Add(
+                buildLogs.Add(
+                    true,
                     LogRepo.EmptyFile,
-                    $"An empty file was found: '{file}'. Consider deleting it or excluding it from the build");
-                continue;
+                    $"An empty file was found: '{file}'. Consider deleting it or excluding it from the build",
+                    CodeLocation.None,
+                    BuildLogLevel.Error);
+                return;
             }
 
-            if(stringLexer.UnterminatedStringLocation != null)
+            if (stringLexer.UnterminatedStringLocation != null)
             {
-                var buildState = new BuildState(stringLexer.UnterminatedStringLocation.Value, buildLogs);
-                buildState.Add(
+                buildLogs.Add(
+                    true,
                     LogRepo.UnterminatedString,
-                    "String literal was not terminated before the end of the file.");
-                continue;
+                    "String literal was not terminated before the end of the file.",
+                    stringLexer.UnterminatedStringLocation.Value,
+                    BuildLogLevel.Error);
+                return;
             }
 
             lexers.Add(new StateLexer(states, buildLogs));
-        }
+        });
 
         logger.Log($"Lexing performed in {sw.ElapsedMilliseconds}ms.");
 
@@ -263,12 +270,12 @@ public static class Compiler
     {
         var sw = Stopwatch.StartNew();
 
-        var ast = new List<FileAst>();
-        foreach (StateLexer lexer in lexers)
+        var ast = new ConcurrentBag<FileAst>();
+        Parallel.ForEach(lexers, (lexer) =>
         {
             var parser = new Parser(lexer, outputType, false, moduleRegistry.Primitives, packageName, compileOptions);
             ast.Add(parser.ParseTopLevel(moduleRegistry));
-        }
+        });
 
         logger.Log($"Parsing performed in {sw.ElapsedMilliseconds}ms.");
 

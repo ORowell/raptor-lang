@@ -230,8 +230,8 @@ pub fn AreaOf(shape Shape*) f32
 
 pub struct Vec2
 {
-    x i32;
-    y i32;
+    get x i32;
+    get y i32;
 
     fn operator+(lhs Vec2*, rhs Vec2*) Vec2
     {
@@ -567,6 +567,9 @@ $fileListLines
         additionalCompileFlags: additionalCompileFlags
     });
 }
+
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
+{}
 
 fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {
