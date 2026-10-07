@@ -564,13 +564,13 @@ public unsafe struct TypedSwitchCase
 
     private int _padding;
 
-    private fixed long _vals[2];
+    private long _val;
 
     public static TypedSwitchCase Create<T>(TypedSwitchCaseType type, T val) where T : unmanaged
     {
         var result = new TypedSwitchCase { Type = type };
 
-        T* funcKind = (T*)&result._vals[0];
+        T* funcKind = (T*)&result._val;
         *funcKind = val;
 
         return result;

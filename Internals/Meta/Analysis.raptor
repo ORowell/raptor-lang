@@ -366,7 +366,13 @@ export struct TypedStructInitExpr
 export enum SwitchCase
 {
     Integer { val i32 } = 0,
-    Enum { variantName string, extracts string[] } = 1,
+    Enum { expr TypedSwitchCaseEnumData* } = 1,
+}
+
+export struct TypedSwitchCaseEnumData
+{
+    get variantName string;
+    get extracts string[];
 }
 
 export struct TypedSwitchBlock
@@ -378,7 +384,7 @@ export struct TypedSwitchBlock
 export struct TypedSwitchExpr
 {
     get switchOn TypedExpression*;
-    get cases TypedSwitchBlock[];
+    get cases TypedSwitchBlock*[];
     get defaultBlock Maybe!<TypedExpression*[]>;
 }
 

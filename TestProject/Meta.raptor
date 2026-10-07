@@ -228,10 +228,22 @@ fn PrintExpression(expr TypedExpression*, indent i32)
         case .Switch(e):
             printf(CStr("Switch\n"));
             PrintExpression(e.switchOn, indent + 1);
-            cases TypedSwitchBlock[] = e.cases;
+            cases TypedSwitchBlock*[] = e.cases;
             for (i in 0..len(&cases))
             {
-                caseBlock TypedExpression*[] = cases[i].block;
+                currentCase TypedSwitchBlock* = cases[i];
+                caseBlock TypedExpression*[] = currentCase.block;
+                
+                switch(currentCase.switchCase)
+                {
+                    case .Integer(val):
+                        PrintIndent(indent + 1);
+                        printf(CStr("Integer (%d)\n"), val);
+                    case .Enum(data):
+                        PrintIndent(indent + 1);
+                        printf(CStr("Enum (%s)\n"), CStr(data.variantName));
+                }
+
                 for (j in 0..len(&caseBlock))
                 {
                     PrintExpression(caseBlock[j], indent + 2);

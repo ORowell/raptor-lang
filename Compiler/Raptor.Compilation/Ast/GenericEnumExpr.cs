@@ -116,7 +116,12 @@ public class GenericEnumExpr : ITopLevelExpr
             throw new CompilerException("GenericLookup wasn't generated for generic enum analysis.");
         }
 
-        _enumExprForAnalysis?.Analyse(
+        if(_enumExprForAnalysis == null)
+        {
+            throw new CompilerException("EnumExpr wasn't generated for generic enum analysis.");
+        }
+
+        ICodeGen codegen = _enumExprForAnalysis.Analyse(
             new AnalysisContext(
                 context.ModuleContext,
                 context.VarInfos,
@@ -128,6 +133,8 @@ public class GenericEnumExpr : ITopLevelExpr
                 context.Reflection),
             false);
 
-        return new NoCodeGen(context.Primitives.Void);
+        return new AnalysisSerialisationOnlyCodeGen(
+            new NoCodeGen(context.Primitives.Void),
+            codegen);
     }
 }

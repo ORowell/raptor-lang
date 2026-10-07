@@ -105,7 +105,7 @@ public class GenericStructExpr : ITopLevelExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.TopLevel, _buildState))
+        if (!context.ValidateLevel(ExprLevel.TopLevel, _buildState))
         {
             return new NoCodeGen(context.Primitives.Void);
         }
@@ -115,7 +115,12 @@ public class GenericStructExpr : ITopLevelExpr
             throw new CompilerException("GenericLookup wasn't generated for generic struct analysis.");
         }
 
-        _structExprForAnalysis?.Analyse(
+        if (_structExprForAnalysis == null)
+        {
+            throw new CompilerException("StructExpr wasn't generated for generic struct analysis.");
+        }
+
+        ICodeGen codegen = _structExprForAnalysis.Analyse(
             new AnalysisContext(
                 context.ModuleContext,
                 context.VarInfos,
@@ -127,6 +132,8 @@ public class GenericStructExpr : ITopLevelExpr
                 context.Reflection),
             false);
 
-        return new NoCodeGen(context.Primitives.Void);
+        return new AnalysisSerialisationOnlyCodeGen(
+            new NoCodeGen(context.Primitives.Void),
+            codegen);
     }
 }

@@ -121,7 +121,12 @@ internal class GenericFunctionExpr : ITopLevelExpr
             throw new CompilerException("GenericLookup wasn't generated for generic function analysis.");
         }
 
-        _funcExprForAnalysis?.Analyse(
+        if(_funcExprForAnalysis == null)
+        {
+            throw new CompilerException("FunctionExpr wasn't generated for generic function analysis.");
+        }
+
+        ICodeGen codegen = _funcExprForAnalysis.Analyse(
             new AnalysisContext(
                 context.ModuleContext,
                 context.VarInfos,
@@ -133,7 +138,9 @@ internal class GenericFunctionExpr : ITopLevelExpr
                 context.Reflection),
             false);
 
-        return new NoCodeGen(context.Primitives.Void);
+        return new AnalysisSerialisationOnlyCodeGen(
+            new NoCodeGen(context.Primitives.Void),
+            codegen);
     }
 
     public void RegisterTypes(ModuleContext moduleContext, GenericLookup genericLookup)
