@@ -49,6 +49,38 @@ fn PrintIndent(indent i32)
     }
 }
 
+fn PrintTypeField(name string, type Type*, indent i32)
+{
+    PrintIndent(indent);
+    printf(CStr("%s: %s\n"), CStr(name), CStr(type.fullName));
+}
+
+fn PrintStringField(name string, value string, indent i32)
+{
+    PrintIndent(indent);
+    printf(CStr("%s: %s\n"), CStr(name), CStr(value));
+}
+
+fn PrintIntField(name string, value i32, indent i32)
+{
+    PrintIndent(indent);
+    printf(CStr("%s: %d\n"), CStr(name), value);
+}
+
+fn PrintBoolField(name string, value bool, indent i32)
+{
+    PrintIndent(indent);
+    printf(CStr("%s: "), CStr(name));
+    if (value)
+    {
+        printf(CStr("true\n"));
+    }
+    else
+    {
+        printf(CStr("false\n"));
+    }
+}
+
 fn PrintAst(ast TypedAst*)
 {
     files TypedFileAst*[] = ast.files;
@@ -67,7 +99,10 @@ fn PrintAst(ast TypedAst*)
 
 fn PrintExpression(expr TypedExpression*, indent i32)
 {
+    loc CodeLocation = expr.location;
+
     PrintIndent(indent);
+    printf(CStr("[L%d] "), loc.line);
 
     switch(*expr.expr)
     {
@@ -75,9 +110,13 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             printf(CStr("None\n"));
         case .ArrayBulkInit(e):
             printf(CStr("ArrayBulkInit (length %d)\n"), e.length);
+            PrintTypeField("elementsType", e.elementsType, indent + 1);
+            PrintTypeField("arrType", e.arrType, indent + 1);
             PrintExpression(e.element, indent + 1);
         case .ArrayDirectInit(e):
             printf(CStr("ArrayDirectInit\n"));
+            PrintTypeField("elementsType", e.elementsType, indent + 1);
+            PrintTypeField("arrType", e.arrType, indent + 1);
             elements TypedExpression*[] = e.elements;
             for (i in 0..len(&elements))
             {
@@ -85,10 +124,12 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             }
         case .BinaryBitwise(e):
             printf(CStr("BinaryBitwise\n"));
+            PrintIntField("op", e.op as i32, indent + 1);
             PrintExpression(e.lhs, indent + 1);
             PrintExpression(e.rhs, indent + 1);
         case .Binary(e):
             printf(CStr("Binary\n"));
+            PrintIntField("op", e.op as i32, indent + 1);
             PrintExpression(e.lhs, indent + 1);
             PrintExpression(e.rhs, indent + 1);
         case .BitwiseNot(e):
@@ -96,17 +137,27 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             PrintExpression(e.expr, indent + 1);
         case .Block(e):
             printf(CStr("Block\n"));
+            PrintBoolField("isNewScope", e.isNewScope, indent + 1);
             blockBody TypedExpression*[] = e.body;
             for (i in 0..len(&blockBody))
             {
                 PrintExpression(blockBody[i], indent + 1);
             }
         case .Bool(e):
-            printf(CStr("Bool\n"));
+            PrintBoolField("Bool", e.value, indent);
         case .Break(e):
             printf(CStr("Break\n"));
         case .Call(e):
             printf(CStr("Call\n"));
+            switch(e.provider)
+            {
+                case .Function(func):
+                    PrintStringField("function", func.name, indent + 1);
+                case .FunctionPtr(funcPtr):
+                    PrintIndent(indent + 1);
+                    printf(CStr("functionPtr:\n"));
+                    PrintExpression(funcPtr, indent + 2);
+            }
             args TypedExpression*[] = e.args;
             for (i in 0..len(&args))
             {
@@ -114,11 +165,13 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             }
         case .Cast(e):
             printf(CStr("Cast\n"));
+            PrintTypeField("toCastTo", e.toCastTo, indent + 1);
             PrintExpression(e.toCast, indent + 1);
         case .Continue(e):
             printf(CStr("Continue\n"));
         case .Default(e):
             printf(CStr("Default\n"));
+            PrintTypeField("type", e.type, indent + 1);
         case .Defer(e):
             printf(CStr("Defer\n"));
             PrintExpression(e.toRun, indent + 1);
@@ -127,10 +180,19 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             PrintExpression(e.expr, indent + 1);
         case .Enum(e):
             printf(CStr("Enum\n"));
+            PrintTypeField("type", e.type, indent + 1);
         case .EnumInit(e):
             printf(CStr("EnumInit (%s)\n"), CStr(e.variantName));
+            PrintTypeField("type", e.type, indent + 1);
+            fieldInits TypedFieldInit[] = e.fieldInits;
+            for (i in 0..len(&fieldInits))
+            {
+                PrintIndent(indent + 1);
+                printf(CStr("field: %s\n"), CStr(fieldInits[i].name));
+                PrintExpression(fieldInits[i].value, indent + 2);
+            }
         case .Float(e):
-            printf(CStr("Float\n"));
+            printf(CStr("Float (%f)\n"), e.value);
         case .For(e):
             printf(CStr("For\n"));
             PrintExpression(e.variable, indent + 1);
@@ -143,6 +205,18 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             }
         case .Function(e):
             printf(CStr("Function (%s)\n"), CStr(e.function.name));
+            PrintTypeField("returnType", e.function.returnType, indent + 1);
+            PrintIntField("accessModifier", e.function.accessModifier as i32, indent + 1);
+            PrintIntField("externSource", e.function.externSource as i32, indent + 1);
+            PrintBoolField("isUnsafe", e.function.isUnsafe, indent + 1);
+            PrintStringField("sourcePackage", e.function.sourcePackage, indent + 1);
+            funcArgs TypedFunctionArgument[] = e.function.args;
+            for (i in 0..len(&funcArgs))
+            {
+                PrintIndent(indent + 1);
+                printf(CStr("arg: %s\n"), CStr(funcArgs[i].name));
+                PrintTypeField("type", funcArgs[i].type, indent + 2);
+            }
             switch(e.body)
             {
                 case .Some(functionBody):
@@ -155,11 +229,14 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             }
         case .FunctionLookup(e):
             printf(CStr("FunctionLookup (%s)\n"), CStr(e.func.name));
+            PrintTypeField("returnType", e.func.returnType, indent + 1);
         case .GetPtr(e):
             printf(CStr("GetPtr\n"));
             PrintExpression(e.expr, indent + 1);
         case .GlobalVariable(e):
             printf(CStr("GlobalVariable (%s)\n"), CStr(e.name));
+            PrintTypeField("type", e.type, indent + 1);
+            PrintIntField("accessModifier", e.accessModifier as i32, indent + 1);
         case .If(e):
             printf(CStr("If\n"));
             PrintExpression(e.cond, indent + 1);
@@ -183,12 +260,14 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             PrintExpression(e.expr, indent + 1);
         case .OperatorOverload(e):
             printf(CStr("OperatorOverload\n"));
+            PrintIntField("op", e.op as i32, indent + 1);
             PrintExpression(e.call, indent + 1);
         case .Panic(e):
             printf(CStr("Panic\n"));
             PrintExpression(e.message, indent + 1);
         case .Reflection(e):
             printf(CStr("Reflection\n"));
+            PrintTypeField("type", e.type, indent + 1);
         case .Return(e):
             printf(CStr("Return\n"));
             switch(e.value)
@@ -200,13 +279,34 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             }
         case .SizeOf(e):
             printf(CStr("SizeOf\n"));
+            PrintTypeField("type", e.type, indent + 1);
         case .SliceAccess(e):
             printf(CStr("SliceAccess\n"));
             PrintExpression(e.toAccess, indent + 1);
             PrintExpression(e.index, indent + 1);
         case .Slice(e):
             printf(CStr("Slice\n"));
+            PrintTypeField("sliceType", e.sliceType, indent + 1);
+            PrintTypeField("arrType", e.arrType, indent + 1);
             PrintExpression(e.arr, indent + 1);
+            switch(e.start)
+            {
+                case .Some(startExpr):
+                    PrintIndent(indent + 1);
+                    printf(CStr("start:\n"));
+                    PrintExpression(startExpr, indent + 2);
+                case .None:
+                    printf(CStr(""));
+            }
+            switch(e.end)
+            {
+                case .Some(endExpr):
+                    PrintIndent(indent + 1);
+                    printf(CStr("end:\n"));
+                    PrintExpression(endExpr, indent + 2);
+                case .None:
+                    printf(CStr(""));
+            }
         case .Store(e):
             printf(CStr("Store\n"));
             PrintExpression(e.lhs, indent + 1);
@@ -215,15 +315,25 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             printf(CStr("String (%s)\n"), CStr(e.value));
         case .StructAccess(e):
             printf(CStr("StructAccess (%s)\n"), CStr(e.fieldName));
+            PrintTypeField("toAccessType", e.toAccessType, indent + 1);
             PrintExpression(e.toAccess, indent + 1);
         case .Struct(e):
             printf(CStr("Struct\n"));
+            PrintTypeField("type", e.type, indent + 1);
+            overloads TypedExpression*[] = e.operatorOverloads;
+            for (i in 0..len(&overloads))
+            {
+                PrintExpression(overloads[i], indent + 1);
+            }
         case .StructInit(e):
             printf(CStr("StructInit\n"));
+            PrintTypeField("type", e.type, indent + 1);
             fieldInits TypedFieldInit[] = e.fieldInits;
             for (i in 0..len(&fieldInits))
             {
-                PrintExpression(fieldInits[i].value, indent + 1);
+                PrintIndent(indent + 1);
+                printf(CStr("field: %s\n"), CStr(fieldInits[i].name));
+                PrintExpression(fieldInits[i].value, indent + 2);
             }
         case .Switch(e):
             printf(CStr("Switch\n"));
@@ -233,7 +343,7 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             {
                 currentCase TypedSwitchBlock* = cases[i];
                 caseBlock TypedExpression*[] = currentCase.block;
-                
+
                 switch(currentCase.switchCase)
                 {
                     case .Integer(val):
@@ -242,12 +352,30 @@ fn PrintExpression(expr TypedExpression*, indent i32)
                     case .Enum(data):
                         PrintIndent(indent + 1);
                         printf(CStr("Enum (%s)\n"), CStr(data.variantName));
+                        extracts string[] = data.extracts;
+                        for (k in 0..len(&extracts))
+                        {
+                            PrintIndent(indent + 2);
+                            printf(CStr("extract: %s\n"), CStr(extracts[k]));
+                        }
                 }
 
                 for (j in 0..len(&caseBlock))
                 {
                     PrintExpression(caseBlock[j], indent + 2);
                 }
+            }
+            switch(e.defaultBlock)
+            {
+                case .Some(defaultBody):
+                    PrintIndent(indent + 1);
+                    printf(CStr("default:\n"));
+                    for (i in 0..len(&defaultBody))
+                    {
+                        PrintExpression(defaultBody[i], indent + 2);
+                    }
+                case .None:
+                    printf(CStr(""));
             }
         case .Unsafe(e):
             printf(CStr("Unsafe\n"));

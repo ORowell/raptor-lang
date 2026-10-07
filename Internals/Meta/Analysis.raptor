@@ -354,7 +354,7 @@ export struct TypedStructAccessExpr
 export struct TypedStructExpr
 {
     get type Type*;
-    get operatorOverloads TypedExpression*;
+    get operatorOverloads TypedExpression*[];
 }
 
 export struct TypedStructInitExpr

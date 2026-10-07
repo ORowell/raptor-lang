@@ -119,7 +119,7 @@ public class EnumInitCodeGen : ICodeGen
         {
             Type = context.Reflection.GetAnalysisType(_type, context.ModuleContext, allocator, llvmInfo),
             VariantName = new RaptorString(_variantName),
-            FieldInits = new RaptorSlice<IntPtr> { Ptr = (IntPtr*)fieldInits, Length = _fieldInits.Length },
+            FieldInits = new RaptorSlice<TypedFieldInit> { Ptr = fieldInits, Length = _fieldInits.Length },
         };
 
         return TypedExpression.Create(

@@ -414,8 +414,7 @@ public unsafe struct TypedEnumInitExpr
 {
     public RaptorType* Type;
     public RaptorString VariantName;
-    // TypedFieldInit*
-    public RaptorSlice<IntPtr> FieldInits;
+    public RaptorSlice<TypedFieldInit> FieldInits;
 }
 
 public struct TypedFloatExpr
@@ -554,8 +553,7 @@ public unsafe struct TypedStructExpr
 public unsafe struct TypedStructInitExpr
 {
     public RaptorType* Type;
-    // TypedFieldInit*
-    public RaptorSlice<IntPtr> FieldInits;
+    public RaptorSlice<TypedFieldInit> FieldInits;
 }
 
 public unsafe struct TypedSwitchCase

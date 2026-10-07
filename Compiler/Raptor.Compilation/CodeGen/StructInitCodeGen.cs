@@ -126,7 +126,7 @@ public class StructInitCodeGen : ICodeGen
         var expr = new TypedStructInitExpr
         {
             Type = context.Reflection.GetAnalysisType(_struct.Type, context.ModuleContext, allocator, llvmInfo),
-            FieldInits = new RaptorSlice<IntPtr> { Ptr = (IntPtr*)fieldInits, Length = _fields.Length },
+            FieldInits = new RaptorSlice<TypedFieldInit> { Ptr = fieldInits, Length = _fields.Length },
         };
 
         return TypedExpression.Create(
