@@ -26,6 +26,7 @@ public static class MetaProgram
         AddGetProjectEntryPoint(metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry, out string? file);
         AddSuccessFailureEntryPoint("OnSuccess", metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
         AddSuccessFailureEntryPoint("OnFailure", metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
+        AddAnalysisEntryPoint(metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
 
         if (buildState.BuildLogs.Errored() || file == null)
         {
@@ -228,6 +229,70 @@ public static class MetaProgram
         logger.Log($"Meta program {result.ToString().ToLower()} handling finished in {sw.ElapsedMilliseconds}ms");
     }
 
+    public static unsafe void RunAnalysis(
+        LlvmExecutionEngineRef? executionEngine,
+        BuildLogs logs,
+        ILogger logger,
+        Dictionary<string, string> metaFlags,
+        TypedAst* typedAst)
+    {
+        if (!executionEngine.HasValue)
+        {
+            return;
+        }
+
+        BuildLog[] buildLogs = [.. logs.GetInfo(), .. logs.GetWarnings(), .. logs.GetErrors()];
+        RaptorBuildLog[] raptorLogs = GetRaptorLogs(buildLogs);
+
+        (RaptorString[] flags, RaptorString[] values) = GetRaptorFlags(metaFlags);
+
+        // Add a placeholder so the pointer logic still works, but maintain the length
+        int raptorLogsLength = raptorLogs.Length;
+        if (raptorLogsLength == 0)
+        {
+            raptorLogs = new RaptorBuildLog[1];
+        }
+
+        // Add a placeholder so the pointer logic still works, but maintain the length
+        int flagsLength = flags.Length;
+        if (flagsLength == 0)
+        {
+            flags = new RaptorString[1];
+            values = new RaptorString[1];
+        }
+
+        fixed (RaptorBuildLog* ptr = &raptorLogs[0])
+        {
+            var raptorBuildLogs = new RaptorSlice<RaptorBuildLog>
+            {
+                Ptr = (RaptorBuildLog*)Unsafe.AsPointer(ref raptorLogs[0]),
+                Length = raptorLogsLength,
+            };
+
+            fixed (RaptorString* flagsPtr = &flags[0])
+            {
+                fixed (RaptorString* valuesPtr = &values[0])
+                {
+                    var raptorFlags = new RaptorCompileFlags
+                    {
+                        Flags = new RaptorSlice<RaptorString>
+                        {
+                            Ptr = (RaptorString*)Unsafe.AsPointer(ref flags[0]),
+                            Length = flagsLength,
+                        },
+                        Values = new RaptorSlice<RaptorString>
+                        {
+                            Ptr = (RaptorString*)Unsafe.AsPointer(ref values[0]),
+                            Length = flagsLength,
+                        }
+                    };
+
+                    Llvm.CallJitAnalysis(executionEngine.Value, &raptorBuildLogs, &raptorFlags, typedAst);
+                }
+            }
+        }
+    }
+
     private static void AddGetProjectEntryPoint(
         Module metaModule,
         BuildState buildState,
@@ -329,6 +394,67 @@ public static class MetaProgram
             [buildLogSliceType.PointerType(), compileFlagsType.Type.PointerType()],
             EntryPoint.GetArgsForOnSuccessFailure,
             [moduleRegistry.BaseModule.MutContextPtr(), buildLogSliceType, compileFlagsType.Type.PointerType()],
+            null,
+            stringRepo,
+            moduleRegistry,
+            out string? _);
+    }
+
+    private static void AddAnalysisEntryPoint(
+        Module metaModule,
+        BuildState buildState,
+        LlvmInfo llvmInfo,
+        IrBuilder builder,
+        CompileOptions compileOptions,
+        StringRepo stringRepo,
+        ModuleRegistry moduleRegistry)
+    {
+        const string functionName = "Analyse";
+
+        Struct? buildLogType = metaModule.GetStruct(
+            "BuildLog",
+            null,
+            new ModuleContext(metaModule, moduleRegistry, new ConstraintProvider()));
+
+        if (buildLogType == null)
+        {
+            throw new CompilerException("Could not find struct 'BuildLog'.");
+        }
+
+        Struct? compileFlagsType = metaModule.GetStruct(
+            "CompileFlags",
+            null,
+            new ModuleContext(metaModule, moduleRegistry, new ConstraintProvider()));
+
+        if (compileFlagsType == null)
+        {
+            throw new CompilerException("Could not find struct 'CompileFlags'.");
+        }
+
+        Struct? typedAstType = metaModule.GetStruct(
+            "TypedAst",
+            null,
+            new ModuleContext(metaModule, moduleRegistry, new ConstraintProvider()));
+
+        if (typedAstType == null)
+        {
+            throw new CompilerException("Could not find struct 'TypedAst'.");
+        }
+
+        var buildLogSliceType = buildLogType.Type.SliceType();
+
+        EntryPoint.GenerateEntryPoint(
+            llvmInfo,
+            buildState,
+            builder,
+            compileOptions,
+            "Main",
+            $"!@meta.{functionName}",
+            functionName,
+            moduleRegistry.Primitives.Void,
+            [buildLogSliceType.PointerType(), compileFlagsType.Type.PointerType(), typedAstType.Type.PointerType()],
+            EntryPoint.GetArgsForAnalyse,
+            [moduleRegistry.BaseModule.MutContextPtr(), buildLogSliceType, compileFlagsType.Type.PointerType(), typedAstType.Type.PointerType()],
             null,
             stringRepo,
             moduleRegistry,

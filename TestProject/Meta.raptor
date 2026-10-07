@@ -38,3 +38,6 @@ fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {}
+
+fn Analyse(buildLogs BuildLog[], flags CompileFlags*, ast TypedAst*)
+{}

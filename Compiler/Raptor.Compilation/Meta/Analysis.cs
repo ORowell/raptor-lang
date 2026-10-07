@@ -7,6 +7,22 @@ using Raptor.Compilation.Modules;
 
 namespace Raptor.Compilation.Meta;
 
+public unsafe struct TypedAst
+{
+    // TypedFileAst*
+    public RaptorSlice<IntPtr> Files;
+}
+
+public unsafe struct TypedFileAst
+{
+    // TypedExpression*
+    public RaptorSlice<IntPtr> Body;
+
+    public RaptorString Module;
+
+    public RaptorSlice<RaptorString> Usings;
+}
+
 public unsafe struct TypedExpression
 {
     public TypedExpr* Expr;

@@ -1,5 +1,17 @@
 module Meta;
 
+export struct TypedAst
+{
+    get files TypedFileAst*[];
+}
+
+export struct TypedFileAst
+{
+    get ast TypedExpression*[];
+    get moduleName string;
+    get usingNames string[];
+}
+
 export struct TypedExpression
 {
     get expr TypedExpr*;

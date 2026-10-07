@@ -98,7 +98,16 @@ public static class Compiler
 
         FinaliseTypeSizes(internalBuildState, llvmInfo, logger, moduleRegistry);
 
-        PerformMetaAnalysis(codeGen, compileOptions.Name, compileOptions.UnsafeExtern, reflectionRepo, llvmInfo);
+        PerformMetaAnalysis(
+            codeGen,
+            compileOptions.Name,
+            compileOptions.UnsafeExtern,
+            reflectionRepo,
+            llvmInfo,
+            parentJit,
+            buildLogs,
+            logger,
+            parentCompileFlags);
 
         var stringRepo = new StringRepo(baseModule);
         CodeGen(codeGen, logger, llvmInfo, builder, internalBuildState, stringRepo, reflectionRepo, moduleRegistry, compileOptions.Name);
@@ -596,9 +605,17 @@ public static class Compiler
         string packageName,
         bool unsafeExtern,
         ReflectionRepo reflectionRepo,
-        LlvmInfo llvmInfo)
+        LlvmInfo llvmInfo,
+        LlvmExecutionEngineRef? parentJit,
+        BuildLogs buildLogs,
+        ILogger logger,
+        Dictionary<string, string> metaFlags)
     {
+        var sw = Stopwatch.StartNew();
+
         var allocator = new MetaAllocator();
+
+        var fileAsts = new List<IntPtr>();
 
         foreach (FileCodeGen file in files)
         {
@@ -616,7 +633,53 @@ public static class Compiler
                 TypedExpression* typedExpression = ast.AsTypedExpression(analysisContext, allocator, llvmInfo);
                 analysisFileElements.Add((IntPtr)typedExpression);
             }
+
+            string[] orderedUsings = file.ModuleContext.UsingNames.ToArray();
+            RaptorString* usings = allocator.Alloc<RaptorString>(orderedUsings.Length);
+            for (int i = 0; i < orderedUsings.Length; i++)
+            {
+                usings[i] = new RaptorString(orderedUsings[i]);
+            }
+
+            TypedExpression** body = (TypedExpression**)allocator.Alloc<IntPtr>(analysisFileElements.Count);
+            for (int i = 0; i < analysisFileElements.Count; i++)
+            {
+                body[i] = (TypedExpression*)analysisFileElements[i];
+            }
+
+            var typedFileAst = new TypedFileAst
+            {
+                Body = new RaptorSlice<nint> { Ptr = (nint*)body, Length = analysisFileElements.Count },
+                Module = new RaptorString(file.ModuleContext.ModuleName().Name),
+                Usings = new RaptorSlice<RaptorString> { Ptr = usings, Length = orderedUsings.Length },
+            };
+
+            var typedFileAstPtr = allocator.Alloc<TypedFileAst>();
+            *typedFileAstPtr = typedFileAst;
+
+            fileAsts.Add((nint)typedFileAstPtr);
         }
+
+        nint* filesSlicePtr = allocator.Alloc<IntPtr>(fileAsts.Count);
+        for(int i = 0; i < fileAsts.Count; i++)
+        {
+            filesSlicePtr[i] = fileAsts[i];
+        }
+
+        var filesSlice = new RaptorSlice<nint>
+        {
+            Ptr = filesSlicePtr,
+            Length = fileAsts.Count,
+        };
+
+        var typedAstPtr = allocator.Alloc<TypedAst>();
+        *typedAstPtr = new TypedAst
+        {
+            Files = filesSlice
+        };
+
+        MetaProgram.RunAnalysis(parentJit, buildLogs, logger, metaFlags, typedAstPtr);
+        logger.Log($"Meta analysis finished in {sw.ElapsedMilliseconds}ms.");
     }
 
     private static unsafe (LlvmInfo, IrBuilder builder) SetupLlvm(

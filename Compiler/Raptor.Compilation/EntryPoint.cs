@@ -145,5 +145,18 @@ public static class EntryPoint
 
         return [context, paramArr[0]];
     }
+
+    public static ValueRef[] GetArgsForAnalyse(
+        IrBuilder builder,
+        ValueRef context,
+        TypeRef[] entryPointArgs,
+        TypeRef[] toCallArgs,
+        ValueRef entryPoint,
+        ModuleRegistry moduleRegistry)
+    {
+        ValueRef[] paramArr = entryPoint.GetParams(entryPointArgs);
+
+        return [context, paramArr[0].Load(builder), paramArr[1], paramArr[2]];
+    }
 #pragma warning restore IDE0060 // Remove unused parameter
 }
