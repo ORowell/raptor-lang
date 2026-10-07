@@ -109,6 +109,13 @@ public static class Compiler
             logger,
             parentCompileFlags);
 
+        if(buildLogs.Errored())
+        {
+            logger.Log("Errors were detected during meta analysis. Aborting compilation.");
+            MetaProgram.RunToHandleResult(parentJit, buildLogs, logger, CompilationResult.Failure, parentCompileFlags);
+            return;
+        }
+
         var stringRepo = new StringRepo(baseModule);
         CodeGen(codeGen, logger, llvmInfo, builder, internalBuildState, stringRepo, reflectionRepo, moduleRegistry, compileOptions.Name);
 
