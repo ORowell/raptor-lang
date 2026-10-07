@@ -2,7 +2,7 @@ module Main;
 
 using Meta;
 
-fn Analyse(buildLogs BuildLog[], flags CompileFlags*, ast TypedAst*)
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
 {}
 
 fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)

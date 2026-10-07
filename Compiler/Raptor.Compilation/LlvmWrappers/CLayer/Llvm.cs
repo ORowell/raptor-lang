@@ -560,7 +560,7 @@ public class Llvm
         RaptorCompileFlags* compileFlags);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "CallJitAnalysis", ExactSpelling = true)]
-    public static unsafe extern void CallJitAnalysis(
+    public static unsafe extern void* CallJitAnalysis(
         LlvmExecutionEngineRef executionEngine,
         RaptorSlice<RaptorBuildLog>* buildLogs,
         RaptorCompileFlags* compileFlags,

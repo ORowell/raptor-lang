@@ -165,6 +165,8 @@ public static class Compiler
                 [baseModule.MutContextPtr()],
                 stringRepo,
                 moduleRegistry,
+                null,
+                null,
                 out string? _);
 
             logger.Log($"Entry point created in {entryPointSw.ElapsedMilliseconds}ms.");
@@ -219,7 +221,7 @@ public static class Compiler
         {
             if(!File.Exists(file))
             {
-                buildLogs.Add(LogRepo.UnknownFile, $"Could not find file: '{file}'.", CodeLocation.None, BuildLogLevel.Error);
+                buildLogs.Add(true, LogRepo.UnknownFile, $"Could not find file: '{file}'.", CodeLocation.None, BuildLogLevel.Error);
                 continue;
             }
 

@@ -44,12 +44,12 @@ public class BuildLogs
         return _errors.ToArray();
     }
 
-    public void Add(string code, string description, CodeLocation location, BuildLogLevel? logLevel)
+    public void Add(bool compilerGenerated, string code, string description, CodeLocation location, BuildLogLevel? logLevel)
     {
         // TODO: make this change depending on the log as some should be warn/info
         BuildLogLevel logType = logLevel ?? BuildLogLevel.Error;
 
-        var result = new BuildLog(code, logType, description, location);
+        var result = new BuildLog(compilerGenerated, code, logType, description, location);
 
         switch (logType)
         {

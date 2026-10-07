@@ -5,7 +5,6 @@ using Raptor.Compilation.LlvmWrappers.CLayer;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Utility;
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace Raptor.Compilation.Meta;
@@ -287,9 +286,39 @@ public static class MetaProgram
                         }
                     };
 
-                    Llvm.CallJitAnalysis(executionEngine.Value, &raptorBuildLogs, &raptorFlags, typedAst);
+                    var result = (RaptorList<RaptorBuildLog>*)Llvm.CallJitAnalysis(
+                        executionEngine.Value,
+                        &raptorBuildLogs,
+                        &raptorFlags,
+                        typedAst);
+
+                    MergeBuildLogs(logs, result);
                 }
             }
+        }
+    }
+
+    private static unsafe void MergeBuildLogs(BuildLogs logs, RaptorList<RaptorBuildLog>* newLogs)
+    {
+        for(int i = 0; i < newLogs->Count; i++)
+        {
+            RaptorBuildLog currentLog = newLogs->Arr.Ptr[i];
+
+            if(currentLog.CompilerGenerated)
+            {
+                continue;
+            }
+
+            string errorCode = currentLog.ErrorCode.ToString();
+            string description = currentLog.Description.ToString();
+            var logLevel = (BuildLogLevel)currentLog.LogType;
+            var location = new CodeLocation
+            {
+                LineNumber = currentLog.Location.Line,
+                File = currentLog.Location.File.ToString()
+            };
+
+            logs.Add(false, errorCode, description, location, logLevel);
         }
     }
 
@@ -347,6 +376,8 @@ public static class MetaProgram
             null,
             stringRepo,
             moduleRegistry,
+            null,
+            metaModule,
             out file);
     }
 
@@ -397,6 +428,8 @@ public static class MetaProgram
             null,
             stringRepo,
             moduleRegistry,
+            null,
+            null,
             out string? _);
     }
 
@@ -441,7 +474,14 @@ public static class MetaProgram
             throw new CompilerException("Could not find struct 'TypedAst'.");
         }
 
-        var buildLogSliceType = buildLogType.Type.SliceType();
+        TypeRef buildLogSliceType = buildLogType.Type.SliceType();
+
+        var moduleContext = new ModuleContext(metaModule, moduleRegistry, new ConstraintProvider());
+        Struct? buildLogListType = moduleContext.GetStruct("List", [new GenericArgument(buildLogType.Type)], buildState, string.Empty);
+        if(buildLogListType == null)
+        {
+            throw new CompilerException("Could not find struct 'List!<BuildLog>'.");
+        }
 
         EntryPoint.GenerateEntryPoint(
             llvmInfo,
@@ -454,10 +494,12 @@ public static class MetaProgram
             moduleRegistry.Primitives.Void,
             [buildLogSliceType.PointerType(), compileFlagsType.Type.PointerType(), typedAstType.Type.PointerType()],
             EntryPoint.GetArgsForAnalyse,
-            [moduleRegistry.BaseModule.MutContextPtr(), buildLogSliceType, compileFlagsType.Type.PointerType(), typedAstType.Type.PointerType()],
+            [moduleRegistry.BaseModule.MutContextPtr(), buildLogListType.Type.Mutable().PointerType(), compileFlagsType.Type.PointerType(), typedAstType.Type.PointerType()],
             null,
             stringRepo,
             moduleRegistry,
+            1,
+            metaModule,
             out string? _);
     }
 
@@ -470,6 +512,7 @@ public static class MetaProgram
 
             var raptorLog = new RaptorBuildLog
             {
+                CompilerGenerated = currentLog.CompilerGenerated,
                 ErrorCode = new RaptorString { Data = currentLog.Code.ToSbytes(), Length = currentLog.Code.Length },
                 Description = new RaptorString { Data = currentLog.Description.ToSbytes(), Length = currentLog.Description.Length },
                 Location = new RaptorCodeLocation

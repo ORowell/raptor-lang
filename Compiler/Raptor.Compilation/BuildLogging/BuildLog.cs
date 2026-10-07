@@ -4,13 +4,16 @@ namespace Raptor.Compilation.BuildLogging;
 
 public class BuildLog
 {
-    public BuildLog(string code, BuildLogLevel logType, string description, CodeLocation location)
+    public BuildLog(bool compilerGenerated, string code, BuildLogLevel logType, string description, CodeLocation location)
     {
+        CompilerGenerated = compilerGenerated;
         Code = code;
         LogType = logType;
         Description = description;
         Location = location;
     }
+
+    public bool CompilerGenerated { get; }
 
     public string Code { get; }
 

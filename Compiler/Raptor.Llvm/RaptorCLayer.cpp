@@ -1074,18 +1074,18 @@ extern "C"
 		CallJitWithBuildLogs(engine, buildLogs, compileFlags, "!@meta.OnFailure");
 	}
 
-	RAPTOR_C_LAYER_API void CallJitAnalysis(ExecutionEngine* engine, void* buildLogs, void* compileFlags, void* ast)
+	RAPTOR_C_LAYER_API void* CallJitAnalysis(ExecutionEngine* engine, void* buildLogs, void* compileFlags, void* ast)
 	{
 		const char* symbol = "!@meta.Analyse";
 		uint64_t address = engine->getFunctionAddress(symbol);
 
-		auto func = reinterpret_cast<void (*)(void*, void*, void*)>(address);
+		auto func = reinterpret_cast<void* (*)(void*, void*, void*)>(address);
 		if (!func)
 		{
 			std::cout << "Couldn't find function: " << symbol << std::endl;
-			return;
+			return nullptr;
 		}
 
-		func(buildLogs, compileFlags, ast);
+		return func(buildLogs, compileFlags, ast);
 	}
 }

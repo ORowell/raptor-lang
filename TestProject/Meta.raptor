@@ -33,12 +33,14 @@ fn GetProject(flags CompileFlags*) Project*
     });
 }
 
-fn Analyse(buildLogs BuildLog[], flags CompileFlags*, ast TypedAst*)
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
 {
     files TypedFileAst*[] = ast.files;
     printf(CStr("%d files\n"), len(&files));
 
     PrintAst(ast);
+
+    Add!<BuildLog>(buildLogs, BuildLog("Test001", "Testing", CodeLocation { file: "NoFile", line: 0 }, BuildLogLevel::Error));
 }
 
 fn PrintIndent(indent i32)

@@ -84,10 +84,16 @@ export enum BuildLogLevel
 // If you're updating this, you also need to update the C# to match
 export struct BuildLog
 {
+	compilerGenerated bool;
 	get code string;
 	get description string;
 	get location CodeLocation;
 	get level BuildLogLevel;
+}
+
+export fn BuildLog(code string, description string, location CodeLocation, level BuildLogLevel) BuildLog
+{
+	return BuildLog { code: code, description: description, location: location, level: level, compilerGenerated: false };
 }
 
 export struct CompileFlags
@@ -124,4 +130,22 @@ export fn GetCompileFlag(flags CompileFlags*, flag string) Maybe!<string>
 export fn GetAllCompileFlagNames(flags CompileFlags*) string[]
 {
 	return flags.flags;
+}
+
+export fn __build_logs_slice_to_list(buildLogs BuildLog[]) List!<BuildLog>
+{
+	list var mut = List!<BuildLog>();
+	for(i in 0..len(&buildLogs))
+	{
+		Add!<BuildLog>(&list, buildLogs[i]);
+	}
+
+	return list;
+}
+
+export fn __promote_build_logs_list_to_heap(list List!<BuildLog> mut*) List!<BuildLog>*
+{
+	promoted List!<BuildLog> mut* = Alloc!<List!<BuildLog>>();
+	*promoted = *list;
+	return promoted;
 }

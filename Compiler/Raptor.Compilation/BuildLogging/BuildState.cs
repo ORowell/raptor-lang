@@ -18,6 +18,6 @@ public class BuildState
 
     public void Add(string code, string description, BuildLogLevel? logLevel = null)
     {
-        BuildLogs.Add(code, description, Location, logLevel);
+        BuildLogs.Add(true, code, description, Location, logLevel);
     }
 }

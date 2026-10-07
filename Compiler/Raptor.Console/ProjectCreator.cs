@@ -101,7 +101,7 @@ fn GetProject(flags CompileFlags*) Project*
     }});
 }}
 
-fn Analyse(buildLogs BuildLog[], flags CompileFlags*, ast TypedAst*)
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
 {{
     // You can add custom logic here to analyse the typed AST
 }}

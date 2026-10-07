@@ -21,6 +21,8 @@ public static class EntryPoint
         TypeRef[]? backupExpectedArgs,
         StringRepo stringRepo,
         ModuleRegistry moduleRegistry,
+        int? buildLogsAsListPosition,
+        Module? metaModule,
         out string? file)
     {
         file = null;
@@ -61,7 +63,7 @@ public static class EntryPoint
         ValueRef entryPoint = ValueRef.AddFunction(
             llvmInfo,
             entryPointName,
-            moduleRegistry.Primitives.Void,
+            buildLogsAsListPosition.HasValue ? moduleRegistry.Primitives.Void : moduleRegistry.Primitives.Void,
             inputArgs,
             new ModuleName(string.Empty),
             ExternSource.None,
@@ -79,7 +81,41 @@ public static class EntryPoint
             moduleRegistry);
 
         ValueRef[] args = getArgsToPass(builder, context, inputArgs, main.Args.Select(x => x.Type).ToArray(), entryPoint, moduleRegistry);
+
+        if(buildLogsAsListPosition.HasValue)
+        {
+            if(metaModule == null)
+            {
+                throw new CompilerException("Meta module not provided for scenario with build logs as list.");
+            }
+
+            ValueRef buildLogsSlice = args[buildLogsAsListPosition.Value];
+            ValueRef list = metaModule
+                .GetInternalFunction("__build_logs_slice_to_list", [buildLogsSlice.Type], moduleRegistry)
+                .ExtractFunction()
+                .Call(builder, [context, buildLogsSlice]);
+
+            args[buildLogsAsListPosition.Value] = list.Type.Alloca(builder, "listAlloca");
+            args[buildLogsAsListPosition.Value].Store(builder, list);
+        }
+
         ValueRef result = main.Call(builder, args);
+
+        if(buildLogsAsListPosition.HasValue)
+        {
+            if (metaModule == null)
+            {
+                throw new CompilerException("Meta module not provided for scenario with build logs as list.");
+            }
+
+            ValueRef buildLogsList = args[buildLogsAsListPosition.Value];
+            metaModule
+                .GetInternalFunction("__promote_build_logs_list_to_heap", [buildLogsList.Type], moduleRegistry)
+                .ExtractFunction()
+                .Call(builder, [context, buildLogsList])
+                .Return(builder);
+            return;
+        }
 
         if (expectedReturnType == moduleRegistry.Primitives.Void)
         {

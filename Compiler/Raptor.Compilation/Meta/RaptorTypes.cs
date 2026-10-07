@@ -154,6 +154,7 @@ public enum RaptorBuildLogLevel
 
 public struct RaptorBuildLog
 {
+    public bool CompilerGenerated;
     public RaptorString ErrorCode;
     public RaptorString Description;
     public RaptorCodeLocation Location;
