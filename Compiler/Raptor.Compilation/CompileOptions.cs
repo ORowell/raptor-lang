@@ -12,7 +12,8 @@ public record CompileOptions(
     bool DebugSymbols,
     bool UnsafeExtern,
     bool IsMetaProgram,
-    Dictionary<string, string> AllFlags);
+    Dictionary<string, string> AllFlags,
+    bool EmitIiToFile);
 
 public enum OptimisationLevel
 {

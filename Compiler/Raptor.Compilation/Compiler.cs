@@ -182,7 +182,11 @@ public static class Compiler
 
         builder.Finalise();
 
-        WriteIiToFile(llvmInfo, logger, compileOptions.Name);
+        if (compileOptions.EmitIiToFile)
+        {
+            WriteIiToFile(llvmInfo, logger, compileOptions.Name);
+        }
+
         OutputBitcode(llvmInfo, logger, compileOptions.Name);
 
         long linkingDurationMs = PerformLinking(logger, compileOptions);

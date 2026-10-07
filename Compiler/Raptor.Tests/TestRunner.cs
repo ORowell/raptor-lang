@@ -111,7 +111,8 @@ public static class TestRunner
             debugSymbols,
             unsafeExtern,
             isMetaProgram,
-            new Dictionary<string, string>());
+            new Dictionary<string, string>(),
+            false);
 
         Compiler.Compile(compileOptions, logger, null, new Dictionary<string, string>());
 

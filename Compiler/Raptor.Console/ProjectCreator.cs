@@ -97,7 +97,8 @@ fn GetProject(flags CompileFlags*) Project*
         files: files,
         libraries: libs,
         isMetaProgram: false,
-        additionalCompileFlags: additionalCompileFlags
+        additionalCompileFlags: additionalCompileFlags,
+		emitIiToFile: false
     }});
 }}
 

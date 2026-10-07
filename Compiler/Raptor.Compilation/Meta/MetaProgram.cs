@@ -104,7 +104,8 @@ public static class MetaProgram
                 metaProgramProject->DebugSymbols,
                 metaProgramProject->ExternUnsafe,
                 metaProgramProject->IsMetaProgram,
-                allFlags),
+                allFlags,
+                metaProgramProject->EmitIiToFile),
             logger,
             executionEngine,
             compileOptions.AllFlags);

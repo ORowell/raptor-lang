@@ -55,6 +55,7 @@ internal class Program
         bool withInternals = !GetOr(flags, "noInternals", false, logger);
         bool debugSymbols = GetOr(flags, "debugSymbols", false, logger);
         bool unsafeExtern = !GetOr(flags, "noUnsafeExtern", false, logger);
+        bool emitIiToFile = GetOr(flags, "emitIiToFile", false, logger);
 
         bool isMetaProgram = switches.Any(x => x.ToLower() == "meta");
 
@@ -106,7 +107,8 @@ internal class Program
                     debugSymbols,
                     unsafeExtern,
                     isMetaProgram,
-                    allFlags),
+                    allFlags,
+                    emitIiToFile),
                 logger,
                 null,
                 new Dictionary<string, string>());

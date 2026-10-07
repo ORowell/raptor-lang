@@ -64,6 +64,7 @@ export struct Project
 	get libraries IncludedLibrary[+];
     get isMetaProgram bool;
 	get additionalCompileFlags AdditionalCompileFlag[+];
+	get emitIiToFile bool;
 }
 
 // If you're updating this, you also need to update the C# to match
