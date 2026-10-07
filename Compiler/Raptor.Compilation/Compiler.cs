@@ -615,6 +615,7 @@ public static class Compiler
 
         var allocator = new MetaAllocator();
 
+        // TODO: due to how generics are split out separately, the exact file here is a bit misleading.
         var fileAsts = new List<IntPtr>();
 
         foreach (FileCodeGen file in files)

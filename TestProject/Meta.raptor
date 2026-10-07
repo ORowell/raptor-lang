@@ -33,11 +33,238 @@ fn GetProject(flags CompileFlags*) Project*
     });
 }
 
+fn Analyse(buildLogs BuildLog[], flags CompileFlags*, ast TypedAst*)
+{
+    files TypedFileAst*[] = ast.files;
+    printf(CStr("%d files\n"), len(&files));
+
+    PrintAst(ast);
+}
+
+fn PrintIndent(indent i32)
+{
+    for (i in 0..indent)
+    {
+        printf(CStr("  "));
+    }
+}
+
+fn PrintAst(ast TypedAst*)
+{
+    files TypedFileAst*[] = ast.files;
+    for (i in 0..len(&files))
+    {
+        file TypedFileAst* = files[i];
+        printf(CStr("module %s\n"), CStr(file.moduleName));
+
+        body TypedExpression*[] = file.ast;
+        for (j in 0..len(&body))
+        {
+            PrintExpression(body[j], 1);
+        }
+    }
+}
+
+fn PrintExpression(expr TypedExpression*, indent i32)
+{
+    PrintIndent(indent);
+
+    switch(*expr.expr)
+    {
+        case .None(e):
+            printf(CStr("None\n"));
+        case .ArrayBulkInit(e):
+            printf(CStr("ArrayBulkInit (length %d)\n"), e.length);
+            PrintExpression(e.element, indent + 1);
+        case .ArrayDirectInit(e):
+            printf(CStr("ArrayDirectInit\n"));
+            elements TypedExpression*[] = e.elements;
+            for (i in 0..len(&elements))
+            {
+                PrintExpression(elements[i], indent + 1);
+            }
+        case .BinaryBitwise(e):
+            printf(CStr("BinaryBitwise\n"));
+            PrintExpression(e.lhs, indent + 1);
+            PrintExpression(e.rhs, indent + 1);
+        case .Binary(e):
+            printf(CStr("Binary\n"));
+            PrintExpression(e.lhs, indent + 1);
+            PrintExpression(e.rhs, indent + 1);
+        case .BitwiseNot(e):
+            printf(CStr("BitwiseNot\n"));
+            PrintExpression(e.expr, indent + 1);
+        case .Block(e):
+            printf(CStr("Block\n"));
+            blockBody TypedExpression*[] = e.body;
+            for (i in 0..len(&blockBody))
+            {
+                PrintExpression(blockBody[i], indent + 1);
+            }
+        case .Bool(e):
+            printf(CStr("Bool\n"));
+        case .Break(e):
+            printf(CStr("Break\n"));
+        case .Call(e):
+            printf(CStr("Call\n"));
+            args TypedExpression*[] = e.args;
+            for (i in 0..len(&args))
+            {
+                PrintExpression(args[i], indent + 1);
+            }
+        case .Cast(e):
+            printf(CStr("Cast\n"));
+            PrintExpression(e.toCast, indent + 1);
+        case .Continue(e):
+            printf(CStr("Continue\n"));
+        case .Default(e):
+            printf(CStr("Default\n"));
+        case .Defer(e):
+            printf(CStr("Defer\n"));
+            PrintExpression(e.toRun, indent + 1);
+        case .Dereference(e):
+            printf(CStr("Dereference\n"));
+            PrintExpression(e.expr, indent + 1);
+        case .Enum(e):
+            printf(CStr("Enum\n"));
+        case .EnumInit(e):
+            printf(CStr("EnumInit (%s)\n"), CStr(e.variantName));
+        case .Float(e):
+            printf(CStr("Float\n"));
+        case .For(e):
+            printf(CStr("For\n"));
+            PrintExpression(e.variable, indent + 1);
+            PrintExpression(e.start, indent + 1);
+            PrintExpression(e.end, indent + 1);
+            forBody TypedExpression*[] = e.body;
+            for (i in 0..len(&forBody))
+            {
+                PrintExpression(forBody[i], indent + 1);
+            }
+        case .Function(e):
+            printf(CStr("Function (%s)\n"), CStr(e.function.name));
+            switch(e.body)
+            {
+                case .Some(functionBody):
+                    for (i in 0..len(&functionBody))
+                    {
+                        PrintExpression(functionBody[i], indent + 1);
+                    }
+                case .None:
+                    printf(CStr(""));
+            }
+        case .FunctionLookup(e):
+            printf(CStr("FunctionLookup (%s)\n"), CStr(e.func.name));
+        case .GetPtr(e):
+            printf(CStr("GetPtr\n"));
+            PrintExpression(e.expr, indent + 1);
+        case .GlobalVariable(e):
+            printf(CStr("GlobalVariable (%s)\n"), CStr(e.name));
+        case .If(e):
+            printf(CStr("If\n"));
+            PrintExpression(e.cond, indent + 1);
+            PrintExpression(e.ifBody, indent + 1);
+            switch(e.elseBody)
+            {
+                case .Some(elseBody):
+                    PrintExpression(elseBody, indent + 1);
+                case .None:
+                    printf(CStr(""));
+            }
+        case .Integer(e):
+            printf(CStr("Integer (%d)\n"), e.value);
+        case .Invert(e):
+            printf(CStr("Invert\n"));
+            PrintExpression(e.expr, indent + 1);
+        case .MetaFunctionName(e):
+            printf(CStr("MetaFunctionName\n"));
+        case .Negation(e):
+            printf(CStr("Negation\n"));
+            PrintExpression(e.expr, indent + 1);
+        case .OperatorOverload(e):
+            printf(CStr("OperatorOverload\n"));
+            PrintExpression(e.call, indent + 1);
+        case .Panic(e):
+            printf(CStr("Panic\n"));
+            PrintExpression(e.message, indent + 1);
+        case .Reflection(e):
+            printf(CStr("Reflection\n"));
+        case .Return(e):
+            printf(CStr("Return\n"));
+            switch(e.value)
+            {
+                case .Some(returnValue):
+                    PrintExpression(returnValue, indent + 1);
+                case .None:
+                    printf(CStr(""));
+            }
+        case .SizeOf(e):
+            printf(CStr("SizeOf\n"));
+        case .SliceAccess(e):
+            printf(CStr("SliceAccess\n"));
+            PrintExpression(e.toAccess, indent + 1);
+            PrintExpression(e.index, indent + 1);
+        case .Slice(e):
+            printf(CStr("Slice\n"));
+            PrintExpression(e.arr, indent + 1);
+        case .Store(e):
+            printf(CStr("Store\n"));
+            PrintExpression(e.lhs, indent + 1);
+            PrintExpression(e.rhs, indent + 1);
+        case .String(e):
+            printf(CStr("String (%s)\n"), CStr(e.value));
+        case .StructAccess(e):
+            printf(CStr("StructAccess (%s)\n"), CStr(e.fieldName));
+            PrintExpression(e.toAccess, indent + 1);
+        case .Struct(e):
+            printf(CStr("Struct\n"));
+        case .StructInit(e):
+            printf(CStr("StructInit\n"));
+            fieldInits TypedFieldInit[] = e.fieldInits;
+            for (i in 0..len(&fieldInits))
+            {
+                PrintExpression(fieldInits[i].value, indent + 1);
+            }
+        case .Switch(e):
+            printf(CStr("Switch\n"));
+            PrintExpression(e.switchOn, indent + 1);
+            cases TypedSwitchBlock[] = e.cases;
+            for (i in 0..len(&cases))
+            {
+                caseBlock TypedExpression*[] = cases[i].block;
+                for (j in 0..len(&caseBlock))
+                {
+                    PrintExpression(caseBlock[j], indent + 2);
+                }
+            }
+        case .Unsafe(e):
+            printf(CStr("Unsafe\n"));
+            unsafeBody TypedExpression*[] = e.body;
+            for (i in 0..len(&unsafeBody))
+            {
+                PrintExpression(unsafeBody[i], indent + 1);
+            }
+        case .Using(e):
+            printf(CStr("Using\n"));
+            PrintExpression(e.newContext, indent + 1);
+            PrintExpression(e.body, indent + 1);
+        case .Variable(e):
+            printf(CStr("Variable (%s)\n"), CStr(e.name));
+        case .VariableDeclaration(e):
+            printf(CStr("VariableDeclaration (%s)\n"), CStr(e.name));
+        case .While(e):
+            printf(CStr("While\n"));
+            PrintExpression(e.cond, indent + 1);
+            whileBody TypedExpression*[] = e.body;
+            for (i in 0..len(&whileBody))
+            {
+                PrintExpression(whileBody[i], indent + 1);
+            }
+    }
+}
+
 fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {}
 
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
-{}
-
-fn Analyse(buildLogs BuildLog[], flags CompileFlags*, ast TypedAst*)
 {}

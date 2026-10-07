@@ -48,6 +48,6 @@ public class NoCodeGen : ICodeGen
             Type(context),
             CodeLocation.None,
             expr,
-            TypedExpr.TypedExprKind.VariableDeclaration);
+            TypedExpr.TypedExprKind.NoCodeGen);
     }
 }
