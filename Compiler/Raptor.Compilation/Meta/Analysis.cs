@@ -242,6 +242,7 @@ public unsafe struct TypedExpr
         Variable = 43,
         VariableDeclaration = 44,
         While = 45,
+        Constraint = 46,
     }
 }
 
@@ -634,4 +635,19 @@ public unsafe struct TypedWhileExpr
     public TypedExpression* Cond;
     // TypedExpression*
     public RaptorSlice<IntPtr> Body;
+}
+
+public unsafe struct TypedConstraintFunction
+{
+    public RaptorString Name;
+    public RaptorType* ReturnType;
+    public RaptorSlice<TypedFunctionArgument> Args;
+}
+
+public unsafe struct TypedConstraintExpr
+{
+    public RaptorString Name;
+    public RaptorSlice<RaptorString> GenericArgDescriptions;
+    public AccessModifier AccessModifier;
+    public RaptorSlice<TypedConstraintFunction> Functions;
 }

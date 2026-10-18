@@ -403,6 +403,28 @@ fn PrintExpression(expr TypedExpression*, indent i32)
             {
                 PrintExpression(whileBody[i], indent + 1);
             }
+        case .Constraint(e):
+            printf(CStr("Constraint (%s)\n"), CStr(e.name));
+            PrintIntField("accessModifier", e.accessModifier as i32, indent + 1);
+            genericArgDescriptions string[] = e.genericArgDescriptions;
+            for (i in 0..len(&genericArgDescriptions))
+            {
+                PrintStringField("genericArg", genericArgDescriptions[i], indent + 1);
+            }
+            constraintFunctions TypedConstraintFunction[] = e.functions;
+            for (i in 0..len(&constraintFunctions))
+            {
+                PrintIndent(indent + 1);
+                printf(CStr("function: %s\n"), CStr(constraintFunctions[i].name));
+                PrintTypeField("returnType", constraintFunctions[i].returnType, indent + 2);
+                constraintFunctionArgs TypedFunctionArgument[] = constraintFunctions[i].args;
+                for (j in 0..len(&constraintFunctionArgs))
+                {
+                    PrintIndent(indent + 2);
+                    printf(CStr("arg: %s\n"), CStr(constraintFunctionArgs[j].name));
+                    PrintTypeField("type", constraintFunctionArgs[j].type, indent + 3);
+                }
+            }
     }
 }
 
