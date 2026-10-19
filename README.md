@@ -1785,6 +1785,7 @@ There are 3 main entry points to a meta program. These must all be present and s
 * `fn OnSuccess(buildLogs BuildLog[])` - runs only once the project has been fully compiled successfully, taking in the build logs from the compilation
 * `fn OnFailure(buildLogs BuildLog[])` - runs when issues are found during compilation, taking in all the build logs from the compilation
 
+
 ```
 module Main;
 
@@ -1831,10 +1832,50 @@ fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {
   // Could publish the errors to a server, run an LLM to automatically try to solve the errors, etc
 }
+
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
+{
+  // Can run arbitrary analysis code, which can add custom build logs for the compiler to detect
+}
 ```
 
 ### Analysis
-Not implemented yet
+While Raptor is built around trying to provide a good baseline for design, ultimately the person writing a program knows their domain the best, and should be able to easily enforce custom rules to fit the language closer to that domain.
+
+The `Analyse` meta function allows your meta program to do a final pass over the compiling code and do analysis. The full AST is available and, since it runs after all the standard analysis the compiler does, everything is fully type-checked. Unlike some other functions in the meta program, the build logs are fully mutable and the compiler will treat them just like any other build log.
+
+While the `Analyse` step is primarily designed for analysis (and is therefore excellently named), it also acts as a good opportunity to do any other custom work you want while the type-checked AST is available. For example, you could generate documentation or a C API for your code from the AST.
+
+A very basic `Analyse` function that just prints all the function names to the console at compile time could be:
+```
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
+{
+    files TypedFileAst*[] = ast.files;
+    printf(CStr("%d files\n"), len(&files));
+
+    // Loop through each of the files
+    for(i in 0..len(&files))
+    {
+        file TypedFileAst* = files[i];
+        body TypedExpression*[] = file.ast;
+
+        // Loop through the top level items of the file
+        for(j in 0..len(&body))
+        {
+            expr TypedExpression* = body[j];
+
+            // If it's a function then handle it, otherwise just skip and move on
+            switch(*expr.expr)
+            {
+                case .Function(e):
+                    // Print the function name to the compiler console
+                    printf(CStr("Function (%s)\n"), CStr(e.function.name));
+                default: {}
+            }
+        }
+    }
+}
+```
 
 ### AST Manipulation
 Not implemented yet
