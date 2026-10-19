@@ -1823,6 +1823,11 @@ fn GetProject(flags CompileFlags*) Project*
     });
 }
 
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
+{
+  // Can run arbitrary analysis code, which can add custom build logs for the compiler to detect
+}
+
 fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {
   // Could go on to publish the artifact, upload the logs to a server, etc
@@ -1831,11 +1836,6 @@ fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {
   // Could publish the errors to a server, run an LLM to automatically try to solve the errors, etc
-}
-
-fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
-{
-  // Can run arbitrary analysis code, which can add custom build logs for the compiler to detect
 }
 ```
 
