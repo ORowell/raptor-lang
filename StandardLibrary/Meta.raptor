@@ -27,7 +27,8 @@ fn GetProject(flags CompileFlags*) Project*
         files: files,
         libraries: libs,
         isMetaProgram: false,
-        additionalCompileFlags: additionalCompileFlags
+        additionalCompileFlags: additionalCompileFlags,
+        emitIiToFile: false
     });
 }
 
@@ -35,4 +36,7 @@ fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {}
 
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
+{}
+
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
 {}
