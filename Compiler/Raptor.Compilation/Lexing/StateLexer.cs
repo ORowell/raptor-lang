@@ -6,16 +6,17 @@ public class StateLexer
 {
     private readonly List<LexerState> _states;
     private readonly int _lastLineNumber;
-    private readonly string _lastFile;
 
     public StateLexer(List<LexerState> states, BuildLogs buildLogs)
     {
         _states = states;
         Progress = 0;
         _lastLineNumber = _states.Last().Location.LineNumber;
-        _lastFile = _states.Last().Location.File;
+        File = _states.Last().Location.File;
         BuildLogs = buildLogs;
     }
+
+    public string File { get; }
 
     public BuildLogs BuildLogs { get; }
 
@@ -113,7 +114,7 @@ public class StateLexer
     {
         return new CodeLocation
         {
-            File = _lastFile,
+            File = File,
             LineNumber = _lastLineNumber,
         };
     }

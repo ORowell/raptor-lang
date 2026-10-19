@@ -15,6 +15,8 @@ public unsafe struct TypedAst
 
 public unsafe struct TypedFileAst
 {
+    public RaptorString File;
+
     // TypedExpression*
     public RaptorSlice<IntPtr> Body;
 

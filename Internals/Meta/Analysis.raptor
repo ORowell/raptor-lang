@@ -7,6 +7,7 @@ export struct TypedAst
 
 export struct TypedFileAst
 {
+    get file string;
     get ast TypedExpression*[];
     get moduleName string;
     get usingNames string[];

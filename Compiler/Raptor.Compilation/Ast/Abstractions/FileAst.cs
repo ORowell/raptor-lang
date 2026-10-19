@@ -2,15 +2,4 @@
 
 namespace Raptor.Compilation.Ast.Abstractions;
 
-public class FileAst
-{
-    public FileAst(ModuleContext moduleContext, ITopLevelExpr[] ast)
-    {
-        ModuleContext = moduleContext;
-        Ast = ast;
-    }
-
-    public ModuleContext ModuleContext { get; }
-
-    public ITopLevelExpr[] Ast { get; }
-}
+public record FileAst(string File, ModuleContext ModuleContext, ITopLevelExpr[] Ast);

@@ -55,7 +55,7 @@ public class Parser
             }
         }
 
-        return new FileAst(moduleContext, ast.ToArray());
+        return new FileAst(_lexer.File, moduleContext, ast.ToArray());
     }
 
     private string ParseModuleDeclaration()

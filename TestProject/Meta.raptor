@@ -90,6 +90,9 @@ fn PrintAst(ast TypedAst*)
     for (i in 0..len(&files))
     {
         file TypedFileAst* = files[i];
+        
+        printf(CStr("%s\n"), CStr(file.file));
+
         printf(CStr("module %s\n"), CStr(file.moduleName));
 
         body TypedExpression*[] = file.ast;

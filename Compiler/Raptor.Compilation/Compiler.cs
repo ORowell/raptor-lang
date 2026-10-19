@@ -546,7 +546,7 @@ public static class Compiler
 
         var varInfos = new VariableInfos();
 
-        var fileCodeGen = new List<FileCodeGen>();
+        var fileCodeGens = new Dictionary<string, FileCodeGen>();
 
         // Handle generic structs firsts, so that they have a chance to error before anything trying to use them
         foreach (FileAst ast in asts)
@@ -571,12 +571,12 @@ public static class Compiler
                 }
             }
 
-            fileCodeGen.Add(new FileCodeGen(ast.ModuleContext, codegens.ToArray()));
+            AddOrUpdateFileCodeGen(fileCodeGens, new FileCodeGen(ast.File, ast.ModuleContext, codegens.ToArray()));
         }
 
         if(buildState.BuildLogs.Errored())
         {
-            return fileCodeGen.ToArray();
+            return fileCodeGens.Values.ToArray();
         }
 
         foreach (FileAst ast in asts)
@@ -593,13 +593,30 @@ public static class Compiler
                 }
             }
 
-            fileCodeGen.Add(new FileCodeGen(ast.ModuleContext, codegens.ToArray()));
+            AddOrUpdateFileCodeGen(fileCodeGens, new FileCodeGen(ast.File, ast.ModuleContext, codegens.ToArray()));
         }
 
         moduleRegistry.AnalysePartiallyGenerated(unsafeExtern, reflectionRepo);
 
         logger.Log($"Performed analysis in {sw.ElapsedMilliseconds}ms.");
-        return fileCodeGen.ToArray();
+        return fileCodeGens.Values.ToArray();
+    }
+
+    private static void AddOrUpdateFileCodeGen(Dictionary<string, FileCodeGen> fileCodeGens, FileCodeGen newFileCodeGen)
+    {
+        string file = newFileCodeGen.File;
+
+        if(fileCodeGens.TryGetValue(file, out FileCodeGen? existing))
+        {
+            fileCodeGens[file] = new FileCodeGen(
+                file,
+                newFileCodeGen.ModuleContext,
+                existing.Ast.Concat(newFileCodeGen.Ast).ToArray());
+        }
+        else
+        {
+            fileCodeGens.Add(file, newFileCodeGen);
+        }
     }
 
     private static AnalysisContext GetAnalysisContext(
@@ -635,7 +652,6 @@ public static class Compiler
 
         var allocator = new MetaAllocator();
 
-        // TODO: due to how generics are split out separately, the exact file here is a bit misleading.
         var fileAsts = new List<IntPtr>();
 
         foreach (FileCodeGen file in files)
@@ -670,6 +686,7 @@ public static class Compiler
 
             var typedFileAst = new TypedFileAst
             {
+                File = new RaptorString(file.File),
                 Body = new RaptorSlice<nint> { Ptr = (nint*)body, Length = analysisFileElements.Count },
                 Module = new RaptorString(file.ModuleContext.ModuleName().Name),
                 Usings = new RaptorSlice<RaptorString> { Ptr = usings, Length = orderedUsings.Length },
