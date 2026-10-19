@@ -1779,11 +1779,12 @@ When you compile your project from the command line, the `/meta` flag is used to
 ### Project Setup
 The most basic meta program simply configures your project.
 
-There are 3 main entry points to a meta program. These must all be present and should be defined in the module `Main` - separate to your main codebase.
+There are 4 main entry points to a meta program. These must all be present and should be defined in the module `Main` - separate to your main codebase.
 
 * `fn GetProject() Project*` - runs before everything else, takes no arguments, and returns a **heap alllocated** Project pointer
 * `fn OnSuccess(buildLogs BuildLog[])` - runs only once the project has been fully compiled successfully, taking in the build logs from the compilation
 * `fn OnFailure(buildLogs BuildLog[])` - runs when issues are found during compilation, taking in all the build logs from the compilation
+* `fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)` - [see below](#analysis)
 
 
 ```
