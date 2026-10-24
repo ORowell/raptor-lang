@@ -39,7 +39,26 @@ fn SayHelloThenPrint!<T>(printable ToPrint!<T>) where Printable<T>
 
 	switch (printable)
 	{
-		case .One(val):
+		case .One(val):module Main;
+
+using test.Other;
+
+fn Main()
+{
+	Print(Identity!<i32>(5));
+}
+
+fn Print(x i32)
+{
+	Write(x);
+}
+
+fn Identity!<T>(x T) T
+{
+	printf(CStr("Identity 1\n"), 0);
+	return x;
+}
+
 			Print(&val);
 			Print(&val, &val);
 	}

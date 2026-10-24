@@ -14,6 +14,7 @@ public class CustomConstraint
 
     private readonly LexerState[] _lexerStates;
     private readonly string[] _usings;
+    private readonly Module _module;
 
     public CustomConstraint(
         string name,
@@ -23,7 +24,8 @@ public class CustomConstraint
         LexerState[] lexerStates,
         string[] usings,
         bool fromLibrary,
-        string sourcePackage)
+        string sourcePackage,
+        Module module)
     {
         _name = name;
         GenericTypeNames = genericTypeNames;
@@ -33,6 +35,7 @@ public class CustomConstraint
         _usings = usings;
         FromLibrary = fromLibrary;
         SourcePackage = sourcePackage;
+        _module = module;
     }
 
     public ConstraintFunction[] Functions { get; }
@@ -46,6 +49,8 @@ public class CustomConstraint
     public bool FromLibrary { get; }
 
     public string SourcePackage { get; }
+
+    public ModuleName ModuleName() => _module.Name;
 
     public Function[] GetFunctions(
         ModuleContext moduleContext,

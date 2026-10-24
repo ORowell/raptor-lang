@@ -1,0 +1,10 @@
+module Main;
+
+using testLib.Other;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	printf(CStr("%d\n"), Identity!<i32>(5));
+}

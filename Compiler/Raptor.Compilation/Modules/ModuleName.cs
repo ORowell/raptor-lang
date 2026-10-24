@@ -36,8 +36,13 @@ public class ModuleName
 
     public string MangledName { get; }
 
-    public bool Matches(ModuleName other)
+    public bool IsWithin(ModuleName containingModule)
     {
-        return Name == other.Name;
+        if(containingModule.Name == string.Empty && Name != string.Empty)
+        {
+            return false;
+        }
+
+        return Name.StartsWith(containingModule.Name);
     }
 }

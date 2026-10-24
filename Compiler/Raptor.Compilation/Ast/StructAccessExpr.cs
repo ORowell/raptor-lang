@@ -120,6 +120,6 @@ public class StructAccessExpr : IExpr
 
     private bool ModulesMatch(ModuleContext moduleContext, Struct s)
     {
-        return moduleContext.ModuleName().Matches(s.ModuleName());
+        return moduleContext.ModuleName().IsWithin(s.ModuleName());
     }
 }

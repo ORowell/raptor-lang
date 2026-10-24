@@ -140,6 +140,19 @@ public class ModuleTests
     }
 
     [Test]
+    public void SubmoduleAccessContainingModule()
+    {
+        string dir = "Modules/Scripts/SubmoduleAccessContainingModule";
+        string file1 = Path.Combine(dir, "File1.raptor");
+        string file2 = Path.Combine(dir, "File2.raptor");
+        string file3 = Path.Combine(dir, "File3.raptor");
+
+        const string expectedResult = "11\n22\n4\n5\n10\n7\n42\n";
+
+        TestRunner.TestResult([file1, file2, file3], expectedResult);
+    }
+
+    [Test]
     public void ConstraintDifferentModuleMetByThirdModulePrivate()
     {
         string dir = "Modules/Scripts/ConstraintDifferentModuleMetByThirdModulePrivate";

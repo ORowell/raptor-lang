@@ -1,0 +1,11 @@
+module testLib.Other;
+
+export fn Identity!<T>(x T) T
+{
+	return ExtraIdentity!<T>(x);
+}
+
+fn ExtraIdentity!<T>(x T) T
+{
+	return x;
+}

@@ -1,0 +1,40 @@
+module test.A.B;
+
+using test.A;
+
+extern printf(str i8*, param i32);
+
+pub fn Run()
+{
+	// Structs: private and get fields, read/write
+	c Counter mut = Counter { x: 1, y: 2 };
+	c.x = c.x + 10;
+	c.y = c.y + 20;
+	printf(CStr("%d\n"), c.x);
+	printf(CStr("%d\n"), c.y);
+
+	// Generic structs: private and get fields, read/write
+	b Box!<i32> mut = Box!<i32> { val: 3, count: 4 };
+	b.val = b.val + 1;
+	b.count = b.count + 1;
+	printf(CStr("%d\n"), b.val);
+	printf(CStr("%d\n"), b.count);
+
+	// Functions and generic functions
+	printf(CStr("%d\n"), Double(5));
+	printf(CStr("%d\n"), Identity!<i32>(7));
+
+	// Constraints
+	v Counter = Counter { x: 42, y: 0 };
+	printf(CStr("%d\n"), GetValue!<Counter>(&v));
+}
+
+fn Value(val Counter*) i32
+{
+	return val.x;
+}
+
+fn GetValue!<T>(val T*) i32 where HasValue<T>
+{
+	return Value(val);
+}

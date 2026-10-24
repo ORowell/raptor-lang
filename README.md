@@ -770,7 +770,7 @@ Every file has to declare a `module` declaration at the top. Each file can only 
 module MyProject.Stuff;
 ```
 
-While you can think of them as hierarchical, the compiler does no link of different modules. For example, 'MyProject.Stuff' and 'MyProject.SomethingElse' are totally different from the perspective of the compiler.
+Modules are hierarchical. For example, 'MyProject.Stuff' and 'MyProject.SomethingElse' are totally different from the perspective of the compiler, but submodules like 'MyProject.Stuff.A' are counted as being within 'MyProject.Stuff' for the sake of privacy evaluations. Submodules must still have an explicitly using on their parent modules.
 
 The `Main` entrypoint function and [meta-program](#meta-program) have to be declared in a module called `Main`. With the exception of `Main` your module has to begin with the name of your package/application.
 

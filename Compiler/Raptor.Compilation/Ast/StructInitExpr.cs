@@ -51,7 +51,7 @@ public class StructInitExpr : IExpr
             return new NoCodeGen(@struct.Type);
         }
 
-        bool modulesMatch = @struct.ModuleName().Matches(context.ModuleContext.ModuleName());
+        bool modulesMatch = context.ModuleContext.ModuleName().IsWithin(@struct.ModuleName());
         bool hasPrivateFields = @struct.Fields.Any(x => x.Access == AccessModifier.Private);
         if (!modulesMatch && hasPrivateFields && !context.UnsafeFlag.HasFlag(Abstractions.UnsafeFlag.StructInternals))
         {

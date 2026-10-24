@@ -26,7 +26,7 @@ public class VariableInfo
             foreach (StructField field in s.Fields)
             {
                 bool mut = type.Mut;
-                if(field.Access == AccessModifier.Get && !callingModule.Matches(s.ModuleName()) && !unsafeFlag.HasFlag(UnsafeFlag.StructInternals))
+                if(field.Access == AccessModifier.Get && !callingModule.IsWithin(s.ModuleName()) && !unsafeFlag.HasFlag(UnsafeFlag.StructInternals))
                 {
                     mut = false;
                 }

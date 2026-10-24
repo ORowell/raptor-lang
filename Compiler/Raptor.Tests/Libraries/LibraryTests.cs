@@ -36,6 +36,7 @@ public class LibraryTests
     [TestCase("GenericFunctionVarargs", "Count: 3 \nDone\n")]
     [TestCase("ExportedGenericFunctionAccessPrivate", "Print: 42\nGeneric\nPrint i32: 43\n")]
     [TestCase("GlobalVariables", "5\n6.530000\n5, 10\n")]
+    [TestCase("GenericFunctionCallPrivateGenericFunction", "5\n")]
     public void TestResult(string folderName, string result)
     {
         string libFile = FullPath(folderName, "Lib.raptor");

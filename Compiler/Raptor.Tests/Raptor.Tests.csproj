@@ -39,6 +39,7 @@
     <Folder Include="Libraries\FunctionPointersInLibrary\" />
     <Folder Include="Libraries\ModuleNameDoesNotMatchLibraryName\" />
     <Folder Include="Libraries\GlobalVariables\" />
+    <Folder Include="Libraries\GenericFunctionCallPrivateGenericFunction\" />
     <Folder Include="Libraries\Slices\" />
     <Folder Include="Libraries\OverloadOnPointerMutability\" />
     <Folder Include="Libraries\ReturnTypeNotExported\" />

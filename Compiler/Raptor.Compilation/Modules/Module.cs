@@ -366,7 +366,8 @@ public class Module
                 lexerStates,
                 moduleContext.UsingNames.ToArray(),
                 fromLibrary,
-                sourcePackage));
+                sourcePackage,
+                this));
     }
 
     public void AddStructFields(string name, StructField[] structFields)

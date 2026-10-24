@@ -179,8 +179,9 @@ public class ModuleContext
         {
             IEnumerable<IFunction> functionsFromOtherModule = used
                 .GetFunctions(name, genericArgs)
+                .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || Module.Name.IsWithin(x.ModuleName))
                 .Where(x => exportOverride || x.Access == AccessModifier.Export
-                    || (x.Access == AccessModifier.Public && x.SourcePackage == callingPackage)
+                    || (x.Access == AccessModifier.Public && x.SourcePackage == callingPackage || Module.Name.IsWithin(x.ModuleName))
                     || name == Modules.BaseModule.SliceFromPtrFuncName || name == Modules.BaseModule.SliceLengthFuncName);
             functions.AddRange(functionsFromOtherModule);
         }
@@ -410,7 +411,8 @@ public class ModuleContext
             if(s != null)
             {
                 if (s.Access == AccessModifier.Export
-                    || (s.Access == AccessModifier.Public && s.SourcePackage == sourcePackage))
+                    || (s.Access == AccessModifier.Public && s.SourcePackage == sourcePackage)
+                    || Module.Name.IsWithin(s.ModuleName()))
                 {
                     results.Add(s);
                 }
@@ -489,7 +491,8 @@ public class ModuleContext
             if (constraint != null)
             {
                 if(constraint.Access == AccessModifier.Export
-                    || (constraint.Access == AccessModifier.Public && constraint.SourcePackage == sourcePackage))
+                    || (constraint.Access == AccessModifier.Public && constraint.SourcePackage == sourcePackage)
+                    || Module.Name.IsWithin(constraint.ModuleName()))
                 {
                     results.Add(constraint);
                 }

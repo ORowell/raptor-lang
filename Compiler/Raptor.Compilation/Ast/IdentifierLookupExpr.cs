@@ -51,11 +51,11 @@ public class IdentifierLookupExpr : IExpr
         }
 
         Function[] functions = context.ModuleContext.GetFunctions(_name, context.GenericLookup.SourcePackage)
-            .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || x.ModuleName.Matches(context.ModuleContext.ModuleName()))
+            .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || context.ModuleContext.ModuleName().IsWithin(x.ModuleName))
             .ToArray();
 
         GlobalVariable[] globalVariables = context.ModuleContext.GetGlobalVariable(_name, context.GenericLookup.SourcePackage)
-            .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || x.ModuleName.Matches(context.ModuleContext.ModuleName()))
+            .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || context.ModuleContext.ModuleName().IsWithin(x.ModuleName))
             .ToArray();
 
         int combinedLength = functions.Length + globalVariables.Length;
