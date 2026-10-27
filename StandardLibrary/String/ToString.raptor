@@ -58,3 +58,17 @@ export fn ToString(val bool) string
 
     return Clone("false");
 }
+
+export fn ToString!<T>(val T*) string
+{
+    unsafe(PointerCast, CallUnsafe)
+    {
+        // Max 16 hex digits, plus "0x" and null terminator
+        buf i8 mut[] = AllocArr!<i8>(32, context.globalAllocator);
+        ptr i8 mut* = *(&buf as i8 mut**);
+
+        snprintf(ptr, 32, CStr("%p"), val);
+
+        return WrapCStr(ptr);
+    }
+}
