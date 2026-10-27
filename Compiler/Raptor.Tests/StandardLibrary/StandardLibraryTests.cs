@@ -6,6 +6,7 @@ public class StandardLibraryTests
     [TestCase("LinkedList", "LinkedList tests passed\n")]
     [TestCase("HashSet", "HashSet tests passed\n")]
     [TestCase("HashMap", "HashMap tests passed\n")]
+    [TestCase("ToString", "-123 - 4\n0 - 1\n123 - 3\n-12345 - 6\n0 - 1\n12345 - 5\n-1234567890 - 11\n0 - 1\n1234567890 - 10\n-1234567890 - 11\n0 - 1\n1234567890 - 10\n-123.456 - 8\n0 - 1\n123.456 - 7\n-1234.56 - 8\n0 - 1\n1234.56 - 7\nfalse - 5\ntrue - 4\n")]
     public void TestResult(string file, string result)
     {
         TestRunner.TestResult(

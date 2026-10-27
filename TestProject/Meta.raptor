@@ -41,7 +41,7 @@ fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
 
     PrintAst(ast);
 
-    Add!<BuildLog>(buildLogs, BuildLog("Test001", "Testing", CodeLocation { file: "NoFile", line: 0 }, BuildLogLevel::Error));
+    // Add!<BuildLog>(buildLogs, BuildLog("Test001", "Testing", CodeLocation { file: "NoFile", line: 0 }, BuildLogLevel::Error));
 }
 
 fn PrintIndent(indent i32)

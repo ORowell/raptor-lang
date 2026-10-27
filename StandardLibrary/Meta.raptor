@@ -14,6 +14,8 @@ fn GetProject(flags CompileFlags*) Project*
     Add!<string>(&files, Clone("Math/Math.raptor"));
     Add!<string>(&files, Clone("Math/Vectors.raptor"));
 
+    Add!<string>(&files, Clone("String/ToString.raptor"));
+
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
     return Make!<Project>(Project
