@@ -96,6 +96,13 @@ export fn WrapCStr(ptr i8*) string
     return string { data: ptr, length: length, allocator: context.globalAllocator, shouldDestroy: false };
 }
 
+// Takes ownership of ptr, which must have been allocated with the given allocator
+export fn WrapCStr(ptr i8*, allocator Allocator) string
+{
+    length i32 = strlen(ptr);
+    return string { data: ptr, length: length, allocator: allocator, shouldDestroy: true };
+}
+
 export fn CStr(str string*) i8*
 {
     return str.data;
