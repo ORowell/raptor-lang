@@ -4,7 +4,7 @@ using Meta;
 
 fn TargetFile() string
 {
-    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Using/Target.raptor");
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Using/Target.raptor");
 }
 
 fn Dump(f i8*, expr TypedExpression*, indent i32)
@@ -22,7 +22,6 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             DumpAll(f, e.body, indent + 1);
         case .Call(e):
             DumpCall(f, e, indent);
-        default:
-            Ignore();
+        default: {}
     }
 }

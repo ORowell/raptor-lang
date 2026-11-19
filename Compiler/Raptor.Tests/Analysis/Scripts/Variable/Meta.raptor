@@ -4,7 +4,7 @@ using Meta;
 
 fn TargetFile() string
 {
-    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Variable/Target.raptor");
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Variable/Target.raptor");
 }
 
 fn Dump(f i8*, expr TypedExpression*, indent i32)
@@ -17,7 +17,6 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             DumpMaybe(f, e.value, indent);
         case .Variable(e):
             LineStr(f, indent, "Variable", e.name);
-        default:
-            Ignore();
+        default: {}
     }
 }

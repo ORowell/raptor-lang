@@ -4,7 +4,7 @@ using Meta;
 
 fn TargetFile() string
 {
-    return Clone("../../../../Raptor.Tests/Analysis/Scripts/OperatorOverload/Target.raptor");
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/OperatorOverload/Target.raptor");
 }
 
 fn Dump(f i8*, expr TypedExpression*, indent i32)
@@ -23,7 +23,6 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             DumpAll(f, e.args, indent + 1);
         case .Variable(e):
             LineStr(f, indent, "Variable", e.name);
-        default:
-            Ignore();
+        default: {}
     }
 }

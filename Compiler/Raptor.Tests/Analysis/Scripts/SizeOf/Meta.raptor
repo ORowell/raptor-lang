@@ -4,7 +4,7 @@ using Meta;
 
 fn TargetFile() string
 {
-    return Clone("../../../../Raptor.Tests/Analysis/Scripts/SizeOf/Target.raptor");
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/SizeOf/Target.raptor");
 }
 
 fn Dump(f i8*, expr TypedExpression*, indent i32)
@@ -18,7 +18,6 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.rhs, indent);
         case .SizeOf(e):
             LineType(f, indent, "SizeOf", e.type);
-        default:
-            Ignore();
+        default: {}
     }
 }

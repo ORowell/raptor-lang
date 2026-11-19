@@ -4,7 +4,7 @@ using Meta;
 
 fn TargetFile() string
 {
-    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Function/Target.raptor");
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Function/Target.raptor");
 }
 
 fn Dump(f i8*, expr TypedExpression*, indent i32)
@@ -20,7 +20,6 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
                 LineType(f, indent + 2, "Type", funcArgs[i].type);
             }
             LineType(f, indent + 1, "ReturnType", e.function.returnType);
-        default:
-            Ignore();
+        default: {}
     }
 }

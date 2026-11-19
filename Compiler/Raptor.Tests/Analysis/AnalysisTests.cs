@@ -377,9 +377,9 @@ public class AnalysisTests
     private static void TidyUp()
     {
         File.Delete(OutputFile);
-        File.Delete("analysistest.lib");
-        File.Delete("analysistest.raptormanifest");
-        File.Delete("analysistest.obj");
-        File.Delete("analysistest.pdb");
+        File.Delete("AnalysisTarget.lib");
+        File.Delete("AnalysisTarget.raptormanifest");
+        File.Delete("AnalysisTarget.obj");
+        File.Delete("AnalysisTarget.pdb");
     }
 }

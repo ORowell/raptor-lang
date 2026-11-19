@@ -4,7 +4,7 @@ using Meta;
 
 fn TargetFile() string
 {
-    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Bool/Target.raptor");
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Bool/Target.raptor");
 }
 
 fn Dump(f i8*, expr TypedExpression*, indent i32)
@@ -25,7 +25,6 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             {
                 LineStr(f, indent, "Bool", "false");
             }
-        default:
-            Ignore();
+        default: {}
     }
 }

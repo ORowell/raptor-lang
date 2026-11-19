@@ -4,7 +4,7 @@ using Meta;
 
 fn TargetFile() string
 {
-    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Struct/Target.raptor");
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Struct/Target.raptor");
 }
 
 fn Dump(f i8*, expr TypedExpression*, indent i32)
@@ -13,7 +13,6 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
     {
         case .Struct(e):
             LineType(f, indent, "Struct", e.type);
-        default:
-            Ignore();
+        default: {}
     }
 }

@@ -4,7 +4,7 @@ using Meta;
 
 fn TargetFile() string
 {
-    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Slice/Target.raptor");
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Slice/Target.raptor");
 }
 
 fn Dump(f i8*, expr TypedExpression*, indent i32)
@@ -24,22 +24,19 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
                 case .Some(startExpr):
                     Line(f, indent + 1, "Start");
                     Dump(f, startExpr, indent + 2);
-                case .None:
-                    Ignore();
+                case .None: {}
             }
             switch(e.end)
             {
                 case .Some(endExpr):
                     Line(f, indent + 1, "End");
                     Dump(f, endExpr, indent + 2);
-                case .None:
-                    Ignore();
+                case .None: {}
             }
         case .Variable(e):
             LineStr(f, indent, "Variable", e.name);
         case .Integer(e):
             LineInt(f, indent, "Integer", e.value);
-        default:
-            Ignore();
+        default: {}
     }
 }

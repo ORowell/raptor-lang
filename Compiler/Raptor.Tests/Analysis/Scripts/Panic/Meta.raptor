@@ -4,7 +4,7 @@ using Meta;
 
 fn TargetFile() string
 {
-    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Panic/Target.raptor");
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Panic/Target.raptor");
 }
 
 fn Dump(f i8*, expr TypedExpression*, indent i32)
@@ -18,7 +18,6 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.message, indent + 1);
         case .String(e):
             LineStr(f, indent, "String", e.value);
-        default:
-            Ignore();
+        default: {}
     }
 }

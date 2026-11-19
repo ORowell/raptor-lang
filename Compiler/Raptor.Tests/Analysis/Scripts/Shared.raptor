@@ -20,7 +20,7 @@ fn GetProject(flags CompileFlags*) Project*
 
     return Make!<Project>(Project
     {
-        name: Clone("analysistest"),
+        name: Clone("AnalysisTarget"),
         version: ProjectVersion { major: 0, minor: 1, patch: 0, description: Clone("test") },
         outputType: OutputType::Lib,
         debugSymbols: false,
@@ -55,9 +55,6 @@ fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 {}
 
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
-{}
-
-fn Ignore()
 {}
 
 fn Indent(f i8*, indent i32)
@@ -106,8 +103,7 @@ fn DumpMaybe(f i8*, maybe Maybe!<TypedExpression*>, indent i32)
     {
         case .Some(expr):
             Dump(f, expr, indent);
-        case .None:
-            Ignore();
+        case .None: {}
     }
 }
 
@@ -131,7 +127,6 @@ fn DumpMaybeAll(f i8*, maybe Maybe!<TypedExpression*[]>, indent i32)
     {
         case .Some(exprs):
             DumpAll(f, exprs, indent);
-        case .None:
-            Ignore();
+        case .None: {}
     }
 }
