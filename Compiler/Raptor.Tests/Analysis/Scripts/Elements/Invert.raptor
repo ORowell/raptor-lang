@@ -1,6 +1,0 @@
-module ElemInvert;
-
-fn Run(b bool) bool
-{
-	return !b;
-}

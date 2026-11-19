@@ -1,0 +1,50 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Switch/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            DumpMaybeAll(f, e.body, indent);
+        case .Return(e):
+            DumpMaybe(f, e.value, indent);
+        case .Switch(e):
+            Line(f, indent, "Switch");
+            Dump(f, e.switchOn, indent + 1);
+            cases TypedSwitchBlock*[] = e.cases;
+            for (i in 0..len(&cases))
+            {
+                currentCase TypedSwitchBlock* = cases[i];
+                switch(currentCase.switchCase)
+                {
+                    case .Integer(val):
+                        LineInt(f, indent + 1, "Case", val);
+                    case .Enum(data):
+                        LineStr(f, indent + 1, "Case", data.variantName);
+                }
+
+                DumpAll(f, currentCase.block, indent + 2);
+            }
+            switch(e.defaultBlock)
+            {
+                case .Some(defaultBody):
+                    Line(f, indent + 1, "Default");
+                    DumpAll(f, defaultBody, indent + 2);
+                case .None:
+                    Ignore();
+            }
+        case .Variable(e):
+            LineStr(f, indent, "Variable", e.name);
+        case .Integer(e):
+            LineInt(f, indent, "Integer", e.value);
+        default:
+            Ignore();
+    }
+}

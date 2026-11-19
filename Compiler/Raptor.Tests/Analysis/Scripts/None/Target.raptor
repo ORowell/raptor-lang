@@ -1,0 +1,6 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	#log "log produces no code";
+}

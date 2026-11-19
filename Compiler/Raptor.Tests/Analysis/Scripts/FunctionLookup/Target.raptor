@@ -1,0 +1,10 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	fp fn!<void> = Callee;
+}
+
+fn Callee()
+{
+}

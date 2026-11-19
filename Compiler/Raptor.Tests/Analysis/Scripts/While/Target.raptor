@@ -1,0 +1,9 @@
+module AnalysisTarget;
+
+fn Run(b bool)
+{
+	while (b)
+	{
+		break;
+	}
+}

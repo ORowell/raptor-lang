@@ -1,0 +1,137 @@
+module Main;
+
+using Meta;
+
+extern fopen(filename i8*, mode i8*) i8*;
+extern fprintf(stream i8*, format i8*, ...) i32;
+extern fclose(stream i8*) i32;
+extern strcmp(a i8*, b i8*) i32;
+
+// Plumbing shared by every analysis test. Each test's Meta.raptor supplies TargetFile() and Dump(),
+// where Dump prints only the AST element(s) that test is about.
+fn GetProject(flags CompileFlags*) Project*
+{
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    Add!<string>(&files, TargetFile());
+
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
+
+    return Make!<Project>(Project
+    {
+        name: Clone("analysistest"),
+        version: ProjectVersion { major: 0, minor: 1, patch: 0, description: Clone("test") },
+        outputType: OutputType::Lib,
+        debugSymbols: false,
+        optimisationLevel: OptimisationLevel::None,
+        externUnsafe: false,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags,
+        emitIiToFile: false
+    });
+}
+
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
+{
+    f i8* = fopen(CStr("analysis_output.txt"), CStr("w"));
+
+    files TypedFileAst*[] = ast.files;
+    for (i in 0..len(&files))
+    {
+        file TypedFileAst* = files[i];
+        if (strcmp(CStr(file.moduleName), CStr("AnalysisTarget")) == 0)
+        {
+            DumpAll(f, file.ast, 0);
+        }
+    }
+
+    fclose(f);
+}
+
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
+{}
+
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
+{}
+
+fn Ignore()
+{}
+
+fn Indent(f i8*, indent i32)
+{
+    for (i in 0..indent)
+    {
+        fprintf(f, CStr("  "));
+    }
+}
+
+fn Line(f i8*, indent i32, kind string)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s\n"), CStr(kind));
+}
+
+fn LineStr(f i8*, indent i32, kind string, detail string)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s [%s]\n"), CStr(kind), CStr(detail));
+}
+
+fn LineInt(f i8*, indent i32, kind string, detail i32)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s [%d]\n"), CStr(kind), detail);
+}
+
+fn LineType(f i8*, indent i32, kind string, type Type*)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s [%s]\n"), CStr(kind), CStr(type.fullName));
+}
+
+fn DumpAll(f i8*, exprs TypedExpression*[], indent i32)
+{
+    for (i in 0..len(&exprs))
+    {
+        Dump(f, exprs[i], indent);
+    }
+}
+
+fn DumpMaybe(f i8*, maybe Maybe!<TypedExpression*>, indent i32)
+{
+    switch(maybe)
+    {
+        case .Some(expr):
+            Dump(f, expr, indent);
+        case .None:
+            Ignore();
+    }
+}
+
+fn DumpCall(f i8*, call TypedCallExpr*, indent i32)
+{
+    Line(f, indent, "Call");
+    switch(call.provider)
+    {
+        case .Function(func):
+            LineStr(f, indent + 1, "Function", func.name);
+        case .FunctionPtr(funcPtr):
+            Line(f, indent + 1, "FunctionPtr");
+            Dump(f, funcPtr, indent + 2);
+    }
+    DumpAll(f, call.args, indent + 1);
+}
+
+fn DumpMaybeAll(f i8*, maybe Maybe!<TypedExpression*[]>, indent i32)
+{
+    switch(maybe)
+    {
+        case .Some(exprs):
+            DumpAll(f, exprs, indent);
+        case .None:
+            Ignore();
+    }
+}

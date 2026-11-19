@@ -1,0 +1,19 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Struct/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Struct(e):
+            LineType(f, indent, "Struct", e.type);
+        default:
+            Ignore();
+    }
+}

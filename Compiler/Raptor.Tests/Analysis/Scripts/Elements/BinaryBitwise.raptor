@@ -1,6 +1,0 @@
-module ElemBinaryBitwise;
-
-fn Run(a i32, b i32) i32
-{
-	return bitAnd(a, b);
-}

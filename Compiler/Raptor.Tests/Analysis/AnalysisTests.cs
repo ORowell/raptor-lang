@@ -5,344 +5,296 @@ namespace Raptor.Tests.Analysis;
 [TestFixture]
 public class AnalysisTests
 {
-    private const string OutputFile = "analysis_elements.txt";
-
-    private Dictionary<string, string[]> _modules = new();
-
-    [OneTimeSetUp]
-    public void CompileMetaProgram()
-    {
-        File.Delete(OutputFile);
-
-        TestRunner.Compile([ElementPath("Meta.raptor")], isMetaProgram: true);
-
-        Assert.IsTrue(File.Exists(OutputFile), "The meta program did not write the analysis output.");
-
-        // The output is a series of "module <name>" headers, each followed by that module's expression lines.
-        _modules = new Dictionary<string, string[]>();
-        string? current = null;
-        var lines = new List<string>();
-        foreach (string line in File.ReadAllLines(OutputFile))
-        {
-            if (line.StartsWith("module "))
-            {
-                if (current != null)
-                {
-                    _modules[current] = lines.ToArray();
-                }
-
-                current = line["module ".Length..].Trim();
-                lines = new List<string>();
-            }
-            else if (!string.IsNullOrWhiteSpace(line))
-            {
-                lines.Add(line.Trim());
-            }
-        }
-
-        if (current != null)
-        {
-            _modules[current] = lines.ToArray();
-        }
-    }
-
-    [OneTimeTearDown]
-    public void TidyUp()
-    {
-        File.Delete(OutputFile);
-        File.Delete("bin/analysiselements.lib");
-        File.Delete("bin/analysiselements.raptormanifest");
-    }
+    private const string OutputFile = "analysis_output.txt";
 
     [Test]
     public void None()
     {
-        AssertHasKind("None");
+        TestAnalysis("None", "None\n");
     }
 
     [Test]
     public void ArrayBulkInit()
     {
-        AssertHasLine("ArrayBulkInit", "ArrayBulkInit [3]");
+        TestAnalysis("ArrayBulkInit", "ArrayBulkInit [3]\n  Integer [10]\n");
     }
 
     [Test]
     public void ArrayDirectInit()
     {
-        AssertHasKind("ArrayDirectInit");
+        TestAnalysis("ArrayDirectInit", "ArrayDirectInit\n  Integer [1]\n  Integer [2]\n  Integer [3]\n");
     }
 
     [Test]
     public void BinaryBitwise()
     {
-        AssertHasLine("BinaryBitwise", "BinaryBitwise [0]");
+        TestAnalysis("BinaryBitwise", "BinaryBitwise [0]\n  Variable [a]\n  Variable [b]\n");
     }
 
     [Test]
     public void Binary()
     {
-        AssertHasLine("Binary", "Binary [0]");
+        TestAnalysis("Binary", "Binary [0]\n  Variable [a]\n  Variable [b]\n");
     }
 
     [Test]
     public void BitwiseNot()
     {
-        AssertHasKind("BitwiseNot");
+        TestAnalysis("BitwiseNot", "BitwiseNot\n  Variable [a]\n");
     }
 
     [Test]
     public void Block()
     {
-        AssertHasKind("Block");
+        TestAnalysis("Block", "Block\n  Integer [1]\n");
     }
 
     [Test]
     public void Bool()
     {
-        AssertHasLine("Bool", "Bool [true]");
+        TestAnalysis("Bool", "Bool [true]\n");
     }
 
     [Test]
     public void Break()
     {
-        AssertHasKind("Break");
+        TestAnalysis("Break", "Break\n");
     }
 
     [Test]
     public void Call()
     {
-        AssertHasKind("Call");
-        AssertHasLine("Call", "Function [Callee]");
+        TestAnalysis("Call", "Call\n  Function [Callee]\n  Integer [5]\n");
     }
 
     [Test]
     public void Cast()
     {
-        AssertHasKind("Cast");
-    }
-
-    [Test]
-    public void Continue()
-    {
-        AssertHasKind("Continue");
-    }
-
-    [Test]
-    public void Default()
-    {
-        AssertHasKind("Default");
-    }
-
-    [Test]
-    public void Defer()
-    {
-        AssertHasKind("Defer");
-    }
-
-    [Test]
-    public void Dereference()
-    {
-        AssertHasKind("Dereference");
-    }
-
-    [Test]
-    public void Enum()
-    {
-        AssertHasKind("Enum");
-    }
-
-    [Test]
-    public void EnumInit()
-    {
-        AssertHasLine("EnumInit", "EnumInit [Circle]");
-        AssertHasLine("EnumInit", "Field [radius]");
-    }
-
-    [Test]
-    public void Float()
-    {
-        AssertHasKind("Float");
-    }
-
-    [Test]
-    public void For()
-    {
-        AssertHasKind("For");
-    }
-
-    [Test]
-    public void Function()
-    {
-        AssertHasLine("Function", "Function [SomeFunction]");
-    }
-
-    [Test]
-    public void FunctionLookup()
-    {
-        AssertHasLine("FunctionLookup", "FunctionLookup [Target]");
-    }
-
-    [Test]
-    public void GetPtr()
-    {
-        AssertHasKind("GetPtr");
-    }
-
-    [Test]
-    public void GlobalVariable()
-    {
-        AssertHasLine("GlobalVariable", "GlobalVariable [counter]");
-    }
-
-    [Test]
-    public void If()
-    {
-        AssertHasKind("If");
-        AssertHasKind("If", "Else");
-    }
-
-    [Test]
-    public void Integer()
-    {
-        AssertHasLine("Integer", "Integer [42]");
-    }
-
-    [Test]
-    public void Invert()
-    {
-        AssertHasKind("Invert");
-    }
-
-    [Test]
-    public void MetaFunctionName()
-    {
-        AssertHasKind("MetaFunctionName");
-    }
-
-    [Test]
-    public void Negation()
-    {
-        AssertHasKind("Negation");
-    }
-
-    [Test]
-    public void OperatorOverload()
-    {
-        AssertHasLine("OperatorOverload", "OperatorOverload [0]");
-    }
-
-    [Test]
-    public void Panic()
-    {
-        AssertHasKind("Panic");
-    }
-
-    [Test]
-    public void Reflection()
-    {
-        AssertHasKind("Reflection");
-    }
-
-    [Test]
-    public void Return()
-    {
-        AssertHasKind("Return");
-    }
-
-    [Test]
-    public void SizeOf()
-    {
-        AssertHasKind("SizeOf");
-    }
-
-    [Test]
-    public void SliceAccess()
-    {
-        AssertHasKind("SliceAccess");
-    }
-
-    [Test]
-    public void Slice()
-    {
-        AssertHasKind("Slice");
-        AssertHasKind("Slice", "Start");
-        AssertHasKind("Slice", "End");
-    }
-
-    [Test]
-    public void Store()
-    {
-        AssertHasKind("Store");
-    }
-
-    [Test]
-    public void String()
-    {
-        AssertHasLine("String", "String [hello]");
-    }
-
-    [Test]
-    public void StructAccess()
-    {
-        AssertHasLine("StructAccess", "StructAccess [x]");
-    }
-
-    [Test]
-    public void Struct()
-    {
-        AssertHasKind("Struct");
-    }
-
-    [Test]
-    public void StructInit()
-    {
-        AssertHasKind("StructInit");
-        AssertHasLine("StructInit", "Field [x]");
-        AssertHasLine("StructInit", "Field [y]");
-    }
-
-    [Test]
-    public void Switch()
-    {
-        AssertHasKind("Switch");
-        AssertHasLine("Switch", "Case [1]");
-        AssertHasKind("Switch", "Default");
-    }
-
-    [Test]
-    public void Unsafe()
-    {
-        AssertHasKind("Unsafe");
-    }
-
-    [Test]
-    public void Using()
-    {
-        AssertHasKind("Using");
-    }
-
-    [Test]
-    public void Variable()
-    {
-        AssertHasLine("Variable", "Variable [a]");
-    }
-
-    [Test]
-    public void VariableDeclaration()
-    {
-        AssertHasLine("VariableDeclaration", "VariableDeclaration [declared]");
-    }
-
-    [Test]
-    public void While()
-    {
-        AssertHasKind("While");
+        TestAnalysis("Cast", "Cast [i64]\n  Variable [a]\n");
     }
 
     [Test]
     public void Constraint()
     {
-        AssertHasLine("Constraint", "Constraint [Printable]");
+        TestAnalysis("Constraint", "Constraint [Printable]\n  Function [Print]\n");
+    }
+
+    [Test]
+    public void Continue()
+    {
+        TestAnalysis("Continue", "Continue\n");
+    }
+
+    [Test]
+    public void Default()
+    {
+        TestAnalysis("Default", "Default [i32]\n");
+    }
+
+    [Test]
+    public void Defer()
+    {
+        TestAnalysis("Defer", "Defer\n  Call\n    Function [Cleanup]\n");
+    }
+
+    [Test]
+    public void Dereference()
+    {
+        TestAnalysis("Dereference", "Dereference\n  Variable [p]\n");
+    }
+
+    [Test]
+    public void Enum()
+    {
+        TestAnalysis("Enum", "Enum [AnalysisTarget.Color]\n");
+    }
+
+    [Test]
+    public void EnumInit()
+    {
+        TestAnalysis("EnumInit", "EnumInit [Circle]\n  Field [radius]\n    Integer [5]\n");
+    }
+
+    [Test]
+    public void Float()
+    {
+        TestAnalysis("Float", "Float [1.5]\n");
+    }
+
+    [Test]
+    public void For()
+    {
+        TestAnalysis("For", "For\n  VariableDeclaration [i]\n  Integer [0]\n  Integer [3]\n  Break\n");
+    }
+
+    [Test]
+    public void Function()
+    {
+        TestAnalysis(
+            "Function",
+            "Function [Run]\n  Arg [a]\n    Type [i32]\n  Arg [b]\n    Type [bool]\n  ReturnType [i32]\n");
+    }
+
+    [Test]
+    public void FunctionLookup()
+    {
+        TestAnalysis("FunctionLookup", "FunctionLookup [Callee]\n");
+    }
+
+    [Test]
+    public void GetPtr()
+    {
+        TestAnalysis("GetPtr", "GetPtr\n  Variable [x]\n");
+    }
+
+    [Test]
+    public void GlobalVariable()
+    {
+        TestAnalysis("GlobalVariable", "GlobalVariable [counter]\n  Type [i32]\n");
+    }
+
+    [Test]
+    public void If()
+    {
+        TestAnalysis("If", "If\n  Variable [b]\n  Integer [1]\n  Else\n    Integer [2]\n");
+    }
+
+    [Test]
+    public void Integer()
+    {
+        TestAnalysis("Integer", "Integer [42]\n");
+    }
+
+    [Test]
+    public void Invert()
+    {
+        TestAnalysis("Invert", "Invert\n  Variable [b]\n");
+    }
+
+    [Test]
+    public void MetaFunctionName()
+    {
+        TestAnalysis("MetaFunctionName", "MetaFunctionName\n");
+    }
+
+    [Test]
+    public void Negation()
+    {
+        TestAnalysis("Negation", "Negation\n  Variable [a]\n");
+    }
+
+    [Test]
+    public void OperatorOverload()
+    {
+        TestAnalysis("OperatorOverload", "OperatorOverload [0]\n  Call\n    Variable [a]\n    Variable [b]\n");
+    }
+
+    [Test]
+    public void Panic()
+    {
+        TestAnalysis("Panic", "Panic\n  String [boom]\n");
+    }
+
+    [Test]
+    public void Reflection()
+    {
+        TestAnalysis("Reflection", "Reflection [i32]\n");
+    }
+
+    [Test]
+    public void Return()
+    {
+        TestAnalysis("Return", "Return\n  Integer [7]\n");
+    }
+
+    [Test]
+    public void SizeOf()
+    {
+        TestAnalysis("SizeOf", "SizeOf [i32]\n");
+    }
+
+    [Test]
+    public void SliceAccess()
+    {
+        TestAnalysis("SliceAccess", "SliceAccess\n  Variable [s]\n  Integer [0]\n");
+    }
+
+    [Test]
+    public void Slice()
+    {
+        TestAnalysis("Slice", "Slice\n  Variable [arr]\n  Start\n    Integer [1]\n  End\n    Integer [3]\n");
+    }
+
+    [Test]
+    public void Store()
+    {
+        TestAnalysis(
+            "Store",
+            "Store\n  VariableDeclaration [x]\n  Integer [1]\nStore\n  Variable [x]\n  Integer [2]\n");
+    }
+
+    [Test]
+    public void String()
+    {
+        TestAnalysis("String", "String [hello]\n");
+    }
+
+    [Test]
+    public void StructAccess()
+    {
+        TestAnalysis("StructAccess", "StructAccess [x]\n  Variable [v]\n");
+    }
+
+    [Test]
+    public void Struct()
+    {
+        TestAnalysis("Struct", "Struct [AnalysisTarget.Vec2]\n");
+    }
+
+    [Test]
+    public void StructInit()
+    {
+        TestAnalysis(
+            "StructInit",
+            "StructInit [AnalysisTarget.Vec2]\n  Field [x]\n    Integer [5]\n  Field [y]\n    Integer [10]\n");
+    }
+
+    [Test]
+    public void Switch()
+    {
+        TestAnalysis("Switch", "Switch\n  Variable [x]\n  Case [1]\n    Integer [10]\n  Default\n    Integer [20]\n");
+    }
+
+    [Test]
+    public void Unsafe()
+    {
+        TestAnalysis("Unsafe", "Unsafe\n  Call\n    Function [Dangerous]\n");
+    }
+
+    [Test]
+    public void Using()
+    {
+        TestAnalysis(
+            "Using",
+            "Using\n  Call\n    Function [NewContext]\n  Block\n    Call\n      Function [Inner]\n");
+    }
+
+    [Test]
+    public void Variable()
+    {
+        TestAnalysis("Variable", "Variable [a]\n");
+    }
+
+    [Test]
+    public void VariableDeclaration()
+    {
+        TestAnalysis("VariableDeclaration", "VariableDeclaration [declared]\n");
+    }
+
+    [Test]
+    public void While()
+    {
+        TestAnalysis("While", "While\n  Variable [b]\n  Break\n");
     }
 
     [Test]
@@ -353,6 +305,7 @@ public class AnalysisTests
         Assert.AreEqual(BuildLogLevel.Info, log.LogType);
         Assert.AreEqual("Some info", log.Description);
         Assert.AreEqual("NoFile", log.Location.File);
+        Assert.AreEqual(12, log.Location.LineNumber);
     }
 
     [Test]
@@ -360,9 +313,10 @@ public class AnalysisTests
     {
         BuildLog log = CompileWithLog("WarnMeta.raptor");
 
-        Assert.AreEqual(BuildLogLevel.Warning, log.LogType);
+        Assert.AreEqual(BuildLogLevel.Warn, log.LogType);
         Assert.AreEqual("Some warning", log.Description);
         Assert.AreEqual("NoFile", log.Location.File);
+        Assert.AreEqual(12, log.Location.LineNumber);
     }
 
     [Test]
@@ -373,13 +327,36 @@ public class AnalysisTests
         Assert.AreEqual(BuildLogLevel.Error, log.LogType);
         Assert.AreEqual("Some error", log.Description);
         Assert.AreEqual("NoFile", log.Location.File);
+        Assert.AreEqual(12, log.Location.LineNumber);
+    }
+
+    private static void TestAnalysis(string element, string expected)
+    {
+        try
+        {
+            File.Delete(OutputFile);
+
+            BuildLog[] logs = TestRunner.Compile(
+                [ScriptPath("Shared.raptor"), ScriptPath($"{element}/Meta.raptor")],
+                isMetaProgram: true);
+
+            BuildLog[] errors = logs.Where(x => x.LogType == BuildLogLevel.Error).ToArray();
+            Assert.IsEmpty(errors, string.Join('\n', errors.Select(x => $"{x.Code} - {x.Description}")));
+            Assert.IsTrue(File.Exists(OutputFile), "The meta program did not write the analysis output.");
+
+            Assert.AreEqual(expected, File.ReadAllText(OutputFile).Replace("\r\n", "\n"));
+        }
+        finally
+        {
+            TidyUp();
+        }
     }
 
     private static BuildLog CompileWithLog(string metaFile)
     {
         try
         {
-            BuildLog[] logs = TestRunner.Compile([Path.Combine("Analysis/Scripts/Logs", metaFile)], isMetaProgram: true);
+            BuildLog[] logs = TestRunner.Compile([ScriptPath($"Logs/{metaFile}")], isMetaProgram: true);
 
             BuildLog[] matching = logs.Where(x => x.Code == "Test001").ToArray();
             Assert.AreEqual(1, matching.Length, $"Expected exactly one Test001 log but found logs: {string.Join(", ", logs.Select(x => x.Code))}");
@@ -392,27 +369,17 @@ public class AnalysisTests
         }
     }
 
-    private static string ElementPath(string file)
+    private static string ScriptPath(string relativePath)
     {
-        return Path.Combine("Analysis/Scripts/Elements", file);
+        return Path.Combine("Analysis/Scripts", relativePath);
     }
 
-    private string[] Lines(string element)
+    private static void TidyUp()
     {
-        Assert.IsTrue(_modules.TryGetValue($"Elem{element}", out string[]? lines), $"No analysis output found for module Elem{element}.");
-        return lines!;
-    }
-
-    private void AssertHasLine(string element, string line)
-    {
-        Assert.Contains(line, Lines(element), $"Expected '{line}' in analysis of Elem{element}:\n{string.Join('\n', Lines(element))}");
-    }
-
-    private void AssertHasKind(string element, string? kind = null)
-    {
-        kind ??= element;
-        Assert.IsTrue(
-            Lines(element).Any(x => x == kind || x.StartsWith($"{kind} [")),
-            $"Expected an element of kind '{kind}' in analysis of Elem{element}:\n{string.Join('\n', Lines(element))}");
+        File.Delete(OutputFile);
+        File.Delete("analysistest.lib");
+        File.Delete("analysistest.raptormanifest");
+        File.Delete("analysistest.obj");
+        File.Delete("analysistest.pdb");
     }
 }

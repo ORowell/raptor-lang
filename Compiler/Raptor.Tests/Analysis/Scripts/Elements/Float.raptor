@@ -1,6 +1,0 @@
-module ElemFloat;
-
-fn Run()
-{
-	x f32 = 1.5;
-}

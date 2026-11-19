@@ -1,0 +1,6 @@
+module AnalysisTarget;
+
+constraint Printable<U>
+{
+	fn Print(val U*);
+}

@@ -1,9 +1,0 @@
-module ElemDefault;
-
-fn Run()
-{
-	unsafe(Default)
-	{
-		x i32 = default!<i32>();
-	}
-}

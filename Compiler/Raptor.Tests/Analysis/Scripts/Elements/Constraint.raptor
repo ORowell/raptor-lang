@@ -1,6 +1,0 @@
-module ElemConstraint;
-
-constraint Printable<U>
-{
-	fn Print(val U*);
-}

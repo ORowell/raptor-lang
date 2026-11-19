@@ -1,9 +1,0 @@
-module ElemContinue;
-
-fn Run(b bool)
-{
-	while (b)
-	{
-		continue;
-	}
-}

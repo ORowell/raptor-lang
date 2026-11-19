@@ -1,0 +1,26 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Function/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            LineStr(f, indent, "Function", e.function.name);
+            funcArgs TypedFunctionArgument[] = e.function.args;
+            for (i in 0..len(&funcArgs))
+            {
+                LineStr(f, indent + 1, "Arg", funcArgs[i].name);
+                LineType(f, indent + 2, "Type", funcArgs[i].type);
+            }
+            LineType(f, indent + 1, "ReturnType", e.function.returnType);
+        default:
+            Ignore();
+    }
+}

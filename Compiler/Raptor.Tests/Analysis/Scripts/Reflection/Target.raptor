@@ -1,0 +1,6 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	t Type* = typeof!<i32>();
+}

@@ -1,9 +1,0 @@
-module ElemWhile;
-
-fn Run(b bool)
-{
-	while (b)
-	{
-		x i32 = 1;
-	}
-}

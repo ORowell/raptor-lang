@@ -1,0 +1,6 @@
+module AnalysisTarget;
+
+fn Run(arr i32[5])
+{
+	s i32[] = arr[1:3];
+}

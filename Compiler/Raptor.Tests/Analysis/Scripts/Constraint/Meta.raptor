@@ -1,0 +1,24 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Constraint/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Constraint(e):
+            LineStr(f, indent, "Constraint", e.name);
+            constraintFunctions TypedConstraintFunction[] = e.functions;
+            for (i in 0..len(&constraintFunctions))
+            {
+                LineStr(f, indent + 1, "Function", constraintFunctions[i].name);
+            }
+        default:
+            Ignore();
+    }
+}

@@ -1,0 +1,10 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	Callee(5);
+}
+
+fn Callee(x i32)
+{
+}

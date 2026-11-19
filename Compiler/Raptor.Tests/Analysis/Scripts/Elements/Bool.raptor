@@ -1,6 +1,0 @@
-module ElemBool;
-
-fn Run()
-{
-	b bool = true;
-}

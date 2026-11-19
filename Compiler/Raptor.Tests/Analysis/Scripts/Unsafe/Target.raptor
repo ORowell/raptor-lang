@@ -1,0 +1,13 @@
+module AnalysisTarget;
+
+fn unsafe Dangerous()
+{
+}
+
+fn Run()
+{
+	unsafe(CallUnsafe)
+	{
+		Dangerous();
+	}
+}

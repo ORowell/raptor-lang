@@ -1,0 +1,26 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../../Raptor.Tests/Analysis/Scripts/Invert/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            DumpMaybeAll(f, e.body, indent);
+        case .Return(e):
+            DumpMaybe(f, e.value, indent);
+        case .Invert(e):
+            Line(f, indent, "Invert");
+            Dump(f, e.expr, indent + 1);
+        case .Variable(e):
+            LineStr(f, indent, "Variable", e.name);
+        default:
+            Ignore();
+    }
+}
