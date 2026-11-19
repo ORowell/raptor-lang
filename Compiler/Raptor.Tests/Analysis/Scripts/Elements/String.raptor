@@ -1,0 +1,6 @@
+module ElemString;
+
+fn Run()
+{
+	s string = "hello";
+}

@@ -1,0 +1,6 @@
+module ElemArrayDirectInit;
+
+fn Run()
+{
+	arr i32[3] = [1, 2, 3];
+}

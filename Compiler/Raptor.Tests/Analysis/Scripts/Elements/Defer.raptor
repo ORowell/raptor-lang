@@ -1,0 +1,10 @@
+module ElemDefer;
+
+fn Run()
+{
+	defer Cleanup();
+}
+
+fn Cleanup()
+{
+}

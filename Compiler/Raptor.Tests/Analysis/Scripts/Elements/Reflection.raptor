@@ -1,0 +1,6 @@
+module ElemReflection;
+
+fn Run()
+{
+	t Type* = typeof!<i32>();
+}

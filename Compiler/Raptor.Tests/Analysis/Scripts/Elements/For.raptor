@@ -1,0 +1,9 @@
+module ElemFor;
+
+fn Run()
+{
+	for (i in 0..3)
+	{
+		x i32 = i;
+	}
+}

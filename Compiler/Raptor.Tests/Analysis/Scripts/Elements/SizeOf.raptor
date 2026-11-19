@@ -1,0 +1,6 @@
+module ElemSizeOf;
+
+fn Run()
+{
+	s i32 = sizeof!<i32>();
+}

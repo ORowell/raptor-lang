@@ -1,0 +1,6 @@
+module ElemSliceAccess;
+
+fn Run(slice i32[]) i32
+{
+	return slice[0];
+}

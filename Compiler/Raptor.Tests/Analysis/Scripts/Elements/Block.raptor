@@ -1,0 +1,9 @@
+module ElemBlock;
+
+fn Run(b bool)
+{
+	if (b)
+	{
+		x i32 = 1;
+	}
+}

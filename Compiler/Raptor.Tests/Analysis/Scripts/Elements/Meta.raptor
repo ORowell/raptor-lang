@@ -1,0 +1,370 @@
+module Main;
+
+using Meta;
+
+extern fopen(filename i8*, mode i8*) i8*;
+extern fprintf(stream i8*, format i8*, ...) i32;
+extern fclose(stream i8*) i32;
+
+fn GetProject(flags CompileFlags*) Project*
+{
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/ArrayBulkInit.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/ArrayDirectInit.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Binary.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/BinaryBitwise.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/BitwiseNot.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Block.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Bool.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Break.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Call.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Cast.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Constraint.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Continue.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Default.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Defer.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Dereference.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Enum.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/EnumInit.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Float.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/For.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Function.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/FunctionLookup.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/GetPtr.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/GlobalVariable.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/If.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Integer.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Invert.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/MetaFunctionName.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Negation.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/None.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/OperatorOverload.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Panic.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Reflection.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Return.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/SizeOf.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Slice.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/SliceAccess.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Store.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/String.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Struct.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/StructAccess.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/StructInit.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Switch.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Unsafe.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Using.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/Variable.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/VariableDeclaration.raptor"));
+    Add!<string>(&files, Clone("../../../../Raptor.Tests/Analysis/Scripts/Elements/While.raptor"));
+
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
+
+    return Make!<Project>(Project
+    {
+        name: Clone("analysiselements"),
+        version: ProjectVersion { major: 0, minor: 1, patch: 0, description: Clone("test") },
+        outputType: OutputType::Lib,
+        debugSymbols: false,
+        optimisationLevel: OptimisationLevel::None,
+        externUnsafe: false,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags,
+        emitIiToFile: false
+    });
+}
+
+// Writes a "module <name>" header per file followed by one line per expression: the element kind
+// (plus a detail in brackets for some), indented two spaces per nesting level.
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
+{
+    f i8* = fopen(CStr("analysis_elements.txt"), CStr("w"));
+
+    files TypedFileAst*[] = ast.files;
+    for (i in 0..len(&files))
+    {
+        file TypedFileAst* = files[i];
+        fprintf(f, CStr("module %s\n"), CStr(file.moduleName));
+
+        body TypedExpression*[] = file.ast;
+        for (j in 0..len(&body))
+        {
+            Dump(f, body[j], 0);
+        }
+    }
+
+    fclose(f);
+}
+
+fn Indent(f i8*, indent i32)
+{
+    for (i in 0..indent)
+    {
+        fprintf(f, CStr("  "));
+    }
+}
+
+fn Line(f i8*, indent i32, kind string)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s\n"), CStr(kind));
+}
+
+fn LineStr(f i8*, indent i32, kind string, detail string)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s [%s]\n"), CStr(kind), CStr(detail));
+}
+
+fn LineInt(f i8*, indent i32, kind string, detail i32)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s [%d]\n"), CStr(kind), detail);
+}
+
+fn LineType(f i8*, indent i32, kind string, type Type*)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s [%s]\n"), CStr(kind), CStr(type.fullName));
+}
+
+fn DumpAll(f i8*, exprs TypedExpression*[], indent i32)
+{
+    for (i in 0..len(&exprs))
+    {
+        Dump(f, exprs[i], indent);
+    }
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .None(e):
+            Line(f, indent, "None");
+        case .ArrayBulkInit(e):
+            LineInt(f, indent, "ArrayBulkInit", e.length);
+            Dump(f, e.element, indent + 1);
+        case .ArrayDirectInit(e):
+            Line(f, indent, "ArrayDirectInit");
+            DumpAll(f, e.elements, indent + 1);
+        case .BinaryBitwise(e):
+            LineInt(f, indent, "BinaryBitwise", e.op as i32);
+            Dump(f, e.lhs, indent + 1);
+            Dump(f, e.rhs, indent + 1);
+        case .Binary(e):
+            LineInt(f, indent, "Binary", e.op as i32);
+            Dump(f, e.lhs, indent + 1);
+            Dump(f, e.rhs, indent + 1);
+        case .BitwiseNot(e):
+            Line(f, indent, "BitwiseNot");
+            Dump(f, e.expr, indent + 1);
+        case .Block(e):
+            Line(f, indent, "Block");
+            DumpAll(f, e.body, indent + 1);
+        case .Bool(e):
+            if (e.value)
+            {
+                LineStr(f, indent, "Bool", "true");
+            }
+            else
+            {
+                LineStr(f, indent, "Bool", "false");
+            }
+        case .Break(e):
+            Line(f, indent, "Break");
+        case .Call(e):
+            Line(f, indent, "Call");
+            switch(e.provider)
+            {
+                case .Function(func):
+                    LineStr(f, indent + 1, "Function", func.name);
+                case .FunctionPtr(funcPtr):
+                    Line(f, indent + 1, "FunctionPtr");
+                    Dump(f, funcPtr, indent + 2);
+            }
+            DumpAll(f, e.args, indent + 1);
+        case .Cast(e):
+            LineType(f, indent, "Cast", e.toCastTo);
+            Dump(f, e.toCast, indent + 1);
+        case .Continue(e):
+            Line(f, indent, "Continue");
+        case .Default(e):
+            LineType(f, indent, "Default", e.type);
+        case .Defer(e):
+            Line(f, indent, "Defer");
+            Dump(f, e.toRun, indent + 1);
+        case .Dereference(e):
+            Line(f, indent, "Dereference");
+            Dump(f, e.expr, indent + 1);
+        case .Enum(e):
+            LineType(f, indent, "Enum", e.type);
+        case .EnumInit(e):
+            LineStr(f, indent, "EnumInit", e.variantName);
+            fieldInits TypedFieldInit[] = e.fieldInits;
+            for (i in 0..len(&fieldInits))
+            {
+                LineStr(f, indent + 1, "Field", fieldInits[i].name);
+                Dump(f, fieldInits[i].value, indent + 2);
+            }
+        case .Float(e):
+            Line(f, indent, "Float");
+        case .For(e):
+            Line(f, indent, "For");
+            Dump(f, e.variable, indent + 1);
+            Dump(f, e.start, indent + 1);
+            Dump(f, e.end, indent + 1);
+            DumpAll(f, e.body, indent + 1);
+        case .Function(e):
+            LineStr(f, indent, "Function", e.function.name);
+            switch(e.body)
+            {
+                case .Some(functionBody):
+                    DumpAll(f, functionBody, indent + 1);
+                case .None:
+                    fprintf(f, CStr(""));
+            }
+        case .FunctionLookup(e):
+            LineStr(f, indent, "FunctionLookup", e.func.name);
+        case .GetPtr(e):
+            Line(f, indent, "GetPtr");
+            Dump(f, e.expr, indent + 1);
+        case .GlobalVariable(e):
+            LineStr(f, indent, "GlobalVariable", e.name);
+        case .If(e):
+            Line(f, indent, "If");
+            Dump(f, e.cond, indent + 1);
+            Dump(f, e.ifBody, indent + 1);
+            switch(e.elseBody)
+            {
+                case .Some(elseBody):
+                    Line(f, indent + 1, "Else");
+                    Dump(f, elseBody, indent + 2);
+                case .None:
+                    fprintf(f, CStr(""));
+            }
+        case .Integer(e):
+            LineInt(f, indent, "Integer", e.value);
+        case .Invert(e):
+            Line(f, indent, "Invert");
+            Dump(f, e.expr, indent + 1);
+        case .MetaFunctionName(e):
+            Line(f, indent, "MetaFunctionName");
+        case .Negation(e):
+            Line(f, indent, "Negation");
+            Dump(f, e.expr, indent + 1);
+        case .OperatorOverload(e):
+            LineInt(f, indent, "OperatorOverload", e.op as i32);
+            Dump(f, e.call, indent + 1);
+        case .Panic(e):
+            Line(f, indent, "Panic");
+            Dump(f, e.message, indent + 1);
+        case .Reflection(e):
+            LineType(f, indent, "Reflection", e.type);
+        case .Return(e):
+            Line(f, indent, "Return");
+            switch(e.value)
+            {
+                case .Some(returnValue):
+                    Dump(f, returnValue, indent + 1);
+                case .None:
+                    fprintf(f, CStr(""));
+            }
+        case .SizeOf(e):
+            LineType(f, indent, "SizeOf", e.type);
+        case .SliceAccess(e):
+            Line(f, indent, "SliceAccess");
+            Dump(f, e.toAccess, indent + 1);
+            Dump(f, e.index, indent + 1);
+        case .Slice(e):
+            LineType(f, indent, "Slice", e.sliceType);
+            Dump(f, e.arr, indent + 1);
+            switch(e.start)
+            {
+                case .Some(startExpr):
+                    Line(f, indent + 1, "Start");
+                    Dump(f, startExpr, indent + 2);
+                case .None:
+                    fprintf(f, CStr(""));
+            }
+            switch(e.end)
+            {
+                case .Some(endExpr):
+                    Line(f, indent + 1, "End");
+                    Dump(f, endExpr, indent + 2);
+                case .None:
+                    fprintf(f, CStr(""));
+            }
+        case .Store(e):
+            Line(f, indent, "Store");
+            Dump(f, e.lhs, indent + 1);
+            Dump(f, e.rhs, indent + 1);
+        case .String(e):
+            LineStr(f, indent, "String", e.value);
+        case .StructAccess(e):
+            LineStr(f, indent, "StructAccess", e.fieldName);
+            Dump(f, e.toAccess, indent + 1);
+        case .Struct(e):
+            LineType(f, indent, "Struct", e.type);
+            DumpAll(f, e.operatorOverloads, indent + 1);
+        case .StructInit(e):
+            LineType(f, indent, "StructInit", e.type);
+            fieldInits TypedFieldInit[] = e.fieldInits;
+            for (i in 0..len(&fieldInits))
+            {
+                LineStr(f, indent + 1, "Field", fieldInits[i].name);
+                Dump(f, fieldInits[i].value, indent + 2);
+            }
+        case .Switch(e):
+            Line(f, indent, "Switch");
+            Dump(f, e.switchOn, indent + 1);
+            cases TypedSwitchBlock*[] = e.cases;
+            for (i in 0..len(&cases))
+            {
+                currentCase TypedSwitchBlock* = cases[i];
+                switch(currentCase.switchCase)
+                {
+                    case .Integer(val):
+                        LineInt(f, indent + 1, "Case", val);
+                    case .Enum(data):
+                        LineStr(f, indent + 1, "Case", data.variantName);
+                }
+
+                DumpAll(f, currentCase.block, indent + 2);
+            }
+            switch(e.defaultBlock)
+            {
+                case .Some(defaultBody):
+                    Line(f, indent + 1, "Default");
+                    DumpAll(f, defaultBody, indent + 2);
+                case .None:
+                    fprintf(f, CStr(""));
+            }
+        case .Unsafe(e):
+            Line(f, indent, "Unsafe");
+            DumpAll(f, e.body, indent + 1);
+        case .Using(e):
+            Line(f, indent, "Using");
+            Dump(f, e.newContext, indent + 1);
+            Dump(f, e.body, indent + 1);
+        case .Variable(e):
+            LineStr(f, indent, "Variable", e.name);
+        case .VariableDeclaration(e):
+            LineStr(f, indent, "VariableDeclaration", e.name);
+        case .While(e):
+            Line(f, indent, "While");
+            Dump(f, e.cond, indent + 1);
+            DumpAll(f, e.body, indent + 1);
+        case .Constraint(e):
+            LineStr(f, indent, "Constraint", e.name);
+    }
+}
+
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
+{}
+
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
+{}

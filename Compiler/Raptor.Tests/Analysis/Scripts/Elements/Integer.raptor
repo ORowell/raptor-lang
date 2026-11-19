@@ -1,0 +1,6 @@
+module ElemInteger;
+
+fn Run()
+{
+	x i32 = 42;
+}

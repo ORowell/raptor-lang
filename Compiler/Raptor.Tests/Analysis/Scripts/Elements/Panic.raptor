@@ -1,0 +1,6 @@
+module ElemPanic;
+
+fn Run() i32
+{
+	panic "boom";
+}

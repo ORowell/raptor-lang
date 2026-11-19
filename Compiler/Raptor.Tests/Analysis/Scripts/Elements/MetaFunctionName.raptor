@@ -1,0 +1,6 @@
+module ElemMetaFunctionName;
+
+fn Run()
+{
+	name string = #function;
+}

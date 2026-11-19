@@ -1,0 +1,6 @@
+module ElemNone;
+
+fn Run()
+{
+	#log "log produces no code";
+}

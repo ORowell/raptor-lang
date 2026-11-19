@@ -1,0 +1,6 @@
+module ElemArrayBulkInit;
+
+fn Run()
+{
+	arr i32[3] = [3; 10];
+}

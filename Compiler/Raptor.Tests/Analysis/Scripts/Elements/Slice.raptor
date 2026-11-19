@@ -1,0 +1,7 @@
+module ElemSlice;
+
+fn Run()
+{
+	arr i32[5] = [10, 20, 30, 40, 50];
+	slice i32[] = arr[1:3];
+}

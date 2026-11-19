@@ -1,0 +1,13 @@
+module ElemUsing;
+
+fn Run()
+{
+	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: context.panicHandler, globalAllocator: context.globalAllocator, tempAllocator: context.tempAllocator }
+	{
+		Inner();
+	}
+}
+
+fn Inner()
+{
+}

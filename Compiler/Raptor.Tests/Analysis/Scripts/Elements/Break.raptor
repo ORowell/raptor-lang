@@ -1,0 +1,9 @@
+module ElemBreak;
+
+fn Run(b bool)
+{
+	while (b)
+	{
+		break;
+	}
+}

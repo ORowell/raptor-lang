@@ -1,0 +1,7 @@
+module ElemStore;
+
+fn Run()
+{
+	x i32 mut = 1;
+	x = 2;
+}

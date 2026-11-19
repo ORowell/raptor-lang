@@ -1,0 +1,10 @@
+module ElemFunctionLookup;
+
+fn Run()
+{
+	fp fn!<void> = Target;
+}
+
+fn Target()
+{
+}

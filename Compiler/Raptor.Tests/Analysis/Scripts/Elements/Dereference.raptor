@@ -1,0 +1,6 @@
+module ElemDereference;
+
+fn Run(p i32*) i32
+{
+	return *p;
+}

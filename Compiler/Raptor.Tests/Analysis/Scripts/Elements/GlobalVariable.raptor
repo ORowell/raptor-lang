@@ -1,0 +1,3 @@
+module ElemGlobalVariable;
+
+counter i32 = 5;

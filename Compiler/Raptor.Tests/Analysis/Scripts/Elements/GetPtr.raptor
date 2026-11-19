@@ -1,0 +1,7 @@
+module ElemGetPtr;
+
+fn Run()
+{
+	x i32 = 5;
+	p i32* = &x;
+}

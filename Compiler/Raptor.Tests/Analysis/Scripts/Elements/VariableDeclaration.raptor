@@ -1,0 +1,6 @@
+module ElemVariableDeclaration;
+
+fn Run()
+{
+	declared i32 = 1;
+}

@@ -1,0 +1,6 @@
+module ElemReturn;
+
+fn Run() i32
+{
+	return 7;
+}
