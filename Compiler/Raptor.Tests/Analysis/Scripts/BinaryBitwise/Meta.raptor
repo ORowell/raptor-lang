@@ -16,7 +16,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Return(e):
             DumpMaybe(f, e.value, indent);
         case .BinaryBitwise(e):
-            LineInt(f, indent, "BinaryBitwise", e.op as i32);
+            Header(f, indent, "BinaryBitwise", expr);
+            FieldInt(f, indent + 1, "op", e.op as i32);
             Dump(f, e.lhs, indent + 1);
             Dump(f, e.rhs, indent + 1);
         case .Variable(e):

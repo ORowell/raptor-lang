@@ -16,7 +16,7 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Return(e):
             DumpMaybe(f, e.value, indent);
         case .Switch(e):
-            Line(f, indent, "Switch");
+            Header(f, indent, "Switch", expr);
             Dump(f, e.switchOn, indent + 1);
             cases TypedSwitchBlock*[] = e.cases;
             for (i in 0..len(&cases))

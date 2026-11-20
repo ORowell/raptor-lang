@@ -12,8 +12,10 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
     switch(*expr.expr)
     {
         case .GlobalVariable(e):
-            LineStr(f, indent, "GlobalVariable", e.name);
-            LineType(f, indent + 1, "Type", e.type);
+            Header(f, indent, "GlobalVariable", expr);
+            FieldStr(f, indent + 1, "name", e.name);
+            FieldType(f, indent + 1, "type", e.type);
+            FieldInt(f, indent + 1, "accessModifier", e.accessModifier as i32);
         default: {}
     }
 }

@@ -17,7 +17,7 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .MetaFunctionName(e):
-            Line(f, indent, "MetaFunctionName");
+            Header(f, indent, "MetaFunctionName", expr);
         default: {}
     }
 }

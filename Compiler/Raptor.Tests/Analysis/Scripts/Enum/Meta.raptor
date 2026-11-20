@@ -12,7 +12,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
     switch(*expr.expr)
     {
         case .Enum(e):
-            LineType(f, indent, "Enum", e.type);
+            Header(f, indent, "Enum", expr);
+            FieldType(f, indent + 1, "type", e.type);
         default: {}
     }
 }

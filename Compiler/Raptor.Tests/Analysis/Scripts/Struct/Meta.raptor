@@ -12,7 +12,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
     switch(*expr.expr)
     {
         case .Struct(e):
-            LineType(f, indent, "Struct", e.type);
+            Header(f, indent, "Struct", expr);
+            FieldType(f, indent + 1, "type", e.type);
         default: {}
     }
 }

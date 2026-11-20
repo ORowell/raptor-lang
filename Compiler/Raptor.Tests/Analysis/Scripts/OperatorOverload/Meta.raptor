@@ -16,7 +16,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Return(e):
             DumpMaybe(f, e.value, indent);
         case .OperatorOverload(e):
-            LineInt(f, indent, "OperatorOverload", e.op as i32);
+            Header(f, indent, "OperatorOverload", expr);
+            FieldInt(f, indent + 1, "op", e.op as i32);
             Dump(f, e.call, indent + 1);
         case .Call(e):
             Line(f, indent, "Call");

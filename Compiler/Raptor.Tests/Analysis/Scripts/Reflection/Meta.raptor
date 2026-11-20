@@ -17,7 +17,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .Reflection(e):
-            LineType(f, indent, "Reflection", e.type);
+            Header(f, indent, "Reflection", expr);
+            FieldType(f, indent + 1, "type", e.type);
         default: {}
     }
 }

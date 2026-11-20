@@ -16,7 +16,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Return(e):
             DumpMaybe(f, e.value, indent);
         case .Cast(e):
-            LineType(f, indent, "Cast", e.toCastTo);
+            Header(f, indent, "Cast", expr);
+            FieldType(f, indent + 1, "toCastTo", e.toCastTo);
             Dump(f, e.toCast, indent + 1);
         case .Variable(e):
             LineStr(f, indent, "Variable", e.name);

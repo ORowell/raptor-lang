@@ -17,13 +17,9 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .StructInit(e):
-            LineType(f, indent, "StructInit", e.type);
-            fieldInits TypedFieldInit[] = e.fieldInits;
-            for (i in 0..len(&fieldInits))
-            {
-                LineStr(f, indent + 1, "Field", fieldInits[i].name);
-                Dump(f, fieldInits[i].value, indent + 2);
-            }
+            Header(f, indent, "StructInit", expr);
+            FieldType(f, indent + 1, "type", e.type);
+            DumpFieldInits(f, e.fieldInits, indent + 1);
         case .Integer(e):
             LineInt(f, indent, "Integer", e.value);
         default: {}

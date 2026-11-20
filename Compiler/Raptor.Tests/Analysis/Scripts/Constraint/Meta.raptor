@@ -12,11 +12,28 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
     switch(*expr.expr)
     {
         case .Constraint(e):
-            LineStr(f, indent, "Constraint", e.name);
+            Header(f, indent, "Constraint", expr);
+            FieldStr(f, indent + 1, "name", e.name);
+            FieldInt(f, indent + 1, "accessModifier", e.accessModifier as i32);
+
+            genericArgDescriptions string[] = e.genericArgDescriptions;
+            for (i in 0..len(&genericArgDescriptions))
+            {
+                FieldStr(f, indent + 1, "genericArgDescription", genericArgDescriptions[i]);
+            }
+
             constraintFunctions TypedConstraintFunction[] = e.functions;
             for (i in 0..len(&constraintFunctions))
             {
-                LineStr(f, indent + 1, "Function", constraintFunctions[i].name);
+                FieldStr(f, indent + 1, "function", constraintFunctions[i].name);
+                FieldType(f, indent + 2, "returnType", constraintFunctions[i].returnType);
+
+                constraintArgs TypedFunctionArgument[] = constraintFunctions[i].args;
+                for (j in 0..len(&constraintArgs))
+                {
+                    FieldStr(f, indent + 2, "arg", constraintArgs[j].name);
+                    FieldType(f, indent + 3, "type", constraintArgs[j].type);
+                }
             }
         default: {}
     }

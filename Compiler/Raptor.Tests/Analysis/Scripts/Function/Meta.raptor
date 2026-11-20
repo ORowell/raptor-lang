@@ -12,14 +12,14 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
     switch(*expr.expr)
     {
         case .Function(e):
-            LineStr(f, indent, "Function", e.function.name);
-            funcArgs TypedFunctionArgument[] = e.function.args;
-            for (i in 0..len(&funcArgs))
-            {
-                LineStr(f, indent + 1, "Arg", funcArgs[i].name);
-                LineType(f, indent + 2, "Type", funcArgs[i].type);
-            }
-            LineType(f, indent + 1, "ReturnType", e.function.returnType);
+            Header(f, indent, "Function", expr);
+            DumpFunction(f, e.function, indent + 1);
+            DumpMaybeAll(f, e.body, indent + 1);
+        case .Return(e):
+            Line(f, indent, "Return");
+            DumpMaybe(f, e.value, indent + 1);
+        case .Variable(e):
+            LineStr(f, indent, "Variable", e.name);
         default: {}
     }
 }

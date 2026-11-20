@@ -16,7 +16,7 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Return(e):
             DumpMaybe(f, e.value, indent);
         case .Negation(e):
-            Line(f, indent, "Negation");
+            Header(f, indent, "Negation", expr);
             Dump(f, e.expr, indent + 1);
         case .Variable(e):
             LineStr(f, indent, "Variable", e.name);

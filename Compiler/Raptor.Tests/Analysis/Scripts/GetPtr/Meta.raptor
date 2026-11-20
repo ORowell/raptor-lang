@@ -17,7 +17,7 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .GetPtr(e):
-            Line(f, indent, "GetPtr");
+            Header(f, indent, "GetPtr", expr);
             Dump(f, e.expr, indent + 1);
         case .Variable(e):
             LineStr(f, indent, "Variable", e.name);

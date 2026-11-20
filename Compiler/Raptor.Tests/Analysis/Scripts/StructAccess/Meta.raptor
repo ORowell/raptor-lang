@@ -16,7 +16,9 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Return(e):
             DumpMaybe(f, e.value, indent);
         case .StructAccess(e):
-            LineStr(f, indent, "StructAccess", e.fieldName);
+            Header(f, indent, "StructAccess", expr);
+            FieldStr(f, indent + 1, "fieldName", e.fieldName);
+            FieldType(f, indent + 1, "toAccessType", e.toAccessType);
             Dump(f, e.toAccess, indent + 1);
         case .Variable(e):
             LineStr(f, indent, "Variable", e.name);

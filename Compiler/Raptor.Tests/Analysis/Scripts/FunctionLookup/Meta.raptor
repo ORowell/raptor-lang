@@ -17,7 +17,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .FunctionLookup(e):
-            LineStr(f, indent, "FunctionLookup", e.func.name);
+            Header(f, indent, "FunctionLookup", expr);
+            DumpFunction(f, e.func, indent + 1);
         default: {}
     }
 }

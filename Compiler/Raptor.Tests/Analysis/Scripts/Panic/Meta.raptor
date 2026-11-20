@@ -14,7 +14,7 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Function(e):
             DumpMaybeAll(f, e.body, indent);
         case .Panic(e):
-            Line(f, indent, "Panic");
+            Header(f, indent, "Panic", expr);
             Dump(f, e.message, indent + 1);
         case .String(e):
             LineStr(f, indent, "String", e.value);

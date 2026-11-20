@@ -18,7 +18,7 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Return(e):
             DumpMaybe(f, e.value, indent);
         case .If(e):
-            Line(f, indent, "If");
+            Header(f, indent, "If", expr);
             Dump(f, e.cond, indent + 1);
             Dump(f, e.ifBody, indent + 1);
             switch(e.elseBody)

@@ -14,7 +14,7 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Function(e):
             DumpMaybeAll(f, e.body, indent);
         case .Store(e):
-            Line(f, indent, "Store");
+            Header(f, indent, "Store", expr);
             Dump(f, e.lhs, indent + 1);
             Dump(f, e.rhs, indent + 1);
         case .VariableDeclaration(e):

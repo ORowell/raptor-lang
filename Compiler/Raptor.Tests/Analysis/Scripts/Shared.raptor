@@ -89,6 +89,75 @@ fn LineType(f i8*, indent i32, kind string, type Type*)
     fprintf(f, CStr("%s [%s]\n"), CStr(kind), CStr(type.fullName));
 }
 
+fn FieldStr(f i8*, indent i32, name string, value string)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s: %s\n"), CStr(name), CStr(value));
+}
+
+fn FieldInt(f i8*, indent i32, name string, value i32)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s: %d\n"), CStr(name), value);
+}
+
+fn FieldBool(f i8*, indent i32, name string, value bool)
+{
+    if (value)
+    {
+        FieldStr(f, indent, name, "true");
+    }
+    else
+    {
+        FieldStr(f, indent, name, "false");
+    }
+}
+
+fn FieldType(f i8*, indent i32, name string, type Type*)
+{
+    FieldStr(f, indent, name, type.fullName);
+}
+
+// Prints the element's kind followed by the fields every TypedExpression carries.
+fn Header(f i8*, indent i32, kind string, expr TypedExpression*)
+{
+    loc CodeLocation = expr.location;
+
+    Line(f, indent, kind);
+    FieldType(f, indent + 1, "exprType", expr.type);
+    FieldInt(f, indent + 1, "line", loc.line);
+}
+
+fn DumpFunction(f i8*, func TypedFunction*, indent i32)
+{
+    loc CodeLocation = func.location;
+
+    FieldStr(f, indent, "name", func.name);
+    FieldStr(f, indent, "moduleName", func.moduleName);
+    FieldType(f, indent, "returnType", func.returnType);
+    FieldInt(f, indent, "accessModifier", func.accessModifier as i32);
+    FieldInt(f, indent, "externSource", func.externSource as i32);
+    FieldBool(f, indent, "isUnsafe", func.isUnsafe);
+    FieldStr(f, indent, "sourcePackage", func.sourcePackage);
+    FieldInt(f, indent, "line", loc.line);
+
+    funcArgs TypedFunctionArgument[] = func.args;
+    for (i in 0..len(&funcArgs))
+    {
+        FieldStr(f, indent, "arg", funcArgs[i].name);
+        FieldType(f, indent + 1, "type", funcArgs[i].type);
+    }
+}
+
+fn DumpFieldInits(f i8*, fieldInits TypedFieldInit[], indent i32)
+{
+    for (i in 0..len(&fieldInits))
+    {
+        FieldStr(f, indent, "field", fieldInits[i].name);
+        Dump(f, fieldInits[i].value, indent + 1);
+    }
+}
+
 fn DumpAll(f i8*, exprs TypedExpression*[], indent i32)
 {
     for (i in 0..len(&exprs))
@@ -119,6 +188,19 @@ fn DumpCall(f i8*, call TypedCallExpr*, indent i32)
             Dump(f, funcPtr, indent + 2);
     }
     DumpAll(f, call.args, indent + 1);
+}
+
+fn DumpProvider(f i8*, call TypedCallExpr*, indent i32)
+{
+    switch(call.provider)
+    {
+        case .Function(func):
+            Line(f, indent, "provider: Function");
+            DumpFunction(f, func, indent + 1);
+        case .FunctionPtr(funcPtr):
+            Line(f, indent, "provider: FunctionPtr");
+            Dump(f, funcPtr, indent + 1);
+    }
 }
 
 fn DumpMaybeAll(f i8*, maybe Maybe!<TypedExpression*[]>, indent i32)

@@ -16,7 +16,7 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .While(e):
             DumpAll(f, e.body, indent);
         case .Continue(e):
-            Line(f, indent, "Continue");
+            Header(f, indent, "Continue", expr);
         default: {}
     }
 }

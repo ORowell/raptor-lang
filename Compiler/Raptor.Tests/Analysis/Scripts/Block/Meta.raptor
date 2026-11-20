@@ -19,7 +19,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .Block(e):
-            Line(f, indent, "Block");
+            Header(f, indent, "Block", expr);
+            FieldBool(f, indent + 1, "isNewScope", e.isNewScope);
             DumpAll(f, e.body, indent + 1);
         case .Integer(e):
             LineInt(f, indent, "Integer", e.value);

@@ -17,7 +17,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .Integer(e):
-            LineInt(f, indent, "Integer", e.value);
+            Header(f, indent, "Integer", expr);
+            FieldInt(f, indent + 1, "value", e.value);
         default: {}
     }
 }

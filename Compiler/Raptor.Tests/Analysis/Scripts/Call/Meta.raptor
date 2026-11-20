@@ -14,7 +14,9 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Function(e):
             DumpMaybeAll(f, e.body, indent);
         case .Call(e):
-            DumpCall(f, e, indent);
+            Header(f, indent, "Call", expr);
+            DumpProvider(f, e, indent + 1);
+            DumpAll(f, e.args, indent + 1);
         case .Integer(e):
             LineInt(f, indent, "Integer", e.value);
         default: {}

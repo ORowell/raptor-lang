@@ -17,7 +17,9 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .ArrayDirectInit(e):
-            Line(f, indent, "ArrayDirectInit");
+            Header(f, indent, "ArrayDirectInit", expr);
+            FieldType(f, indent + 1, "elementsType", e.elementsType);
+            FieldType(f, indent + 1, "arrType", e.arrType);
             DumpAll(f, e.elements, indent + 1);
         case .Integer(e):
             LineInt(f, indent, "Integer", e.value);

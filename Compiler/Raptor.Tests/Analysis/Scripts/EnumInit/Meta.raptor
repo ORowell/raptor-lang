@@ -17,13 +17,10 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .EnumInit(e):
-            LineStr(f, indent, "EnumInit", e.variantName);
-            fieldInits TypedFieldInit[] = e.fieldInits;
-            for (i in 0..len(&fieldInits))
-            {
-                LineStr(f, indent + 1, "Field", fieldInits[i].name);
-                Dump(f, fieldInits[i].value, indent + 2);
-            }
+            Header(f, indent, "EnumInit", expr);
+            FieldType(f, indent + 1, "type", e.type);
+            FieldStr(f, indent + 1, "variantName", e.variantName);
+            DumpFieldInits(f, e.fieldInits, indent + 1);
         case .Integer(e):
             LineInt(f, indent, "Integer", e.value);
         default: {}

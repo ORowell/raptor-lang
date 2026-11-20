@@ -19,7 +19,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .Default(e):
-            LineType(f, indent, "Default", e.type);
+            Header(f, indent, "Default", expr);
+            FieldType(f, indent + 1, "type", e.type);
         case .Block(e):
             DumpAll(f, e.body, indent);
         default: {}

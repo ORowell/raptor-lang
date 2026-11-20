@@ -14,7 +14,7 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Function(e):
             DumpMaybeAll(f, e.body, indent);
         case .None(e):
-            Line(f, indent, "None");
+            Header(f, indent, "None", expr);
         default: {}
     }
 }

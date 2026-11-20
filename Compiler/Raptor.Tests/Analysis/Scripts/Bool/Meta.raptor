@@ -17,14 +17,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .Bool(e):
-            if (e.value)
-            {
-                LineStr(f, indent, "Bool", "true");
-            }
-            else
-            {
-                LineStr(f, indent, "Bool", "false");
-            }
+            Header(f, indent, "Bool", expr);
+            FieldBool(f, indent + 1, "value", e.value);
         default: {}
     }
 }

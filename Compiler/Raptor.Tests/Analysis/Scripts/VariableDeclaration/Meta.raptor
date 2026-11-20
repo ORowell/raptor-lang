@@ -17,7 +17,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .VariableDeclaration(e):
-            LineStr(f, indent, "VariableDeclaration", e.name);
+            Header(f, indent, "VariableDeclaration", expr);
+            FieldStr(f, indent + 1, "name", e.name);
         default: {}
     }
 }

@@ -17,7 +17,9 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.lhs, indent);
             Dump(f, e.rhs, indent);
         case .Slice(e):
-            Line(f, indent, "Slice");
+            Header(f, indent, "Slice", expr);
+            FieldType(f, indent + 1, "sliceType", e.sliceType);
+            FieldType(f, indent + 1, "arrType", e.arrType);
             Dump(f, e.arr, indent + 1);
             switch(e.start)
             {

@@ -16,7 +16,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
         case .Return(e):
             DumpMaybe(f, e.value, indent);
         case .Variable(e):
-            LineStr(f, indent, "Variable", e.name);
+            Header(f, indent, "Variable", expr);
+            FieldStr(f, indent + 1, "name", e.name);
         default: {}
     }
 }
