@@ -1,0 +1,6 @@
+module AnalysisTarget;
+
+fn Run(a i32) i64
+{
+	return a as i64;
+}

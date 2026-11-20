@@ -1,0 +1,28 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/ArrayDirectInit/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            DumpMaybeAll(f, e.body, indent);
+        case .Store(e):
+            Dump(f, e.lhs, indent);
+            Dump(f, e.rhs, indent);
+        case .ArrayDirectInit(e):
+            Header(f, indent, "ArrayDirectInit", expr);
+            FieldType(f, indent + 1, "elementsType", e.elementsType);
+            FieldType(f, indent + 1, "arrType", e.arrType);
+            DumpAll(f, e.elements, indent + 1);
+        case .Integer(e):
+            LineInt(f, indent, "Integer", e.value);
+        default: {}
+    }
+}

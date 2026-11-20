@@ -1,0 +1,9 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	for (i in 0..3)
+	{
+		break;
+	}
+}

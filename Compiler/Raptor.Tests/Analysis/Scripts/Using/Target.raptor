@@ -1,0 +1,25 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	using NewContext()
+	{
+		Inner();
+	}
+}
+
+fn NewContext() Context
+{
+	return Context
+	{
+		applicationName: context.applicationName,
+		applicationVersion: context.applicationVersion,
+		panicHandler: context.panicHandler,
+		globalAllocator: context.globalAllocator,
+		tempAllocator: context.tempAllocator
+	};
+}
+
+fn Inner()
+{
+}

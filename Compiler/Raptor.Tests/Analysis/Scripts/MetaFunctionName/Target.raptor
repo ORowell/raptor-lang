@@ -1,0 +1,6 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	name string = #function;
+}

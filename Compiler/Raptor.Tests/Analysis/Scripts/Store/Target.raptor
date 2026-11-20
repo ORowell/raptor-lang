@@ -1,0 +1,7 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	x var mut = 1;
+	x = 2;
+}

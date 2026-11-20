@@ -1,0 +1,12 @@
+module AnalysisTarget;
+
+struct Vec2
+{
+	x i32;
+	y i32;
+}
+
+fn Run()
+{
+	v Vec2 = Vec2 { x: 5, y: 10 };
+}

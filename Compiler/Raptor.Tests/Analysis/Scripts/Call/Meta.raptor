@@ -1,0 +1,24 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Call/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            DumpMaybeAll(f, e.body, indent);
+        case .Call(e):
+            Header(f, indent, "Call", expr);
+            DumpProvider(f, e, indent + 1);
+            DumpAll(f, e.args, indent + 1);
+        case .Integer(e):
+            LineInt(f, indent, "Integer", e.value);
+        default: {}
+    }
+}

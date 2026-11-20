@@ -1,0 +1,6 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	declared i32 = 1;
+}

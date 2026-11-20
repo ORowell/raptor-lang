@@ -1,0 +1,25 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Function/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            Header(f, indent, "Function", expr);
+            DumpFunction(f, e.function, indent + 1);
+            DumpMaybeAll(f, e.body, indent + 1);
+        case .Return(e):
+            Line(f, indent, "Return");
+            DumpMaybe(f, e.value, indent + 1);
+        case .Variable(e):
+            LineStr(f, indent, "Variable", e.name);
+        default: {}
+    }
+}

@@ -1,0 +1,12 @@
+module AnalysisTarget;
+
+fn Run(x i32) i32
+{
+	switch (x)
+	{
+		case 1:
+			return 10;
+		default:
+			return 20;
+	}
+}

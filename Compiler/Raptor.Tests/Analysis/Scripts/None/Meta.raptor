@@ -1,0 +1,20 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/None/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            DumpMaybeAll(f, e.body, indent);
+        case .None(e):
+            Header(f, indent, "None", expr);
+        default: {}
+    }
+}

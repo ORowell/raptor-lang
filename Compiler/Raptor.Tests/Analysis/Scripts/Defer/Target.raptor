@@ -1,0 +1,10 @@
+module AnalysisTarget;
+
+fn Run()
+{
+	defer Cleanup();
+}
+
+fn Cleanup()
+{
+}

@@ -1,0 +1,22 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Continue/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            DumpMaybeAll(f, e.body, indent);
+        case .While(e):
+            DumpAll(f, e.body, indent);
+        case .Continue(e):
+            Header(f, indent, "Continue", expr);
+        default: {}
+    }
+}

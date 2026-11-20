@@ -1,0 +1,7 @@
+module AnalysisTarget;
+
+enum Color
+{
+	Red,
+	Green,
+}

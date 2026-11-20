@@ -1,0 +1,27 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/StructAccess/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            DumpMaybeAll(f, e.body, indent);
+        case .Return(e):
+            DumpMaybe(f, e.value, indent);
+        case .StructAccess(e):
+            Header(f, indent, "StructAccess", expr);
+            FieldStr(f, indent + 1, "fieldName", e.fieldName);
+            FieldType(f, indent + 1, "toAccessType", e.toAccessType);
+            Dump(f, e.toAccess, indent + 1);
+        case .Variable(e):
+            LineStr(f, indent, "Variable", e.name);
+        default: {}
+    }
+}

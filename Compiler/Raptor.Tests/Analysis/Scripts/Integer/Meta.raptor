@@ -1,0 +1,24 @@
+module Main;
+
+using Meta;
+
+fn TargetFile() string
+{
+    return Clone("../../../Raptor.Tests/Analysis/Scripts/Integer/Target.raptor");
+}
+
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            DumpMaybeAll(f, e.body, indent);
+        case .Store(e):
+            Dump(f, e.lhs, indent);
+            Dump(f, e.rhs, indent);
+        case .Integer(e):
+            Header(f, indent, "Integer", expr);
+            FieldInt(f, indent + 1, "value", e.value);
+        default: {}
+    }
+}
