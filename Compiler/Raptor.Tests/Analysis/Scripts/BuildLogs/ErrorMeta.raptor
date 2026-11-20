@@ -7,7 +7,7 @@ fn GetProject(flags CompileFlags*) Project*
     files var mut = List!<string>();
     libs var mut = List!<IncludedLibrary>();
 
-    Add!<string>(&files, Clone("../../../Raptor.Tests/Analysis/Scripts/BuildLogs/Target.raptor"));
+    Add!<string>(&files, Clone("Target.raptor"));
 
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
