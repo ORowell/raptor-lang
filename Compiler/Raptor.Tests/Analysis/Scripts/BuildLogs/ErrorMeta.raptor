@@ -1,0 +1,39 @@
+module Main;
+
+using Meta;
+
+fn GetProject(flags CompileFlags*) Project*
+{
+    files var mut = List!<string>();
+    libs var mut = List!<IncludedLibrary>();
+
+    Add!<string>(&files, Clone("../../../Raptor.Tests/Analysis/Scripts/BuildLogs/Target.raptor"));
+
+    additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
+
+    return Make!<Project>(Project
+    {
+        name: Clone("test"),
+        version: ProjectVersion { major: 0, minor: 1, patch: 0, description: Clone("test") },
+        outputType: OutputType::Exe,
+        debugSymbols: false,
+        optimisationLevel: OptimisationLevel::None,
+        externUnsafe: false,
+        files: files,
+        libraries: libs,
+        isMetaProgram: false,
+        additionalCompileFlags: additionalCompileFlags,
+        emitIiToFile: false
+    });
+}
+
+fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
+{
+    Add!<BuildLog>(buildLogs, BuildLog(Clone("Test001"), Clone("Some error"), CodeLocation { file: Clone("NoFile"), line: 12 }, BuildLogLevel::Error));
+}
+
+fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
+{}
+
+fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
+{}

@@ -356,7 +356,7 @@ public class AnalysisTests
     {
         try
         {
-            BuildLog[] logs = TestRunner.Compile([ScriptPath($"Logs/{metaFile}")], isMetaProgram: true);
+            BuildLog[] logs = TestRunner.Compile([ScriptPath($"BuildLogs/{metaFile}")], isMetaProgram: true);
 
             BuildLog[] matching = logs.Where(x => x.Code == "Test001").ToArray();
             Assert.AreEqual(1, matching.Length, $"Expected exactly one Test001 log but found logs: {string.Join(", ", logs.Select(x => x.Code))}");
