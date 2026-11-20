@@ -23,6 +23,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             LineStr(f, indent, "Variable", e.name);
         case .Integer(e):
             LineInt(f, indent, "Integer", e.value);
+        case .Dereference(e):
+            Dump(f, e.expr, indent);
         default: {}
     }
 }

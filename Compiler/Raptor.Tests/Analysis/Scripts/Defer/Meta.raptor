@@ -18,6 +18,8 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Dump(f, e.toRun, indent + 1);
         case .Call(e):
             DumpCall(f, e, indent);
+        case .Block(e):
+            DumpAll(f, e.body, indent);
         default: {}
     }
 }

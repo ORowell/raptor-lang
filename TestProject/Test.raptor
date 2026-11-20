@@ -1,9 +1,6 @@
 module AnalysisTarget;
 
-fn Run()
+fn Run(s i32[]) i32
 {
-	unsafe(Default)
-	{
-		x i32 = default!<i32>();
-	}
+	return s[0];
 }

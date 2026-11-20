@@ -132,7 +132,7 @@ public class AnalysisTests
     {
         TestAnalysis(
             "Function",
-            "Function [Run]\n  Arg [a]\n    Type [i32]\n  Arg [b]\n    Type [bool]\n  ReturnType [i32]\n");
+            "Function [Run]\n  Arg [context]\n    Type [Context*]\n  Arg [a]\n    Type [i32]\n  Arg [b]\n    Type [bool]\n  ReturnType [i32]\n");
     }
 
     [Test]
