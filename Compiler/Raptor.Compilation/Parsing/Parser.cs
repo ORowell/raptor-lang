@@ -530,7 +530,12 @@ public class Parser
         var fieldInits = new FieldInitDescription[0];
         if(state.Token == '{')
         {
-            fieldInits = ParseFieldInits();
+            fieldInits = ParseFieldInits(out IExpr? spread);
+
+            if(spread != null)
+            {
+                buildState.Add(LogRepo.InvalidSpread, "Spread is not allowed in enum initialisers.");
+            }
         }
 
         return new EnumInitExpr(type, variantName, fieldInits, buildState);
@@ -540,29 +545,44 @@ public class Parser
     {
         BuildState buildState = _lexer.GetBuildState();
 
-        var fieldInits = ParseFieldInits();
+        var fieldInits = ParseFieldInits(out IExpr? spread);
 
-        return new StructInitExpr(type, fieldInits.ToArray(), buildState);
+        return new StructInitExpr(type, fieldInits.ToArray(), spread, buildState);
     }
 
-    private FieldInitDescription[] ParseFieldInits()
+    private FieldInitDescription[] ParseFieldInits(out IExpr? spread)
     {
         LexerState state = _lexer.Next();
 
         var fields = new List<FieldInitDescription>();
+        spread = null;
         while (state.Token != Tokens.Eof && state.Token != '}')
         {
-            state = ValidateToken(state, Tokens.Identifier);
-            string fieldName = state.IdentifierStr();
+            if (state.Token == '.')
+            {
+                state = ValidateToken(_lexer.Next(), '.');
+                _lexer.Next();
 
-            state = ValidateToken(_lexer.Next(), ':');
+                if(spread != null)
+                {
+                    _lexer.GetBuildState().Add(LogRepo.InvalidSpread, "Only one spread is allowed per initialiser.");
+                }
 
-            state = _lexer.Next();
+                spread = Parse(out bool _);
+            }
+            else
+            {
+                state = ValidateToken(state, Tokens.Identifier);
+                string fieldName = state.IdentifierStr();
 
-            IExpr expr = Parse(out bool _);
-            state = _lexer.Current();
+                state = ValidateToken(_lexer.Next(), ':');
+                state = _lexer.Next();
 
-            fields.Add(new FieldInitDescription(fieldName, expr));
+                IExpr expr = Parse(out bool _);
+                state = _lexer.Current();
+
+                fields.Add(new FieldInitDescription(fieldName, expr));
+            }
 
             if (state.Token == ',')
             {

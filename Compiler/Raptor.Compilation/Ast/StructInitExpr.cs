@@ -12,6 +12,7 @@ public class StructInitExpr : IExpr
 {
     private readonly TypeDescription _type;
     private readonly FieldInitDescription[] _fields;
+    private readonly IExpr? _spread;
 
     private readonly BuildState _buildState;
 
@@ -20,10 +21,12 @@ public class StructInitExpr : IExpr
     public StructInitExpr(
         TypeDescription type,
         FieldInitDescription[] fields,
+        IExpr? spread,
         BuildState buildState)
     {
         _type = type;
         _fields = fields;
+        _spread = spread;
 
         _buildState = buildState;
 
