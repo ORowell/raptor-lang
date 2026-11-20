@@ -5,6 +5,16 @@ namespace Raptor.Tests.MetaProgram;
 [TestFixture]
 public class MetaProgramTests
 {
+    [TearDown]
+    public void CleanScriptDirectories()
+    {
+        string scriptsDirectory = Path.GetFullPath(Path.Combine("../../../../Raptor.Tests/", "MetaProgram/Scripts"));
+        foreach (string directory in Directory.GetDirectories(scriptsDirectory))
+        {
+            TestRunner.CleanProjectDirectory(directory);
+        }
+    }
+
     [Test]
     public void MetaProgramForExe()
     {
@@ -21,34 +31,37 @@ public class MetaProgramTests
     public void MetaProgramFileSystem()
     {
         const string fileName = "MetaTestFile.something";
+        string filePath = Path.Combine(ProjectDirectory("FileSystem/Meta.raptor"), fileName);
 
         try
         {
-            File.Delete(fileName);
+            File.Delete(filePath);
             TestRunner.TestResult([FullPath("FileSystem/Meta.raptor")], "Done", isMetaProgram: true);
 
-            Assert.IsTrue(File.Exists(fileName), "Meta program did not create the expected file.");
+            Assert.IsTrue(File.Exists(filePath), "Meta program did not create the expected file.");
         }
         finally
         {
-            File.Delete(fileName);
+            File.Delete(filePath);
         }
     }
 
     [Test]
     public void MetaProgramFromLibrary()
     {
+        string libraryDirectory = ProjectDirectory("FromLibrary/LibMeta.raptor");
+
         try
         {
             BuildLog[] libLogs = TestRunner.Compile([FullPath("FromLibrary/LibMeta.raptor")], isMetaProgram: true);
             Assert.IsEmpty(libLogs);
-            TestRunner.PersistLibrary("metaLib");
+            TestRunner.PersistLibrary("metaLib", libraryDirectory);
 
             TestRunner.TestResult([FullPath("FromLibrary/ExeMeta.raptor")], "Value: 42\n", isMetaProgram: true);
         }
         finally
         {
-            TidyUp();
+            TestRunner.CleanProjectDirectory(libraryDirectory);
         }
     }
 
@@ -67,7 +80,7 @@ public class MetaProgramTests
     [Test]
     public void OnSuccessIsCalled()
     {
-        string outputFile = "on_success_test.txt";
+        string outputFile = Path.Combine(ProjectDirectory("OnSuccess/Meta.raptor"), "on_success_test.txt");
         try
         {
             TestRunner.Compile([FullPath("OnSuccess/Meta.raptor")], isMetaProgram: true);
@@ -85,7 +98,7 @@ public class MetaProgramTests
     [Test]
     public void OnFailureIsCalledOnLexError()
     {
-        string outputFile = "on_failure_lex_test.txt";
+        string outputFile = Path.Combine(ProjectDirectory("OnFailureLexError/Meta.raptor"), "on_failure_lex_test.txt");
         try
         {
             TestRunner.Compile([FullPath("OnFailureLexError/Meta.raptor")], isMetaProgram: true);
@@ -106,7 +119,7 @@ public class MetaProgramTests
     [Test]
     public void OnFailureIsCalledOnParseError()
     {
-        string outputFile = "on_failure_parse_test.txt";
+        string outputFile = Path.Combine(ProjectDirectory("OnFailureParseError/Meta.raptor"), "on_failure_parse_test.txt");
         try
         {
             TestRunner.Compile([FullPath("OnFailureParseError/Meta.raptor")], isMetaProgram: true);
@@ -127,7 +140,7 @@ public class MetaProgramTests
     [Test]
     public void OnFailureIsCalledOnModuleError()
     {
-        string outputFile = "on_failure_module_test.txt";
+        string outputFile = Path.Combine(ProjectDirectory("OnFailureModuleError/Meta.raptor"), "on_failure_module_test.txt");
         try
         {
             TestRunner.Compile([FullPath("OnFailureModuleError/Meta.raptor")], isMetaProgram: true);
@@ -148,7 +161,7 @@ public class MetaProgramTests
     [Test]
     public void OnFailureIsCalledOnTypeRegistrationError()
     {
-        string outputFile = "on_failure_type_test.txt";
+        string outputFile = Path.Combine(ProjectDirectory("OnFailureTypeError/Meta.raptor"), "on_failure_type_test.txt");
         try
         {
             TestRunner.Compile([FullPath("OnFailureTypeError/Meta.raptor")], isMetaProgram: true);
@@ -169,7 +182,7 @@ public class MetaProgramTests
     [Test]
     public void OnFailureIsCalledOnDefinitionProcessingError()
     {
-        string outputFile = "on_failure_definition_test.txt";
+        string outputFile = Path.Combine(ProjectDirectory("OnFailureDefinitionError/Meta.raptor"), "on_failure_definition_test.txt");
         try
         {
             TestRunner.Compile([FullPath("OnFailureDefinitionError/Meta.raptor")], isMetaProgram: true);
@@ -190,7 +203,7 @@ public class MetaProgramTests
     [Test]
     public void OnFailureIsCalledOnAnalysisError()
     {
-        string outputFile = "on_failure_analysis_test.txt";
+        string outputFile = Path.Combine(ProjectDirectory("OnFailureAnalysisError/Meta.raptor"), "on_failure_analysis_test.txt");
         try
         {
             TestRunner.Compile([FullPath("OnFailureAnalysisError/Meta.raptor")], isMetaProgram: true);
@@ -211,7 +224,7 @@ public class MetaProgramTests
     [Test]
     public void OnFailureIsCalledOnEntryPointError()
     {
-        string outputFile = "on_failure_entrypoint_test.txt";
+        string outputFile = Path.Combine(ProjectDirectory("OnFailureEntryPointError/Meta.raptor"), "on_failure_entrypoint_test.txt");
         try
         {
             TestRunner.Compile([FullPath("OnFailureEntryPointError/Meta.raptor")], isMetaProgram: true);
@@ -264,16 +277,13 @@ public class MetaProgramTests
         TestRunner.TestResult([FullPath("CompileFlagI32/Meta.raptor")], "5\n0\n", isMetaProgram: true);
     }
 
+    private static string ProjectDirectory(string relativePath)
+    {
+        return TestRunner.GetProjectDirectory(FullPath(relativePath));
+    }
+
     private static string FullPath(string relativePath)
     {
         return Path.Combine("MetaProgram/Scripts", relativePath);
-    }
-
-    private static void TidyUp()
-    {
-        File.Delete("metaLib.lib");
-        File.Delete("metaLib.raptormanifest");
-        File.Delete("metaLib.obj");
-        File.Delete("metaLib.pdb");
     }
 }

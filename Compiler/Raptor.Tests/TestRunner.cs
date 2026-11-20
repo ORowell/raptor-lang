@@ -18,6 +18,11 @@ public static class TestRunner
     {
         string exeName = "test.exe";
 
+        // Meta programs compile the final project in the directory of the meta program, then restore the working directory
+        string projectDirectory = isMetaProgram
+            ? GetProjectDirectory(files[0])
+            : Environment.CurrentDirectory;
+
         try
         {
             BuildLog[] buildLogs = Compile(
@@ -36,7 +41,7 @@ public static class TestRunner
                 $"Test failed with {errors.Count()} errors: {string.Join('\n', buildLogs.Select(x => $"{x.Code} - {x.Description}"))}");
 
             string expected = result.Replace("\r\n", "\n");
-            string actual = Run("test.exe", arguments ?? string.Empty);
+            string actual = Run(Path.Combine(projectDirectory, "bin", exeName), arguments ?? string.Empty);
 
             Assert.AreEqual(expected, actual);
             return buildLogs;
@@ -48,6 +53,11 @@ public static class TestRunner
         finally
         {
             File.Delete(exeName);
+
+            if (isMetaProgram)
+            {
+                CleanProjectDirectory(projectDirectory, deleteGeneratedFiles: false);
+            }
         }
     }
 
@@ -119,12 +129,55 @@ public static class TestRunner
         return logger.BuildLogs.ToArray();
     }
 
-    public static void PersistLibrary(string name = "testLib")
+    public static void PersistLibrary(string name = "testLib", string? projectDirectory = null)
     {
-        File.Delete($"{name}.lib");
-        File.Delete($"{name}.raptormanifest");
-        File.Copy($"bin/{name}.lib", $"{name}.lib");
-        File.Copy($"bin/{name}.raptormanifest", $"{name}.raptormanifest");
+        projectDirectory ??= Environment.CurrentDirectory;
+
+        string libPath = Path.Combine(projectDirectory, $"{name}.lib");
+        string manifestPath = Path.Combine(projectDirectory, $"{name}.raptormanifest");
+
+        File.Delete(libPath);
+        File.Delete(manifestPath);
+        File.Copy(Path.Combine(projectDirectory, "bin", $"{name}.lib"), libPath);
+        File.Copy(Path.Combine(projectDirectory, "bin", $"{name}.raptormanifest"), manifestPath);
+    }
+
+    public static string GetProjectDirectory(string metaProgramFile)
+    {
+        return Path.GetDirectoryName(Path.GetFullPath(GetTestFile(metaProgramFile)))
+            ?? throw new InvalidOperationException($"Could not get directory of '{metaProgramFile}'.");
+    }
+
+    public static void CleanProjectDirectory(string directory, bool deleteGeneratedFiles = true)
+    {
+        if (!Directory.Exists(directory))
+        {
+            return;
+        }
+
+        foreach (string subDirectory in new[] { "bin", "obj" })
+        {
+            string path = Path.Combine(directory, subDirectory);
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, true);
+            }
+        }
+
+        File.Delete(Path.Combine(directory, "meta.ii"));
+
+        if (!deleteGeneratedFiles)
+        {
+            return;
+        }
+
+        foreach (string file in Directory.GetFiles(directory))
+        {
+            if (!file.EndsWith(".raptor", StringComparison.OrdinalIgnoreCase))
+            {
+                File.Delete(file);
+            }
+        }
     }
 
     private static string GetTestFile(string partialPath)
@@ -132,7 +185,7 @@ public static class TestRunner
         return Path.Combine("../../../../Raptor.Tests/", partialPath);
     }
 
-    private static string Run(string exeName, string arguments)
+    private static string Run(string exePath, string arguments)
     {
         var p = new Process
         {
@@ -141,7 +194,7 @@ public static class TestRunner
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
-                FileName = $"bin\\{exeName}",
+                FileName = exePath,
                 Arguments = arguments,
             }
         };
@@ -149,7 +202,7 @@ public static class TestRunner
         string output = p.StandardOutput.ReadToEnd();
         p.WaitForExit();
 
-        File.Delete($"bin\\{exeName}");
+        File.Delete(exePath);
 
         return output.Replace("\r\n", "\n");
     }
