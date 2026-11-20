@@ -1348,14 +1348,6 @@ public class Parser
                     continue;
                 }
 
-                if (switchCase.SwitchCaseType == SwitchCaseType.Enum)
-                {
-                    foreach (string extractName in switchCase.Extracts())
-                    {
-                        // The type here is just a placeholder
-                    }
-                }
-
                 var expressions = new List<IExpr>();
                 while (true)
                 {
@@ -1388,14 +1380,14 @@ public class Parser
                     initBuildState.Add(LogRepo.DuplicateSwitchCases, "Multiple cases found for the same label.");
                 }
 
-                if (switchCase.SwitchCaseType == SwitchCaseType.Enum && switchCase.Extracts().Length > 0 && currentFallThroughs.Count > 0)
+                if (switchCase is EnumCase enumCase && enumCase.Extracts.Length > 0 && currentFallThroughs.Count > 0)
                 {
                     initBuildState.Add(LogRepo.InvalidFallThrough, "Can not extract fields and fall through.");
                 }
 
                 foreach (SwitchCase fallThrough in currentFallThroughs)
                 {
-                    if (fallThrough.SwitchCaseType == SwitchCaseType.Enum && fallThrough.Extracts().Length > 0)
+                    if (fallThrough is EnumCase fallThroughEnumCase && fallThroughEnumCase.Extracts.Length > 0)
                     {
                         initBuildState.Add(LogRepo.InvalidFallThrough, "Can not extract fields and fall through.");
                     }
@@ -1479,7 +1471,7 @@ public class Parser
             {
                 initBuildState.Add(LogRepo.InvalidCaseLabel, "Case label must be an integer or enum value.");
             }
-            switchCase = SwitchCase.Int(parsedValue);
+            switchCase = new IntCase(parsedValue);
         }
         else if (state.Token == '.')
         {
@@ -1488,12 +1480,12 @@ public class Parser
 
             string[] extracts = ParseEnumSwitchExtracts(ref state);
 
-            switchCase = SwitchCase.Enum(enumLabel, extracts);
+            switchCase = new EnumCase(enumLabel, extracts);
         }
         else
         {
             _lexer.GetBuildState().Add(LogRepo.InvalidCaseLabel, "Expected case label to either be an integer or enum value beginning with '.'");
-            switchCase = SwitchCase.Int(0);
+            switchCase = new IntCase(0);
         }
 
         return switchCase;

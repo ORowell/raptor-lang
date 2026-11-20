@@ -68,22 +68,22 @@ public class SwitchExpr : IExpr
 
         foreach (KeyValuePair<SwitchCase, SwitchBlock> pair in _sections)
         {
-            if (pair.Key.SwitchCaseType != switchType)
+            if ((pair.Key is not EnumCase && switchType == SwitchCaseType.Enum) || (pair.Key is not IntCase && switchType == SwitchCaseType.Int))
             {
                 _buildState.Add(LogRepo.InvalidCaseLabel, "Case label for switch is of the wrong type.");
                 continue;
             }
 
-            if (pair.Key.SwitchCaseType == SwitchCaseType.Enum)
+            if (pair.Key is EnumCase enumCase)
             {
                 if (switchOnStruct == null)
                 {
                     throw new CompilerException("Struct was null but it was an enum.");
                 }
 
-                if (!switchOnStruct.EnumItems.ContainsKey(pair.Key.EnumVal()))
+                if (!switchOnStruct.EnumItems.ContainsKey(enumCase.Value))
                 {
-                    _buildState.Add(LogRepo.InvalidCaseLabel, $"{pair.Key.EnumVal()} does not exist on {switchOnStruct.Name}.");
+                    _buildState.Add(LogRepo.InvalidCaseLabel, $"{enumCase.Value} does not exist on {switchOnStruct.Name}.");
                 }
             }
         }
@@ -242,7 +242,7 @@ public class SwitchExpr : IExpr
             return;
         }
 
-        if (switchCase.SwitchCaseType != SwitchCaseType.Enum)
+        if (switchCase is not EnumCase enumCase)
         {
             return;
         }
@@ -252,14 +252,14 @@ public class SwitchExpr : IExpr
             return;
         }
 
-        if (!switchOnStruct.EnumItems.ContainsKey(switchCase.EnumVal()))
+        if (!switchOnStruct.EnumItems.ContainsKey(enumCase.Value))
         {
             return;
         }
 
-        EnumVariant enumType = switchOnStruct.EnumItems[switchCase.EnumVal()];
+        EnumVariant enumType = switchOnStruct.EnumItems[enumCase.Value];
         StructField[] enumTypeFields = enumType.Fields;
-        string[] extracts = switchCase.Extracts();
+        string[] extracts = enumCase.Extracts;
 
         if (extracts.Length != enumTypeFields.Length)
         {

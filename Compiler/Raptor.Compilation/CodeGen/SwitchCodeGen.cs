@@ -169,30 +169,11 @@ public class SwitchCodeGen : ICodeGen
 
             CodeGenContext blockContext = context.CloneForNewScope(_buildState);
 
-            int intVal;
-            if (pair.Key.SwitchCaseType == SwitchCaseType.Enum)
+            int intVal = pair.Key switch
             {
-                if (s == null)
-                {
-                    throw new CompilerException("Enum struct was null.");
-                }
-
-                if (switchOnAddress == null)
-                {
-                    throw new CompilerException("Switch on address was null for an enum.");
-                }
-
-                ExtractFields(
-                    blockContext,
-                    switchOnAddress,
-                    pair.Key,
-                    s);
-                intVal = s.EnumItems[pair.Key.EnumVal()].Value;
-            }
-            else
-            {
-                intVal = pair.Key.IntVal();
-            }
+                EnumCase enumCase => ExtractEnumCase(blockContext, enumCase, s, switchOnAddress),
+                IntCase intCase => intCase.Value,
+            };
 
             pair.Value.CodeGen(blockContext);
 
@@ -213,19 +194,39 @@ public class SwitchCodeGen : ICodeGen
         return blocks;
     }
 
-    private void ExtractFields(
+    private int ExtractEnumCase(
+        CodeGenContext blockContext,
+        EnumCase enumCase,
+        Struct? s,
+        ValueRef? switchOnAddress)
+    {
+        if (s == null)
+        {
+            throw new CompilerException("Enum struct was null.");
+        }
+
+        if (switchOnAddress == null)
+        {
+            throw new CompilerException("Switch on address was null for an enum.");
+        }
+
+        ExtractEnumCaseFields(blockContext, switchOnAddress, enumCase, s);
+        return s.EnumItems[enumCase.Value].Value;
+    }
+
+    private void ExtractEnumCaseFields(
         CodeGenContext context,
         ValueRef address,
-        SwitchCase switchCase,
+        EnumCase enumCase,
         Struct s)
     {
-        if (!switchCase.HasExtracts())
+        if (enumCase.Extracts.Length == 0)
         {
             return;
         }
 
         Struct? variantType = context.ModuleContext.GetStruct(
-            Struct.GetVariantTypeName(s.Name, switchCase.EnumVal()),
+            Struct.GetVariantTypeName(s.Name, enumCase.Value),
             null,
             _buildState,
             context.GenericLookup.SourcePackage);
@@ -239,7 +240,7 @@ public class SwitchCodeGen : ICodeGen
             .StructGep(context.Builder, 1, s.Fields[1].Type)
             .PointerCast(context.Builder, variantType.Type.PointerType(), "dataFieldCast", context.LlvmInfo);
 
-        string[] extracts = switchCase.Extracts();
+        string[] extracts = enumCase.Extracts;
         for (uint i = 0; i < variantType.Fields.Length; i++)
         {
             StructField field = variantType.Fields[i];
@@ -267,20 +268,12 @@ public class SwitchCodeGen : ICodeGen
     {
         foreach (KeyValuePair<SwitchCase, SwitchCase> pair in _fallThroughs)
         {
-            int val;
-            if (pair.Key.SwitchCaseType == SwitchCaseType.Int)
+            int val = pair.Key switch
             {
-                val = pair.Key.IntVal();
-            }
-            else
-            {
-                if (s == null)
-                {
-                    throw new CompilerException("Class was not set for enum while adding cases.");
-                }
-
-                val = s.EnumItems[pair.Key.EnumVal()].Value;
-            }
+                IntCase intCase => intCase.Value,
+                EnumCase enumCase => (s ?? throw new CompilerException("Class was not set for enum while adding cases."))
+                    .EnumItems[enumCase.Value].Value,
+            };
 
             switchExpr.AddCase(ValueRef.ConstI32(val, llvmInfo), blocks[pair.Value]);
         }
@@ -342,14 +335,18 @@ public class SwitchCodeGen : ICodeGen
             TypedExpr.TypedExprKind.Switch);
     }
 
-    private unsafe TypedSwitchCase ToTypedSwitchCase(SwitchCase switchCase, MetaAllocator allocator)
+    private TypedSwitchCase ToTypedSwitchCase(SwitchCase switchCase, MetaAllocator allocator)
     {
-        if (switchCase.SwitchCaseType == SwitchCaseType.Int)
+        return switchCase switch
         {
-            return TypedSwitchCase.Create(TypedSwitchCase.TypedSwitchCaseType.Integer, switchCase.IntVal());
-        }
+            IntCase intCase => TypedSwitchCase.Create(TypedSwitchCase.TypedSwitchCaseType.Integer, intCase.Value),
+            EnumCase enumCase => ToTypedEnumSwitchCase(enumCase, allocator),
+        };
+    }
 
-        string[] extracts = switchCase.Extracts();
+    private static unsafe TypedSwitchCase ToTypedEnumSwitchCase(EnumCase enumCase, MetaAllocator allocator)
+    {
+        string[] extracts = enumCase.Extracts;
         RaptorString* extractsPtr = allocator.Alloc<RaptorString>(extracts.Length);
         for (int j = 0; j < extracts.Length; j++)
         {
@@ -359,7 +356,7 @@ public class SwitchCodeGen : ICodeGen
         TypedSwitchCaseEnumData* dataPtr = allocator.Alloc<TypedSwitchCaseEnumData>();
         *dataPtr = new TypedSwitchCaseEnumData
         {
-            VariantName = new RaptorString(switchCase.EnumVal()),
+            VariantName = new RaptorString(enumCase.Value),
             Extracts = new RaptorSlice<RaptorString> { Ptr = extractsPtr, Length = extracts.Length },
         };
 
