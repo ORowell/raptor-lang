@@ -21,96 +21,109 @@ public static class MetaProgram
         StringRepo stringRepo,
         ModuleRegistry moduleRegistry)
     {
-        Module metaModule = moduleRegistry.Get("Meta", false);
-        AddGetProjectEntryPoint(metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry, out string? file);
-        AddSuccessFailureEntryPoint("OnSuccess", metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
-        AddSuccessFailureEntryPoint("OnFailure", metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
-        AddAnalysisEntryPoint(metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
+        string? currentDirectory = null;
 
-        if (buildState.BuildLogs.Errored() || file == null)
+        try
         {
-            return;
-        }
+            Module metaModule = moduleRegistry.Get("Meta", false);
+            AddGetProjectEntryPoint(metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry, out string? file);
+            AddSuccessFailureEntryPoint("OnSuccess", metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
+            AddSuccessFailureEntryPoint("OnFailure", metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
+            AddAnalysisEntryPoint(metaModule, buildState, llvmInfo, builder, compileOptions, stringRepo, moduleRegistry);
 
-        string? projectDirectory = Path.GetDirectoryName(Path.GetFullPath(file));
-        if (!string.IsNullOrEmpty(projectDirectory) && !string.Equals(Environment.CurrentDirectory, projectDirectory, StringComparison.OrdinalIgnoreCase))
-        {
-            logger.Log($"Setting working directory to '{projectDirectory}'.");
-            Environment.CurrentDirectory = projectDirectory;
-        }
-
-        var libraryFullPathsPtrs = new sbyte*[libraryFullPaths.Length];
-        for(int i = 0; i < libraryFullPathsPtrs.Length; i++)
-        {
-            libraryFullPathsPtrs[i] = libraryFullPaths[i].ToSbytes();
-        }
-
-        builder.Finalise();
-
-        LlvmExecutionEngineRef executionEngine;
-        fixed (sbyte** libraryPaths = libraryFullPathsPtrs)
-        {
-            executionEngine = Llvm.CreateJitForModule(llvmInfo.Module, libraryPaths, libraryFullPaths.Length);
-        }
-
-        Llvm.PrintModuleToFile(llvmInfo.Module, "meta.ii".ToSbytes());
-
-        DateTime start = DateTime.Now;
-        logger.Log("Getting project from meta program...");
-
-        RaptorProject* metaProgramProject = CallGetProject(executionEngine, compileOptions);
-
-        logger.Log($"Project retrieved from meta program in {(long)(DateTime.Now - start).TotalMilliseconds}ms");
-
-        logger.PushProjectLayer(metaProgramProject->Name.ToString());
-
-        IncludedLibrary[] libraries = metaProgramProject->Libraries.ToIncludedLibraryArray();
-        libraries = libraries
-            .Prepend(
-                new IncludedLibrary(
-                    "internals",
-                    ApplicationVersion.Min,
-                    ApplicationVersion.Max,
-                    LibrarySource.Raptor)).
-            ToArray();
-
-        var allFlags = new Dictionary<string, string>
-        {
-            { "outputName", metaProgramProject->Name.ToString() },
-            { "outputType", metaProgramProject->OutputType.ToString() },
-            { "debugSymbols", metaProgramProject->DebugSymbols.ToString().ToLower() },
-            { "noUnsafeExtern", (!metaProgramProject->ExternUnsafe).ToString().ToLower() }
-        };
-
-        (string name, string value)[] additionalFlags = metaProgramProject->AdditionalCompileFlags.ToNameValueArray();
-        foreach ((string name, string value) additionalFlag in additionalFlags)
-        {
-            if(allFlags.ContainsKey(additionalFlag.name))
+            if (buildState.BuildLogs.Errored() || file == null)
             {
-                logger.LogWarning($"Meta program returned duplicate flag '{additionalFlag.name}' with value '{additionalFlag.value}'.");
+                return;
             }
 
-            allFlags.Add(additionalFlag.name, additionalFlag.value);
+            string? projectDirectory = Path.GetDirectoryName(Path.GetFullPath(file));
+            if (!string.IsNullOrEmpty(projectDirectory) && !string.Equals(Environment.CurrentDirectory, projectDirectory, StringComparison.OrdinalIgnoreCase))
+            {
+                currentDirectory = Environment.CurrentDirectory;
+                logger.Log($"Setting working directory to '{projectDirectory}'.");
+                Environment.CurrentDirectory = projectDirectory;
+            }
+
+            var libraryFullPathsPtrs = new sbyte*[libraryFullPaths.Length];
+            for (int i = 0; i < libraryFullPathsPtrs.Length; i++)
+            {
+                libraryFullPathsPtrs[i] = libraryFullPaths[i].ToSbytes();
+            }
+
+            builder.Finalise();
+
+            LlvmExecutionEngineRef executionEngine;
+            fixed (sbyte** libraryPaths = libraryFullPathsPtrs)
+            {
+                executionEngine = Llvm.CreateJitForModule(llvmInfo.Module, libraryPaths, libraryFullPaths.Length);
+            }
+
+            Llvm.PrintModuleToFile(llvmInfo.Module, "meta.ii".ToSbytes());
+
+            DateTime start = DateTime.Now;
+            logger.Log("Getting project from meta program...");
+
+            RaptorProject* metaProgramProject = CallGetProject(executionEngine, compileOptions);
+
+            logger.Log($"Project retrieved from meta program in {(long)(DateTime.Now - start).TotalMilliseconds}ms");
+
+            logger.PushProjectLayer(metaProgramProject->Name.ToString());
+
+            IncludedLibrary[] libraries = metaProgramProject->Libraries.ToIncludedLibraryArray();
+            libraries = libraries
+                .Prepend(
+                    new IncludedLibrary(
+                        "internals",
+                        ApplicationVersion.Min,
+                        ApplicationVersion.Max,
+                        LibrarySource.Raptor)).
+                ToArray();
+
+            var allFlags = new Dictionary<string, string>
+            {
+                { "outputName", metaProgramProject->Name.ToString() },
+                { "outputType", metaProgramProject->OutputType.ToString() },
+                { "debugSymbols", metaProgramProject->DebugSymbols.ToString().ToLower() },
+                { "noUnsafeExtern", (!metaProgramProject->ExternUnsafe).ToString().ToLower() }
+            };
+
+            (string name, string value)[] additionalFlags = metaProgramProject->AdditionalCompileFlags.ToNameValueArray();
+            foreach ((string name, string value) additionalFlag in additionalFlags)
+            {
+                if (allFlags.ContainsKey(additionalFlag.name))
+                {
+                    logger.LogWarning($"Meta program returned duplicate flag '{additionalFlag.name}' with value '{additionalFlag.value}'.");
+                }
+
+                allFlags.Add(additionalFlag.name, additionalFlag.value);
+            }
+
+            Compiler.Compile(
+                new CompileOptions(
+                    metaProgramProject->Files.ToStringArray(),
+                    metaProgramProject->OptimisationLevel,
+                    metaProgramProject->OutputType,
+                    libraries,
+                    metaProgramProject->Name.ToString(),
+                    metaProgramProject->Version.ToApplicationVersion(),
+                    metaProgramProject->DebugSymbols,
+                    metaProgramProject->ExternUnsafe,
+                    metaProgramProject->IsMetaProgram,
+                    allFlags,
+                    metaProgramProject->EmitIiToFile),
+                logger,
+                executionEngine,
+                compileOptions.AllFlags);
+
+            logger.PopProjectLayer();
         }
-
-        Compiler.Compile(
-            new CompileOptions(
-                metaProgramProject->Files.ToStringArray(),
-                metaProgramProject->OptimisationLevel,
-                metaProgramProject->OutputType,
-                libraries,
-                metaProgramProject->Name.ToString(),
-                metaProgramProject->Version.ToApplicationVersion(),
-                metaProgramProject->DebugSymbols,
-                metaProgramProject->ExternUnsafe,
-                metaProgramProject->IsMetaProgram,
-                allFlags,
-                metaProgramProject->EmitIiToFile),
-            logger,
-            executionEngine,
-            compileOptions.AllFlags);
-
-        logger.PopProjectLayer();
+        finally
+        {
+            if (currentDirectory != null)
+            {
+                Environment.CurrentDirectory = currentDirectory;
+            }
+        }
     }
 
     private static unsafe RaptorProject* CallGetProject(LlvmExecutionEngineRef executionEngine, CompileOptions compileOptions)

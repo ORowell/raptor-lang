@@ -2,433 +2,75 @@ module Main;
 
 using Meta;
 
-extern printf(str i8*, ...);
+fn TargetFile() string
+{
+    return Clone("Test.raptor");
+}
 
+fn Dump(f i8*, expr TypedExpression*, indent i32)
+{
+    switch(*expr.expr)
+    {
+        case .Function(e):
+            DumpMaybeAll(f, e.body, indent);
+        case .Unsafe(e):
+            DumpAll(f, e.body, indent);
+        case .Store(e):
+            Dump(f, e.lhs, indent);
+            Dump(f, e.rhs, indent);
+        case .Default(e):
+            LineType(f, indent, "Default", e.type);
+        default: {}
+    }
+}
+
+extern fopen(filename i8*, mode i8*) i8*;
+extern fprintf(stream i8*, format i8*, ...) i32;
+extern fclose(stream i8*) i32;
+extern strcmp(a i8*, b i8*) i32;
+
+// Plumbing shared by every analysis test. Each test's Meta.raptor supplies TargetFile() and Dump(),
+// where Dump prints only the AST element(s) that test is about.
 fn GetProject(flags CompileFlags*) Project*
 {
     files var mut = List!<string>();
     libs var mut = List!<IncludedLibrary>();
 
-    Add!<string>(&files, "Test.raptor");
-    Add!<string>(&files, "Test2.raptor");
-    
-    Add!<IncludedLibrary>(
-        &libs,
-        IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion(), source: LibrarySource::Raptor });
+    Add!<string>(&files, TargetFile());
 
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
 
     return Make!<Project>(Project
     {
-        name: "test",
-        version: ProjectVersion { major: 0, minor: 0, patch: 1, description: "prerelease" },
-        outputType: OutputType::Exe,
-        debugSymbols: true,
+        name: Clone("AnalysisTarget"),
+        version: ProjectVersion { major: 0, minor: 1, patch: 0, description: Clone("test") },
+        outputType: OutputType::Lib,
+        debugSymbols: false,
         optimisationLevel: OptimisationLevel::None,
         externUnsafe: false,
         files: files,
         libraries: libs,
         isMetaProgram: false,
         additionalCompileFlags: additionalCompileFlags,
-        emitIiToFile: true
+        emitIiToFile: false
     });
 }
 
 fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
 {
-    files TypedFileAst*[] = ast.files;
-    printf(CStr("%d files\n"), len(&files));
+    f i8* = fopen(CStr("analysis_output.txt"), CStr("w"));
 
-    PrintAst(ast);
-
-    // Add!<BuildLog>(buildLogs, BuildLog("Test001", "Testing", CodeLocation { file: "NoFile", line: 0 }, BuildLogLevel::Error));
-}
-
-fn PrintIndent(indent i32)
-{
-    for (i in 0..indent)
-    {
-        printf(CStr("  "));
-    }
-}
-
-fn PrintTypeField(name string, type Type*, indent i32)
-{
-    PrintIndent(indent);
-    printf(CStr("%s: %s\n"), CStr(name), CStr(type.fullName));
-}
-
-fn PrintStringField(name string, value string, indent i32)
-{
-    PrintIndent(indent);
-    printf(CStr("%s: %s\n"), CStr(name), CStr(value));
-}
-
-fn PrintIntField(name string, value i32, indent i32)
-{
-    PrintIndent(indent);
-    printf(CStr("%s: %d\n"), CStr(name), value);
-}
-
-fn PrintBoolField(name string, value bool, indent i32)
-{
-    PrintIndent(indent);
-    printf(CStr("%s: "), CStr(name));
-    if (value)
-    {
-        printf(CStr("true\n"));
-    }
-    else
-    {
-        printf(CStr("false\n"));
-    }
-}
-
-fn PrintAst(ast TypedAst*)
-{
     files TypedFileAst*[] = ast.files;
     for (i in 0..len(&files))
     {
         file TypedFileAst* = files[i];
-        
-        printf(CStr("%s\n"), CStr(file.file));
-
-        printf(CStr("module %s\n"), CStr(file.moduleName));
-
-        body TypedExpression*[] = file.ast;
-        for (j in 0..len(&body))
+        if (strcmp(CStr(file.moduleName), CStr("AnalysisTarget")) == 0)
         {
-            PrintExpression(body[j], 1);
+            DumpAll(f, file.ast, 0);
         }
     }
-}
 
-fn PrintExpression(expr TypedExpression*, indent i32)
-{
-    loc CodeLocation = expr.location;
-
-    PrintIndent(indent);
-    printf(CStr("[L%d] "), loc.line);
-
-    switch(*expr.expr)
-    {
-        case .None(e):
-            printf(CStr("None\n"));
-        case .ArrayBulkInit(e):
-            printf(CStr("ArrayBulkInit (length %d)\n"), e.length);
-            PrintTypeField("elementsType", e.elementsType, indent + 1);
-            PrintTypeField("arrType", e.arrType, indent + 1);
-            PrintExpression(e.element, indent + 1);
-        case .ArrayDirectInit(e):
-            printf(CStr("ArrayDirectInit\n"));
-            PrintTypeField("elementsType", e.elementsType, indent + 1);
-            PrintTypeField("arrType", e.arrType, indent + 1);
-            elements TypedExpression*[] = e.elements;
-            for (i in 0..len(&elements))
-            {
-                PrintExpression(elements[i], indent + 1);
-            }
-        case .BinaryBitwise(e):
-            printf(CStr("BinaryBitwise\n"));
-            PrintIntField("op", e.op as i32, indent + 1);
-            PrintExpression(e.lhs, indent + 1);
-            PrintExpression(e.rhs, indent + 1);
-        case .Binary(e):
-            printf(CStr("Binary\n"));
-            PrintIntField("op", e.op as i32, indent + 1);
-            PrintExpression(e.lhs, indent + 1);
-            PrintExpression(e.rhs, indent + 1);
-        case .BitwiseNot(e):
-            printf(CStr("BitwiseNot\n"));
-            PrintExpression(e.expr, indent + 1);
-        case .Block(e):
-            printf(CStr("Block\n"));
-            PrintBoolField("isNewScope", e.isNewScope, indent + 1);
-            blockBody TypedExpression*[] = e.body;
-            for (i in 0..len(&blockBody))
-            {
-                PrintExpression(blockBody[i], indent + 1);
-            }
-        case .Bool(e):
-            PrintBoolField("Bool", e.value, indent);
-        case .Break(e):
-            printf(CStr("Break\n"));
-        case .Call(e):
-            printf(CStr("Call\n"));
-            switch(e.provider)
-            {
-                case .Function(func):
-                    PrintStringField("function", func.name, indent + 1);
-                case .FunctionPtr(funcPtr):
-                    PrintIndent(indent + 1);
-                    printf(CStr("functionPtr:\n"));
-                    PrintExpression(funcPtr, indent + 2);
-            }
-            args TypedExpression*[] = e.args;
-            for (i in 0..len(&args))
-            {
-                PrintExpression(args[i], indent + 1);
-            }
-        case .Cast(e):
-            printf(CStr("Cast\n"));
-            PrintTypeField("toCastTo", e.toCastTo, indent + 1);
-            PrintExpression(e.toCast, indent + 1);
-        case .Continue(e):
-            printf(CStr("Continue\n"));
-        case .Default(e):
-            printf(CStr("Default\n"));
-            PrintTypeField("type", e.type, indent + 1);
-        case .Defer(e):
-            printf(CStr("Defer\n"));
-            PrintExpression(e.toRun, indent + 1);
-        case .Dereference(e):
-            printf(CStr("Dereference\n"));
-            PrintExpression(e.expr, indent + 1);
-        case .Enum(e):
-            printf(CStr("Enum\n"));
-            PrintTypeField("type", e.type, indent + 1);
-        case .EnumInit(e):
-            printf(CStr("EnumInit (%s)\n"), CStr(e.variantName));
-            PrintTypeField("type", e.type, indent + 1);
-            fieldInits TypedFieldInit[] = e.fieldInits;
-            for (i in 0..len(&fieldInits))
-            {
-                PrintIndent(indent + 1);
-                printf(CStr("field: %s\n"), CStr(fieldInits[i].name));
-                PrintExpression(fieldInits[i].value, indent + 2);
-            }
-        case .Float(e):
-            printf(CStr("Float (%f)\n"), e.value);
-        case .For(e):
-            printf(CStr("For\n"));
-            PrintExpression(e.variable, indent + 1);
-            PrintExpression(e.start, indent + 1);
-            PrintExpression(e.end, indent + 1);
-            forBody TypedExpression*[] = e.body;
-            for (i in 0..len(&forBody))
-            {
-                PrintExpression(forBody[i], indent + 1);
-            }
-        case .Function(e):
-            printf(CStr("Function (%s)\n"), CStr(e.function.name));
-            PrintTypeField("returnType", e.function.returnType, indent + 1);
-            PrintIntField("accessModifier", e.function.accessModifier as i32, indent + 1);
-            PrintIntField("externSource", e.function.externSource as i32, indent + 1);
-            PrintBoolField("isUnsafe", e.function.isUnsafe, indent + 1);
-            PrintStringField("sourcePackage", e.function.sourcePackage, indent + 1);
-            funcArgs TypedFunctionArgument[] = e.function.args;
-            for (i in 0..len(&funcArgs))
-            {
-                PrintIndent(indent + 1);
-                printf(CStr("arg: %s\n"), CStr(funcArgs[i].name));
-                PrintTypeField("type", funcArgs[i].type, indent + 2);
-            }
-            switch(e.body)
-            {
-                case .Some(functionBody):
-                    for (i in 0..len(&functionBody))
-                    {
-                        PrintExpression(functionBody[i], indent + 1);
-                    }
-                case .None:
-                    printf(CStr(""));
-            }
-        case .FunctionLookup(e):
-            printf(CStr("FunctionLookup (%s)\n"), CStr(e.func.name));
-            PrintTypeField("returnType", e.func.returnType, indent + 1);
-        case .GetPtr(e):
-            printf(CStr("GetPtr\n"));
-            PrintExpression(e.expr, indent + 1);
-        case .GlobalVariable(e):
-            printf(CStr("GlobalVariable (%s)\n"), CStr(e.name));
-            PrintTypeField("type", e.type, indent + 1);
-            PrintIntField("accessModifier", e.accessModifier as i32, indent + 1);
-        case .If(e):
-            printf(CStr("If\n"));
-            PrintExpression(e.cond, indent + 1);
-            PrintExpression(e.ifBody, indent + 1);
-            switch(e.elseBody)
-            {
-                case .Some(elseBody):
-                    PrintExpression(elseBody, indent + 1);
-                case .None:
-                    printf(CStr(""));
-            }
-        case .Integer(e):
-            printf(CStr("Integer (%d)\n"), e.value);
-        case .Invert(e):
-            printf(CStr("Invert\n"));
-            PrintExpression(e.expr, indent + 1);
-        case .MetaFunctionName(e):
-            printf(CStr("MetaFunctionName\n"));
-        case .Negation(e):
-            printf(CStr("Negation\n"));
-            PrintExpression(e.expr, indent + 1);
-        case .OperatorOverload(e):
-            printf(CStr("OperatorOverload\n"));
-            PrintIntField("op", e.op as i32, indent + 1);
-            PrintExpression(e.call, indent + 1);
-        case .Panic(e):
-            printf(CStr("Panic\n"));
-            PrintExpression(e.message, indent + 1);
-        case .Reflection(e):
-            printf(CStr("Reflection\n"));
-            PrintTypeField("type", e.type, indent + 1);
-        case .Return(e):
-            printf(CStr("Return\n"));
-            switch(e.value)
-            {
-                case .Some(returnValue):
-                    PrintExpression(returnValue, indent + 1);
-                case .None:
-                    printf(CStr(""));
-            }
-        case .SizeOf(e):
-            printf(CStr("SizeOf\n"));
-            PrintTypeField("type", e.type, indent + 1);
-        case .SliceAccess(e):
-            printf(CStr("SliceAccess\n"));
-            PrintExpression(e.toAccess, indent + 1);
-            PrintExpression(e.index, indent + 1);
-        case .Slice(e):
-            printf(CStr("Slice\n"));
-            PrintTypeField("sliceType", e.sliceType, indent + 1);
-            PrintTypeField("arrType", e.arrType, indent + 1);
-            PrintExpression(e.arr, indent + 1);
-            switch(e.start)
-            {
-                case .Some(startExpr):
-                    PrintIndent(indent + 1);
-                    printf(CStr("start:\n"));
-                    PrintExpression(startExpr, indent + 2);
-                case .None:
-                    printf(CStr(""));
-            }
-            switch(e.end)
-            {
-                case .Some(endExpr):
-                    PrintIndent(indent + 1);
-                    printf(CStr("end:\n"));
-                    PrintExpression(endExpr, indent + 2);
-                case .None:
-                    printf(CStr(""));
-            }
-        case .Store(e):
-            printf(CStr("Store\n"));
-            PrintExpression(e.lhs, indent + 1);
-            PrintExpression(e.rhs, indent + 1);
-        case .String(e):
-            printf(CStr("String (%s)\n"), CStr(e.value));
-        case .StructAccess(e):
-            printf(CStr("StructAccess (%s)\n"), CStr(e.fieldName));
-            PrintTypeField("toAccessType", e.toAccessType, indent + 1);
-            PrintExpression(e.toAccess, indent + 1);
-        case .Struct(e):
-            printf(CStr("Struct\n"));
-            PrintTypeField("type", e.type, indent + 1);
-            overloads TypedExpression*[] = e.operatorOverloads;
-            for (i in 0..len(&overloads))
-            {
-                PrintExpression(overloads[i], indent + 1);
-            }
-        case .StructInit(e):
-            printf(CStr("StructInit\n"));
-            PrintTypeField("type", e.type, indent + 1);
-            fieldInits TypedFieldInit[] = e.fieldInits;
-            for (i in 0..len(&fieldInits))
-            {
-                PrintIndent(indent + 1);
-                printf(CStr("field: %s\n"), CStr(fieldInits[i].name));
-                PrintExpression(fieldInits[i].value, indent + 2);
-            }
-        case .Switch(e):
-            printf(CStr("Switch\n"));
-            PrintExpression(e.switchOn, indent + 1);
-            cases TypedSwitchBlock*[] = e.cases;
-            for (i in 0..len(&cases))
-            {
-                currentCase TypedSwitchBlock* = cases[i];
-                caseBlock TypedExpression*[] = currentCase.block;
-
-                switch(currentCase.switchCase)
-                {
-                    case .Integer(val):
-                        PrintIndent(indent + 1);
-                        printf(CStr("Integer (%d)\n"), val);
-                    case .Enum(data):
-                        PrintIndent(indent + 1);
-                        printf(CStr("Enum (%s)\n"), CStr(data.variantName));
-                        extracts string[] = data.extracts;
-                        for (k in 0..len(&extracts))
-                        {
-                            PrintIndent(indent + 2);
-                            printf(CStr("extract: %s\n"), CStr(extracts[k]));
-                        }
-                }
-
-                for (j in 0..len(&caseBlock))
-                {
-                    PrintExpression(caseBlock[j], indent + 2);
-                }
-            }
-            switch(e.defaultBlock)
-            {
-                case .Some(defaultBody):
-                    PrintIndent(indent + 1);
-                    printf(CStr("default:\n"));
-                    for (i in 0..len(&defaultBody))
-                    {
-                        PrintExpression(defaultBody[i], indent + 2);
-                    }
-                case .None:
-                    printf(CStr(""));
-            }
-        case .Unsafe(e):
-            printf(CStr("Unsafe\n"));
-            unsafeBody TypedExpression*[] = e.body;
-            for (i in 0..len(&unsafeBody))
-            {
-                PrintExpression(unsafeBody[i], indent + 1);
-            }
-        case .Using(e):
-            printf(CStr("Using\n"));
-            PrintExpression(e.newContext, indent + 1);
-            PrintExpression(e.body, indent + 1);
-        case .Variable(e):
-            printf(CStr("Variable (%s)\n"), CStr(e.name));
-        case .VariableDeclaration(e):
-            printf(CStr("VariableDeclaration (%s)\n"), CStr(e.name));
-        case .While(e):
-            printf(CStr("While\n"));
-            PrintExpression(e.cond, indent + 1);
-            whileBody TypedExpression*[] = e.body;
-            for (i in 0..len(&whileBody))
-            {
-                PrintExpression(whileBody[i], indent + 1);
-            }
-        case .Constraint(e):
-            printf(CStr("Constraint (%s)\n"), CStr(e.name));
-            PrintIntField("accessModifier", e.accessModifier as i32, indent + 1);
-            genericArgDescriptions string[] = e.genericArgDescriptions;
-            for (i in 0..len(&genericArgDescriptions))
-            {
-                PrintStringField("genericArg", genericArgDescriptions[i], indent + 1);
-            }
-            constraintFunctions TypedConstraintFunction[] = e.functions;
-            for (i in 0..len(&constraintFunctions))
-            {
-                PrintIndent(indent + 1);
-                printf(CStr("function: %s\n"), CStr(constraintFunctions[i].name));
-                PrintTypeField("returnType", constraintFunctions[i].returnType, indent + 2);
-                constraintFunctionArgs TypedFunctionArgument[] = constraintFunctions[i].args;
-                for (j in 0..len(&constraintFunctionArgs))
-                {
-                    PrintIndent(indent + 2);
-                    printf(CStr("arg: %s\n"), CStr(constraintFunctionArgs[j].name));
-                    PrintTypeField("type", constraintFunctionArgs[j].type, indent + 3);
-                }
-            }
-    }
+    fclose(f);
 }
 
 fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
@@ -436,3 +78,77 @@ fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
 
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 {}
+
+fn Indent(f i8*, indent i32)
+{
+    for (i in 0..indent)
+    {
+        fprintf(f, CStr("  "));
+    }
+}
+
+fn Line(f i8*, indent i32, kind string)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s\n"), CStr(kind));
+}
+
+fn LineStr(f i8*, indent i32, kind string, detail string)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s [%s]\n"), CStr(kind), CStr(detail));
+}
+
+fn LineInt(f i8*, indent i32, kind string, detail i32)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s [%d]\n"), CStr(kind), detail);
+}
+
+fn LineType(f i8*, indent i32, kind string, type Type*)
+{
+    Indent(f, indent);
+    fprintf(f, CStr("%s [%s]\n"), CStr(kind), CStr(type.fullName));
+}
+
+fn DumpAll(f i8*, exprs TypedExpression*[], indent i32)
+{
+    for (i in 0..len(&exprs))
+    {
+        Dump(f, exprs[i], indent);
+    }
+}
+
+fn DumpMaybe(f i8*, maybe Maybe!<TypedExpression*>, indent i32)
+{
+    switch(maybe)
+    {
+        case .Some(expr):
+            Dump(f, expr, indent);
+        case .None: {}
+    }
+}
+
+fn DumpCall(f i8*, call TypedCallExpr*, indent i32)
+{
+    Line(f, indent, "Call");
+    switch(call.provider)
+    {
+        case .Function(func):
+            LineStr(f, indent + 1, "Function", func.name);
+        case .FunctionPtr(funcPtr):
+            Line(f, indent + 1, "FunctionPtr");
+            Dump(f, funcPtr, indent + 2);
+    }
+    DumpAll(f, call.args, indent + 1);
+}
+
+fn DumpMaybeAll(f i8*, maybe Maybe!<TypedExpression*[]>, indent i32)
+{
+    switch(maybe)
+    {
+        case .Some(exprs):
+            DumpAll(f, exprs, indent);
+        case .None: {}
+    }
+}

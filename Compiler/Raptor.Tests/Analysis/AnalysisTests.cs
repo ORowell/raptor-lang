@@ -5,7 +5,7 @@ namespace Raptor.Tests.Analysis;
 [TestFixture]
 public class AnalysisTests
 {
-    private const string OutputFile = "analysis_output.txt";
+    private const string OutputFile = "../../../../Raptor.Tests/Analysis/Scripts/analysis_output.txt";
 
     [Test]
     public void None()
