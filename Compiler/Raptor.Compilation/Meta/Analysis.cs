@@ -557,6 +557,8 @@ public unsafe struct TypedStructInitExpr
 {
     public RaptorType* Type;
     public RaptorSlice<TypedFieldInit> FieldInits;
+    // TypedExpression*
+    public RaptorMaybe<IntPtr> Spread;
 }
 
 public unsafe struct TypedSwitchCase

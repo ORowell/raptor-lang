@@ -363,6 +363,7 @@ export struct TypedStructInitExpr
 {
     get type Type*;
     get fieldInits TypedFieldInit[];
+    get spread Maybe!<TypedExpression*>;
 }
 
 export enum SwitchCase

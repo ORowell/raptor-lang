@@ -144,6 +144,9 @@ public class StructInitCodeGen : ICodeGen
         {
             Type = context.Reflection.GetAnalysisType(_struct.Type, context.ModuleContext, allocator, llvmInfo),
             FieldInits = new RaptorSlice<TypedFieldInit> { Ptr = fieldInits, Length = _fields.Length },
+            Spread = _spread != null
+                ? new RaptorMaybe<IntPtr>(RaptorMaybeKind.Some, (IntPtr)_spread.AsTypedExpression(context, allocator, llvmInfo))
+                : new RaptorMaybe<IntPtr>(RaptorMaybeKind.None, default),
         };
 
         return TypedExpression.Create(

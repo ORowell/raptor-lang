@@ -9,4 +9,5 @@ struct Vec2
 fn Run()
 {
 	v Vec2 = Vec2 { x: 5, y: 10 };
+	w Vec2 = Vec2 { x: 1, ..v };
 }

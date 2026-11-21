@@ -477,7 +477,16 @@ public class AnalysisTests
                 "  field: x",
                 "    Integer [5]",
                 "  field: y",
-                "    Integer [10]"));
+                "    Integer [10]",
+                "  spread: none",
+                "StructInit",
+                "  exprType: AnalysisTarget.Vec2",
+                "  line: 12",
+                "  type: AnalysisTarget.Vec2",
+                "  field: x",
+                "    Integer [1]",
+                "  spread",
+                "    Variable [v]"));
     }
 
     [Test]

@@ -20,8 +20,18 @@ fn Dump(f i8*, expr TypedExpression*, indent i32)
             Header(f, indent, "StructInit", expr);
             FieldType(f, indent + 1, "type", e.type);
             DumpFieldInits(f, e.fieldInits, indent + 1);
+            switch(e.spread)
+            {
+                case .Some(spread):
+                    Line(f, indent + 1, "spread");
+                    Dump(f, spread, indent + 2);
+                case .None:
+                    FieldStr(f, indent + 1, "spread", "none");
+            }
         case .Integer(e):
             LineInt(f, indent, "Integer", e.value);
+        case .Variable(e):
+            LineStr(f, indent, "Variable", e.name);
         default: {}
     }
 }
