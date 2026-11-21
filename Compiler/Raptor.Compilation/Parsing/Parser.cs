@@ -569,6 +569,7 @@ public class Parser
                 }
 
                 spread = Parse(out bool _);
+                state = _lexer.Current();
             }
             else
             {

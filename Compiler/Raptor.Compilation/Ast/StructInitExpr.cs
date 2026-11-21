@@ -70,6 +70,26 @@ public class StructInitExpr : IExpr
                 .MarkInitialised(),
             _buildState);
 
+        ICodeGen? spread = _spread?.Analyse(context, forStore);
+        if(spread != null)
+        {
+            if (spread.Type(context) != @struct.Type)
+            {
+                _buildState.Add(
+                    LogRepo.InvalidStructInit,
+                    $"Spread initialiser must be of type '{@struct.Name}' but found '{spread.Type(context).DisplayString()}'.");
+                return new NoCodeGen(@struct.Type);
+            }
+
+            if(!spread.IsAddressable())
+            {
+                _buildState.Add(
+                    LogRepo.InvalidStructInit,
+                    $"Spread initialiser must be addressable.");
+                return new NoCodeGen(@struct.Type);
+            }
+        }
+
         var expectedFields = @struct.Fields.ToList();
         var presentFields = new HashSet<string>();
 
@@ -107,13 +127,13 @@ public class StructInitExpr : IExpr
             fieldInits.Add(new FieldInit(fieldInit.Name, fieldInitCodeGen));
         }
 
-        if (expectedFields.Count != _fields.Length)
+        if (expectedFields.Count != _fields.Length && spread == null)
         {
             _buildState.Add(
                 LogRepo.InvalidStructInit,
                 $"Expected {expectedFields.Count} fields to initialise {@struct.Name} but found {_fields.Length}.");
         }
 
-        return new StructInitCodeGen(@struct, fieldInits.ToArray(), _variableName, _buildState);
+        return new StructInitCodeGen(@struct, fieldInits.ToArray(), spread, _variableName, _buildState);
     }
 }

@@ -13,14 +13,16 @@ public class StructInitCodeGen : ICodeGen
 {
     private readonly Struct _struct;
     private readonly FieldInit[] _fields;
+    private readonly ICodeGen? _spread;
 
     private readonly string _variableName;
     private readonly BuildState _buildState;
 
-    public StructInitCodeGen(Struct @struct, FieldInit[] fields, string variableName, BuildState buildState)
+    public StructInitCodeGen(Struct @struct, FieldInit[] fields, ICodeGen? spread, string variableName, BuildState buildState)
     {
         _struct = @struct;
         _fields = fields;
+        _spread = spread;
         _variableName = variableName;
         _buildState = buildState;
     }
@@ -43,13 +45,28 @@ public class StructInitCodeGen : ICodeGen
         Struct @struct = _struct;
 
         ValueRef alloca = @struct.Type.Alloca(context.Builder, _variableName);
+        ValueRef? spread = _spread?.GetAddress(context);
 
         for (uint i = 0; i < @struct.Fields.Length; i++)
         {
             StructField field = @struct.Fields[i];
 
-            ICodeGen expr = _fields.First(x => x.Name == field.Name).Value;
-            ValueRef val = expr.CodeGen(context);
+            ICodeGen? expr = _fields.FirstOrDefault(x => x.Name == field.Name)?.Value;
+
+            ValueRef val;
+            if(expr != null)
+            {
+                val = expr.CodeGen(context);
+            }
+            else
+            {
+                if(spread == null)
+                {
+                    throw new CompilerException("Spread was expected but not provided.");
+                }
+
+                val = spread.StructGep(context.Builder, i, field.Type).Load(context.Builder);
+            }
 
             ValueRef fieldGep = alloca.StructGep(context.Builder, i, field.Type);
             fieldGep.Store(context.Builder, val);
