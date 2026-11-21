@@ -479,6 +479,24 @@ fn Main()
 }
 ```
 
+You can also copy data over and unspecified fields from another instance of the same type using the `..` operator.
+```
+struct B
+{
+  x i32;
+  y i32;
+  z i32;
+}
+
+fn Main()
+{
+  b1 B = B { x: 5, y: 10, z: 15 };
+
+  // Copies over b1.x and b1.z
+  b2 B = B { y: 11, ..b1 };
+}
+```
+
 ### Access
 
 The fields inside structs can be accessed using the `.` operator. This can be chained for nested structs.
