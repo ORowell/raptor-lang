@@ -534,7 +534,7 @@ public class Parser
 
             if(spread != null)
             {
-                buildState.Add(LogRepo.InvalidSpread, "Spread is not allowed in enum initialisers.");
+                buildState.Add(LogRepo.InvalidEnumInit, "Spread is not allowed in enum initialisers.");
             }
         }
 
@@ -565,7 +565,7 @@ public class Parser
 
                 if(spread != null)
                 {
-                    _lexer.GetBuildState().Add(LogRepo.InvalidSpread, "Only one spread is allowed per initialiser.");
+                    _lexer.GetBuildState().Add(LogRepo.InvalidStructInit, "Only one spread is allowed per initialiser.");
                 }
 
                 spread = Parse(out bool _);

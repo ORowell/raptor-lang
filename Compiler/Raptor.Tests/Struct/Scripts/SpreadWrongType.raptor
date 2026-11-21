@@ -1,0 +1,19 @@
+module Main;
+
+fn Main()
+{
+	other Other = Other { x: 1, y: 2 };
+	v Vec2 = Vec2 { x: 5, ..other };
+}
+
+struct Vec2
+{
+	x i32;
+	y i32;
+}
+
+struct Other
+{
+	x i32;
+	y i32;
+}

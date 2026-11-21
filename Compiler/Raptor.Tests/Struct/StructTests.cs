@@ -27,6 +27,8 @@ public class StructTests
     [TestCase("NonMutArrayChainedStructAccess", "20")]
     [TestCase("NonMutArrayMutPointerElem", "20")]
     [TestCase("CallChainedStructAccess", "called\n42\n")]
+    [TestCase("SpreadMultipleFields", "a: 5\nb: 2\nc: 1\nd: 3, 4\n")]
+    [TestCase("SpreadAllFieldsProvided", "10, 20")]
     public void Run(string file, string result)
     {
         TestRunner.TestResult([Path.Combine("Struct/Scripts", $"{file}.raptor")], result);
@@ -45,6 +47,9 @@ public class StructTests
     [TestCase("InitialiserDuplicate", LogRepo.InvalidStructInit)]
     [TestCase("InitialiserUnknownAdditionalField", LogRepo.InvalidStructInit, LogRepo.InvalidStructInit)]
     [TestCase("InitialiserUnknownReplacingField", LogRepo.InvalidStructInit)]
+    [TestCase("SpreadWrongType", LogRepo.InvalidStructInit)]
+    [TestCase("SpreadPointer", LogRepo.InvalidStructInit)]
+    [TestCase("SpreadMultiple", LogRepo.InvalidStructInit)]
     [TestCase("VoidField", LogRepo.InvalidField)]
     [TestCase("DuplicateField", LogRepo.InvalidField)]
     [TestCase("StructContainsItself", LogRepo.InvalidField)]
