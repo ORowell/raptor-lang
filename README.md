@@ -479,7 +479,7 @@ fn Main()
 }
 ```
 
-You can also copy data over and unspecified fields from another instance of the same type using the `..` operator.
+You can also copy data over for any unspecified fields from another instance of the same type using the `..` operator.
 ```
 struct B
 {
