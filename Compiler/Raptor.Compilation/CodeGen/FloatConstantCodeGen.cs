@@ -31,7 +31,7 @@ public class FloatConstantCodeGen : ICodeGen
 
     public CompTimeValue? AsCompTimeValue(AnalysisContext context)
     {
-        return new CompTimeValue(_value, Type(context), context.ModuleContext);
+        return new CompTimeValue(_value, Type(context));
     }
 
     public bool Returns(Primitives primitives) => false;

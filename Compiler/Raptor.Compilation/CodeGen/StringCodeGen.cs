@@ -34,7 +34,7 @@ public class StringCodeGen : ICodeGen
 
     public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext)
     {
-        return new CompTimeValue(_str, analysisContext.ModuleContext.StringType(), analysisContext.ModuleContext);
+        return new CompTimeValue(_str, analysisContext.ModuleContext.StringType());
     }
 
     public bool Returns(Primitives primitives) => false;

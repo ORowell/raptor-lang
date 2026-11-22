@@ -31,7 +31,7 @@ public class BoolCodeGen : ICodeGen
 
     public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext)
     {
-        return new CompTimeValue(_value, analysisContext.Primitives.Bool, analysisContext.ModuleContext);
+        return new CompTimeValue(_value, analysisContext.Primitives.Bool);
     }
 
     public bool Returns(Primitives primitives) => false;

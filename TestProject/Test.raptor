@@ -4,26 +4,4 @@ extern printf(str i8*, ...);
 
 fn Main()
 {
-	vec Vec2 = Vec2 { x: 3, y: 4 };
-	
-	myStruct1 var = MyStruct { a: 1, b: 2, c: true, d: vec };
-	myStruct2 var = MyStruct { a: 5, ..myStruct1 };
-
-	printf(CStr("a: %d\n"), myStruct2.a);
-	printf(CStr("b: %d\n"), myStruct2.b);
-	printf(CStr("c: %d\n"), myStruct2.c);
-	printf(CStr("d: %d, %d\n"), myStruct2.d.x, myStruct2.d.y);
-
-}
-
-struct MyStruct(
-	a i32,
-	b i32,
-	c bool,
-	d Vec2);
-
-struct Vec2
-{
-	x i32;
-	y i32;
 }

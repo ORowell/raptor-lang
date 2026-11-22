@@ -6,13 +6,11 @@ namespace Raptor.Compilation.Ast.Abstractions;
 public class CompTimeValue
 {
     private readonly object _value;
-    private readonly ModuleContext _moduleContext;
 
-    public CompTimeValue(object value, TypeRef type, ModuleContext moduleContext)
+    public CompTimeValue(object value, TypeRef type)
     {
         _value = value;
         Type = type;
-        _moduleContext = moduleContext;
     }
 
     public TypeRef Type { get; }
