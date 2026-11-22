@@ -898,19 +898,58 @@ public class Parser
 
         state = _lexer.Next();
 
+        var fields = new List<StructFieldDescription>();
+        var operatorOverloads = new List<FunctionExpr>();
+
+        // Shorthand: struct Name(a T, b U); or struct Name(a T, b U) { operator overloads }
+        // Shorthand fields are public, unless the struct is private (a public field can't reference a private type)
+        AccessModifier shorthandFieldAccess = access == AccessModifier.Private ? AccessModifier.Private : AccessModifier.Public;
+        bool isShorthand = state.Token == '(';
+        if (isShorthand)
+        {
+            state = _lexer.Next();
+            while (state.Token != Tokens.Eof && state.Token != ')')
+            {
+                state = ValidateToken(state, Tokens.Identifier);
+                string fieldName = state.IdentifierStr();
+
+                state = _lexer.Next();
+                TypeDescription type = TypeParser.ReadType(_lexer, _primitives);
+
+                fields.Add(new StructFieldDescription(fieldName, type, shorthandFieldAccess));
+
+                state = _lexer.Next();
+                if (state.Token == ')')
+                {
+                    break;
+                }
+
+                state = ValidateToken(state, ',');
+                state = _lexer.Next();
+            }
+
+            ValidateToken(state, ')');
+            _lexer.Next();
+        }
+
         var genericConstraints = new GenericConstraint[0];
         if(_lexer.Current().Token == Tokens.Where)
         {
             genericConstraints = GenericParser.ParseGenericArgumentDefinitionConstraints(_lexer, genericArgDefinitions, _primitives);
         }
 
-        state = ValidateToken(_lexer.Current(), '{');
-        state = _lexer.Next();
+        bool hasBody = true;
+        if (isShorthand && _lexer.Current().Token == ';')
+        {
+            hasBody = false;
+        }
+        else
+        {
+            state = ValidateToken(_lexer.Current(), '{');
+            state = _lexer.Next();
+        }
 
-        var fields = new List<StructFieldDescription>();
-        var operatorOverloads = new List<FunctionExpr>();
-
-        while (state.Token != Tokens.Eof && state.Token != '}')
+        while (hasBody && state.Token != Tokens.Eof && state.Token != '}')
         {
             if(state.Token != Tokens.Fn)
             {
@@ -932,7 +971,16 @@ public class Parser
                 state = _lexer.Next();
                 TypeDescription type = TypeParser.ReadType(_lexer, _primitives);
 
-                fields.Add(new StructFieldDescription(fieldName, type, fieldAccess));
+                if (isShorthand)
+                {
+                    buildState.Add(
+                        LogRepo.InvalidStructMember,
+                        $"Struct '{structName}' defines its fields in its parameter list, so field '{fieldName}' can not be defined in the body.");
+                }
+                else
+                {
+                    fields.Add(new StructFieldDescription(fieldName, type, fieldAccess));
+                }
 
                 ValidateToken(_lexer.Next(), ';');
                 state = _lexer.Next();
@@ -972,7 +1020,10 @@ public class Parser
             state = _lexer.Next();
         }
 
-        ValidateToken(state, '}');
+        if (hasBody)
+        {
+            ValidateToken(state, '}');
+        }
 
         if(genericArgDefinitions != null)
         {

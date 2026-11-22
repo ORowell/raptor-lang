@@ -58,6 +58,9 @@ public class ModuleTests
     [TestCase("ConstraintDifferentModulePubMet", "")]
     [TestCase("ConstraintGenericModuleCanNotSeeImplementation", "MyStruct: 42\n")]
     [TestCase("GlobalVariablePubOtherModule", "6\n")]
+    [TestCase("ShorthandStructPublicFields", "71\n6\n")]
+    [TestCase("ShorthandStructPublicFieldsGenericStruct", "71\n6\n")]
+    [TestCase("ShorthandPrivateStructPrivateFieldType", "7\n")]
     public void Run(string folderName, string result)
     {
         string dir = Path.Combine("Modules/Scripts", folderName);

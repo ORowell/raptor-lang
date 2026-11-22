@@ -459,6 +459,18 @@ struct B
 }
 ```
 
+### Quick Definition
+
+There's also a quicker way to define structs.
+```
+struct Vec2(x i32, y i32);
+```
+
+With this syntax:
+* All the fields are public.
+* [Operator overloads](#operator-overloading) are allowed by adding a body.
+* You can't mix-and-match the syntax, with some fields in the body and some in brackets.
+
 ### Initialisation
 
 Structs can be initialised by declaring the type followed by braces containing the fields in the type. All fields must be initialised.

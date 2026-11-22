@@ -100,11 +100,27 @@
         { "include": "#where-clause" },
         { "include": "#generic-type-name-before-bang" },
         { "include": "#generic-bang-list" },
+        { "include": "#struct-field-list" },
         { "include": "#type-arg-list" },
         {
           "match": "!",
           "name": "keyword.operator.raptor"
         }
+      ]
+    },
+    "struct-field-list": {
+      "begin": "\\(",
+      "beginCaptures": {
+        "0": { "name": "punctuation.raptor" }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": { "name": "punctuation.raptor" }
+      },
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#declaration-name-and-type" },
+        { "include": "#type-arg-contents" }
       ]
     },
     "where-clause": {

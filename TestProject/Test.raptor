@@ -16,13 +16,11 @@ fn Main()
 
 }
 
-struct MyStruct
-{
-	a i32;
-	b i32;
-	c bool;
-	d Vec2;
-}
+struct MyStruct(
+	a i32,
+	b i32,
+	c bool,
+	d Vec2);
 
 struct Vec2
 {

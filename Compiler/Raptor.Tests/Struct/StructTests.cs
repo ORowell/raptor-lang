@@ -29,6 +29,9 @@ public class StructTests
     [TestCase("CallChainedStructAccess", "called\n42\n")]
     [TestCase("SpreadMultipleFields", "a: 5\nb: 2\nc: 1\nd: 3, 4\n")]
     [TestCase("SpreadAllFieldsProvided", "10, 20")]
+    [TestCase("ShorthandStruct", "5\n10\n")]
+    [TestCase("ShorthandStructWithBody", "3,2")]
+    [TestCase("ShorthandGenericStruct", "5\n10\n")]
     public void Run(string file, string result)
     {
         TestRunner.TestResult([Path.Combine("Struct/Scripts", $"{file}.raptor")], result);
@@ -53,6 +56,8 @@ public class StructTests
     [TestCase("VoidField", LogRepo.InvalidField)]
     [TestCase("DuplicateField", LogRepo.InvalidField)]
     [TestCase("StructContainsItself", LogRepo.InvalidField)]
+    [TestCase("ShorthandStructFieldInBody", LogRepo.InvalidStructMember)]
+    [TestCase("ShorthandStructMissingSemicolon", LogRepo.UnexpectedToken, LogRepo.UnexpectedToken)]
     public void Error(string file, params string[] errors)
     {
         TestRunner.TestErrors([Path.Combine("Struct/Scripts", $"{file}.raptor")], errors);
