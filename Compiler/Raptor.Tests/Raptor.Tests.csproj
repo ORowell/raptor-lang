@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Raptor.Compilation\Raptor.Compilation.csproj" />
+    <ProjectReference Include="..\Raptor.Console\Raptor.Console.csproj" />
   </ItemGroup>
 
   <ItemGroup>
