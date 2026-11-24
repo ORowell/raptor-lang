@@ -12,7 +12,7 @@ namespace Raptor.Compilation.Modules
     {
         record NotAnalysed(IExpr Init);
         record Analysing;
-        record Analysed(CompTimeValue Value);
+        record Analysed(CompTimeValue Value, bool FromLibrary);
         record UnknownLibraryValue;
 
         union AnalysedState(
@@ -57,7 +57,7 @@ namespace Raptor.Compilation.Modules
             FromLibrary = fromLibrary;
             SourcePackage = sourcePackage;
             ModuleName = moduleName;
-            _analysedState = init != null ? new Analysed(init) : new UnknownLibraryValue();
+            _analysedState = init != null ? new Analysed(init, fromLibrary) : new UnknownLibraryValue();
         }
 
         public string Name { get; }
@@ -98,14 +98,14 @@ namespace Raptor.Compilation.Modules
             CompTimeValue? compTimeValue = value.AsCompTimeValue(context);
             if(compTimeValue != null)
             {
-                _analysedState = new Analysed(compTimeValue);
+                _analysedState = new Analysed(compTimeValue, FromLibrary);
                 return compTimeValue;
             }
 
             buildState.Add(LogRepo.InvalidGlobalVariable, $"Global variable '{Name}' must be a compile-time constant.");
 
             var fakeResult = new CompTimeValue(false, context.Primitives.Bool);
-            _analysedState = new Analysed(fakeResult);
+            _analysedState = new Analysed(fakeResult, FromLibrary);
             return fakeResult;
         }
 
@@ -127,7 +127,7 @@ namespace Raptor.Compilation.Modules
 
             _llvm = type.Global(llvmInfo, mangledName);
 
-            if(_analysedState is Analysed analysed)
+            if(_analysedState is Analysed analysed && !analysed.FromLibrary)
             {
                 CompTimeValue compTimeValue = analysed.Value;
                 _llvm.SetInitializer(compTimeValue.AsConstInit(llvmInfo, moduleContext));
