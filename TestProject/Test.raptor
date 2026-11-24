@@ -4,14 +4,24 @@ extern printf(str i8*, ...);
 
 fn Main()
 {
-	#if (!true)
-	{
-		str string = "Hello\n";
-	}
-	#else
-	{
-		str string = "World\n";
-	}
+    x i32 mut = 0;
+    while(x < 4)
+    {
+        defer printf(CStr("iter %d\n"), x);
+        x++;
 
-	printf(CStr(str));
+        if(x == 1)
+        {
+            continue;
+        }
+
+        if(x == 3)
+        {
+            break;
+        }
+
+        printf(CStr("body %d\n"), x);
+    }
+
+    printf(CStr("done\n"));
 }

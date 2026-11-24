@@ -3,8 +3,12 @@
     "tasks": [
         {
             "label": "build",
-            "type": "shell",
-            "command": "cd ${workspaceFolder}; ../Compiler/Raptor.Console/bin/Debug/net8.0/Raptor.Console.exe Meta.raptor -debugSymbols -noUnsafeExtern /meta",
+            "type": "process",
+            "command": "${workspaceFolder}/../Compiler/Raptor.Console/bin/Debug/net11.0/Raptor.Console.exe",
+            "args": ["Meta.raptor", "-debugSymbols", "-noUnsafeExtern", "/meta"],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
             "problemMatcher": {
                 "owner": "raptor",
                 "fileLocation": ["absolute"],
