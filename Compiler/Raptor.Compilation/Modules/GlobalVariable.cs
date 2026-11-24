@@ -1,14 +1,25 @@
-﻿using Raptor.Compilation.Ast.Abstractions;
+﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.Ast.Abstractions;
+using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.LlvmWrappers.CLayer;
 using Raptor.Compilation.Manifests;
 
 namespace Raptor.Compilation.Modules
 {
-    // TODO: this should also have SourcePackage
     public class GlobalVariable
     {
-        private CompTimeValue? _init;
+        record NotAnalysed(IExpr Init);
+        record Analysing();
+        record Analysed(CompTimeValue Value);
+
+        union AnalysedState(
+            NotAnalysed,
+            Analysing,
+            Analysed);
+
+        private AnalysedState _analysedState;
         private ValueRef? _llvm;
 
         public GlobalVariable(
@@ -17,7 +28,8 @@ namespace Raptor.Compilation.Modules
             AccessModifier access,
             bool fromLibrary,
             string sourcePackage,
-            ModuleName moduleName)
+            ModuleName moduleName,
+            IExpr init)
         {
             Name = name;
             Type = type;
@@ -25,6 +37,25 @@ namespace Raptor.Compilation.Modules
             FromLibrary = fromLibrary;
             SourcePackage = sourcePackage;
             ModuleName = moduleName;
+            _analysedState = new NotAnalysed(init);
+        }
+
+        public GlobalVariable(
+            string name,
+            TypeRef type,
+            AccessModifier access,
+            bool fromLibrary,
+            string sourcePackage,
+            ModuleName moduleName,
+            CompTimeValue init)
+        {
+            Name = name;
+            Type = type;
+            Access = access;
+            FromLibrary = fromLibrary;
+            SourcePackage = sourcePackage;
+            ModuleName = moduleName;
+            _analysedState = new Analysed(init);
         }
 
         public string Name { get; }
@@ -39,9 +70,39 @@ namespace Raptor.Compilation.Modules
 
         public ModuleName ModuleName { get; }
 
-        public void SetInit(CompTimeValue init)
+        public CompTimeValue AsCompTimeValue(AnalysisContext context, BuildState buildState)
         {
-            _init = init;
+            switch(_analysedState)
+            {
+                case NotAnalysed notAnalysed:
+                    return Analyse(context, notAnalysed.Init, buildState);
+                case Analysing:
+                    buildState.Add(LogRepo.InvalidGlobalVariable, $"Global variable '{Name}' has a circular dependency.");
+                    return new CompTimeValue(false, context.Primitives.Bool);
+                case Analysed analysed:
+                    return analysed.Value;
+                default:
+                    throw new CompilerException("Unknown analysed state.");
+            }
+        }
+
+        private CompTimeValue Analyse(AnalysisContext context, IExpr expr, BuildState buildState)
+        {
+            _analysedState = new Analysing();
+
+            ICodeGen value = expr.Analyse(context, false);
+            CompTimeValue? compTimeValue = value.AsCompTimeValue(context);
+            if(compTimeValue != null)
+            {
+                _analysedState = new Analysed(compTimeValue);
+                return compTimeValue;
+            }
+
+            buildState.Add(LogRepo.InvalidGlobalVariable, $"Global variable '{Name}' must be a compile-time constant.");
+
+            var fakeResult = new CompTimeValue(false, context.Primitives.Bool);
+            _analysedState = new Analysed(fakeResult);
+            return fakeResult;
         }
 
         public ValueRef ToLlvm(LlvmInfo llvmInfo, ModuleContext moduleContext)
@@ -62,52 +123,18 @@ namespace Raptor.Compilation.Modules
 
             _llvm = type.Global(llvmInfo, mangledName);
 
-            if (_init != null)
+            if(!(_analysedState is Analysed analysed))
             {
-                ValueRef constInit = AsConstInit(_init, llvmInfo, moduleContext);
-                _llvm.SetInitializer(constInit);
+                throw new CompilerException("Global variable was passed through to code generation without analysis.");
             }
+
+            CompTimeValue compTimeValue = analysed.Value;
+            _llvm.SetInitializer(compTimeValue.AsConstInit(llvmInfo, moduleContext));
 
             _llvm.SetVisibility(LlvmVisibility.DefaultVisibility);
             _llvm.SetLinkage(LlvmLinkage.ExternalLinkage);
 
             return _llvm;
-        }
-
-        private static ValueRef AsConstInit(CompTimeValue compTime, LlvmInfo llvmInfo, ModuleContext moduleContext)
-        {
-            if (compTime.Type.IsInt())
-            {
-                return ValueRef.ConstI32(compTime.AsValueType<int>(), llvmInfo);
-            }
-            else if (compTime.Type.IsFloat())
-            {
-                return ValueRef.ConstF32(compTime.AsValueType<float>(), llvmInfo);
-            }
-            else if (compTime.Type == llvmInfo.Primitives.Bool)
-            {
-                return ValueRef.ConstBool(compTime.AsValueType<bool>(), llvmInfo);
-            }
-
-            Struct? s = moduleContext.GetStruct(compTime.Type);
-            if (s != null)
-            {
-                StructField[] structFields = s.Fields;
-
-                var fields = new List<ValueRef>();
-                foreach (StructField field in structFields)
-                {
-                    ValueRef value = AsConstInit(
-                        compTime.GetField(field.Name) ?? throw new CompilerException($"Field '{field.Name}' not found in compile-time value."),
-                        llvmInfo,
-                        moduleContext);
-                    fields.Add(value);
-                }
-
-                return ValueRef.ConstAnonymousStruct(fields.ToArray(), llvmInfo);
-            }
-
-            throw new CompilerException($"Global variables of the type '{compTime.Type.DisplayString()}' are not currently supported.");
         }
 
         private TypeRef DetermineType(LlvmInfo llvmInfo, ModuleContext moduleContext)
@@ -145,7 +172,9 @@ namespace Raptor.Compilation.Modules
             TypeRef type = TypeRef.Deserialise(reader, typeLookup, primitives);
             AccessModifier access = (AccessModifier)reader.ReadInt();
 
-            return new GlobalVariable(name, type, access, true, sourcePackage, moduleName);
+            throw new NotImplementedException("Deserialising the init value is not implemented.");
+
+            // return new GlobalVariable(name, type, access, true, sourcePackage, moduleName);
         }
     }
 }

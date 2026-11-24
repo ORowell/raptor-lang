@@ -73,7 +73,8 @@ namespace Raptor.Compilation.Ast
                 _access,
                 _buildState,
                 false,
-                _sourcePackage);
+                _sourcePackage,
+                _init);
         }
 
         public ICodeGen Analyse(AnalysisContext context, bool forStore)
@@ -83,22 +84,7 @@ namespace Raptor.Compilation.Ast
                 throw new CompilerException("Global variable wasn't created by analysis stage.");
             }
 
-            ICodeGen init = _init.Analyse(context, false);
-
-            if (init.Type(context) != _globalVariable.Type)
-            {
-                _buildState.Add(LogRepo.InvalidGlobalVariable, "Global variable initializer type does not match declared type.");
-                return new NoCodeGen(_globalVariable.Type);
-            }
-
-            CompTimeValue? initConst = init.AsCompTimeValue(context);
-            if(initConst == null)
-            {
-                _buildState.Add(LogRepo.InvalidGlobalVariable, "Global variable values must be known at compile time.");
-                return new NoCodeGen(_globalVariable.Type);
-            }
-
-            _globalVariable.SetInit(initConst);
+            _globalVariable.AsCompTimeValue(context, _buildState);
             return new GlobalVariableCodeGen(_globalVariable, _buildState);
         }
 

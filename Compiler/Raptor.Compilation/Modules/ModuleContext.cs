@@ -102,9 +102,10 @@ public class ModuleContext
         AccessModifier access,
         BuildState buildState,
         bool fromLibrary,
-        string sourcePackage)
+        string sourcePackage,
+        IExpr init)
     {
-        return Module.RegisterGlobalVariable(name, type, access, buildState, fromLibrary, sourcePackage);
+        return Module.RegisterGlobalVariable(name, type, access, buildState, fromLibrary, sourcePackage, init);
     }
 
     public Function RegisterFunction(

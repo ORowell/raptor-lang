@@ -40,7 +40,8 @@ public class Module
         AccessModifier access,
         BuildState buildState,
         bool fromLibrary,
-        string sourcePackage)
+        string sourcePackage,
+        IExpr init)
     {
         if (_globalVariables.TryGetValue(name, out GlobalVariable? preexisting))
         {
@@ -50,7 +51,7 @@ public class Module
             return preexisting;
         }
 
-        var glob = new GlobalVariable(name, type, access, fromLibrary, sourcePackage, Name);
+        var glob = new GlobalVariable(name, type, access, fromLibrary, sourcePackage, Name, init);
         _globalVariables.Add(name, glob);
         return glob;
     }

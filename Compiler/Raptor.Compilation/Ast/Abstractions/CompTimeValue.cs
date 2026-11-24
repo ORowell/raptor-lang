@@ -52,4 +52,40 @@ public class CompTimeValue
 
         return fieldValue;
     }
+
+    public ValueRef AsConstInit(LlvmInfo llvmInfo, ModuleContext moduleContext)
+    {
+        if (Type.IsInt())
+        {
+            return ValueRef.ConstI32(AsValueType<int>(), llvmInfo);
+        }
+        else if (Type.IsFloat())
+        {
+            return ValueRef.ConstF32(AsValueType<float>(), llvmInfo);
+        }
+        else if (Type == llvmInfo.Primitives.Bool)
+        {
+            return ValueRef.ConstBool(AsValueType<bool>(), llvmInfo);
+        }
+
+        Struct? s = moduleContext.GetStruct(Type);
+        if (s != null)
+        {
+            StructField[] structFields = s.Fields;
+
+            var fields = new List<ValueRef>();
+            foreach (StructField field in structFields)
+            {
+                var fieldCompTime =
+                    GetField(field.Name) ?? throw new CompilerException($"Field '{field.Name}' not found in compile-time value.");
+
+                ValueRef value = fieldCompTime.AsConstInit(llvmInfo, moduleContext);
+                fields.Add(value);
+            }
+
+            return ValueRef.ConstAnonymousStruct(fields.ToArray(), llvmInfo);
+        }
+
+        throw new CompilerException($"Global variables of the type '{Type.DisplayString()}' are not currently supported.");
+    }
 }
