@@ -2,16 +2,16 @@ module Main;
 
 extern printf(str i8*, ...);
 
-x i32 = 5;
-
 fn Main()
 {
-	#if(x == 5)
+	#if (!true)
 	{
-		printf(CStr("x is five\n"));
+		str string = "Hello\n";
 	}
 	#else
 	{
-		printf(CStr("x isn't five\n"));
+		str string = "World\n";
 	}
+
+	printf(CStr(str));
 }
