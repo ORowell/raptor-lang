@@ -19,6 +19,7 @@ public class VariableTests
     [TestCase("VarSimple", "5")]
     [TestCase("VarMutable", "6")]
     [TestCase("GlobalVariable", "5\n6.530000\n5, 10\n")]
+    [TestCase("GlobalVariableAtCompTime", "x is five\n")]
     public void Run(string file, string result)
     {
         TestRunner.TestResult([Path.Combine("Variables/Scripts", $"{file}.raptor")], result);

@@ -1,0 +1,17 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+x i32 = 5;
+
+fn Main()
+{
+	#if(x == 5)
+	{
+		printf(CStr("x is five\n"));
+	}
+	#else
+	{
+		printf(CStr("x isn't five\n"));
+	}
+}
