@@ -1,4 +1,5 @@
 module Main;
+using Raptor.Math;
 
 extern printf(str i8*, ...);
 

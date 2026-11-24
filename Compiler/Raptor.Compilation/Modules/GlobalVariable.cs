@@ -11,13 +11,15 @@ namespace Raptor.Compilation.Modules
     public class GlobalVariable
     {
         record NotAnalysed(IExpr Init);
-        record Analysing();
+        record Analysing;
         record Analysed(CompTimeValue Value);
+        record UnknownLibraryValue;
 
         union AnalysedState(
             NotAnalysed,
             Analysing,
-            Analysed);
+            Analysed,
+            UnknownLibraryValue);
 
         private AnalysedState _analysedState;
         private ValueRef? _llvm;
@@ -47,7 +49,7 @@ namespace Raptor.Compilation.Modules
             bool fromLibrary,
             string sourcePackage,
             ModuleName moduleName,
-            CompTimeValue init)
+            CompTimeValue? init)
         {
             Name = name;
             Type = type;
@@ -55,7 +57,7 @@ namespace Raptor.Compilation.Modules
             FromLibrary = fromLibrary;
             SourcePackage = sourcePackage;
             ModuleName = moduleName;
-            _analysedState = new Analysed(init);
+            _analysedState = init != null ? new Analysed(init) : new UnknownLibraryValue();
         }
 
         public string Name { get; }
@@ -70,7 +72,7 @@ namespace Raptor.Compilation.Modules
 
         public ModuleName ModuleName { get; }
 
-        public CompTimeValue AsCompTimeValue(AnalysisContext context, BuildState buildState)
+        public CompTimeValue? AsCompTimeValue(AnalysisContext context, BuildState buildState)
         {
             switch(_analysedState)
             {
@@ -81,6 +83,8 @@ namespace Raptor.Compilation.Modules
                     return new CompTimeValue(false, context.Primitives.Bool);
                 case Analysed analysed:
                     return analysed.Value;
+                case UnknownLibraryValue:
+                    return null;
                 default:
                     throw new CompilerException("Unknown analysed state.");
             }
@@ -123,13 +127,11 @@ namespace Raptor.Compilation.Modules
 
             _llvm = type.Global(llvmInfo, mangledName);
 
-            if(!(_analysedState is Analysed analysed))
+            if(_analysedState is Analysed analysed)
             {
-                throw new CompilerException("Global variable was passed through to code generation without analysis.");
+                CompTimeValue compTimeValue = analysed.Value;
+                _llvm.SetInitializer(compTimeValue.AsConstInit(llvmInfo, moduleContext));
             }
-
-            CompTimeValue compTimeValue = analysed.Value;
-            _llvm.SetInitializer(compTimeValue.AsConstInit(llvmInfo, moduleContext));
 
             _llvm.SetVisibility(LlvmVisibility.DefaultVisibility);
             _llvm.SetLinkage(LlvmLinkage.ExternalLinkage);
@@ -156,6 +158,7 @@ namespace Raptor.Compilation.Modules
         public void Serialise(ByteWriter writer, Primitives primitives)
         {
             writer.WriteString(Name);
+            Type.Serialise(writer);
             writer.WriteString(SourcePackage);
             writer.WriteInt((int)Access);
 
@@ -174,11 +177,12 @@ namespace Raptor.Compilation.Modules
             Primitives primitives)
         {
             string name = reader.ReadString();
+            TypeRef type = TypeRef.Deserialise(reader, typeLookup, primitives);
             string sourcePackage = reader.ReadString();
             AccessModifier access = (AccessModifier)reader.ReadInt();
-            CompTimeValue init = CompTimeValue.Deserialise(reader, typeLookup, primitives);
+            CompTimeValue? init = CompTimeValue.Deserialise(reader, typeLookup, primitives);
 
-            return new GlobalVariable(name, init.Type, access, true, sourcePackage, moduleName, init);
+            return new GlobalVariable(name, type, access, true, sourcePackage, moduleName, init);
         }
     }
 }

@@ -1,6 +1,6 @@
 module Raptor.Math;
 
-// export Pi f32 = 3.141592653;
+export Pi f32 = 3.141592653;
 
 export fn Min(x i8, y i8) i8
 {
