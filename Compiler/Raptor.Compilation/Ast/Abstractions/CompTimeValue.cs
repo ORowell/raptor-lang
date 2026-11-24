@@ -1,4 +1,5 @@
 ﻿using Raptor.Compilation.LlvmWrappers;
+using Raptor.Compilation.Manifests;
 using Raptor.Compilation.Modules;
 
 namespace Raptor.Compilation.Ast.Abstractions;
@@ -87,5 +88,68 @@ public class CompTimeValue
         }
 
         throw new CompilerException($"Global variables of the type '{Type.DisplayString()}' are not currently supported.");
+    }
+
+    public void Serialise(ByteWriter writer, Primitives primitives)
+    {
+        Type.Serialise(writer);
+
+        if (Type.IsInt())
+        {
+            writer.WriteInt(AsValueType<int>());
+            return;
+        }
+        else if(Type.IsFloat())
+        {
+            throw new CompilerException("Serialising floating point values is not currently supported.");
+        }
+        else if (Type == primitives.Bool)
+        {
+            writer.WriteBool(AsValueType<bool>());
+            return;
+        }
+
+        if (_value is not Dictionary<string, CompTimeValue> fields)
+        {
+            throw new CompilerException($"Cannot get fields from compile-time value.");
+        }
+
+        writer.WriteInt(fields.Count);
+        foreach(KeyValuePair<string, CompTimeValue> pair in fields)
+        {
+            writer.WriteString(pair.Key);
+            pair.Value.Serialise(writer, primitives);
+        }
+    }
+
+    public static CompTimeValue Deserialise(ByteReader reader, Dictionary<string, TypeRef> typeLookup, Primitives primitives)
+    {
+        TypeRef type = TypeRef.Deserialise(reader, typeLookup, primitives);
+
+        if (type.IsInt())
+        {
+            int value = reader.ReadInt();
+            return new CompTimeValue(value, type);
+        }
+        else if (type.IsFloat())
+        {
+            throw new CompilerException("Deserialising floating point values is not currently supported.");
+        }
+        else if (type == primitives.Bool)
+        {
+            bool value = reader.ReadBool();
+            return new CompTimeValue(value, type);
+        }
+
+        int fieldCount = reader.ReadInt();
+        var dict = new Dictionary<string, CompTimeValue>();
+        for (int i = 0; i < fieldCount; i++)
+        {
+            string fieldName = reader.ReadString();
+            CompTimeValue fieldValue = Deserialise(reader, typeLookup, primitives);
+            dict.Add(fieldName, fieldValue);
+        }
+
+        return new CompTimeValue(dict, type);
     }
 }

@@ -186,7 +186,7 @@ public class ModuleRegistry
 
         foreach(Module module in _modules.Values)
         {
-            module.Serialise(writer);
+            module.Serialise(writer, Primitives);
         }
     }
 

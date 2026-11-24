@@ -153,12 +153,18 @@ namespace Raptor.Compilation.Modules
             throw new CompilerException($"Global variables of the type '{Type.DisplayString()}' are not currently supported.");
         }
 
-        public void Serialise(ByteWriter writer)
+        public void Serialise(ByteWriter writer, Primitives primitives)
         {
             writer.WriteString(Name);
             writer.WriteString(SourcePackage);
-            Type.Serialise(writer);
             writer.WriteInt((int)Access);
+
+            if(!(_analysedState is Analysed analysed))
+            {
+                throw new CompilerException("Global variable was passed through to library serialisation without analysis.");
+            }
+
+            analysed.Value.Serialise(writer, primitives);
         }
 
         public static GlobalVariable Deserialise(
@@ -169,12 +175,10 @@ namespace Raptor.Compilation.Modules
         {
             string name = reader.ReadString();
             string sourcePackage = reader.ReadString();
-            TypeRef type = TypeRef.Deserialise(reader, typeLookup, primitives);
             AccessModifier access = (AccessModifier)reader.ReadInt();
+            CompTimeValue init = CompTimeValue.Deserialise(reader, typeLookup, primitives);
 
-            throw new NotImplementedException("Deserialising the init value is not implemented.");
-
-            // return new GlobalVariable(name, type, access, true, sourcePackage, moduleName);
+            return new GlobalVariable(name, init.Type, access, true, sourcePackage, moduleName, init);
         }
     }
 }

@@ -43,7 +43,7 @@ namespace Raptor.Compilation.Ast
             return varInfo.MarkInitialised();
         }
 
-        public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext) => null;
+        public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext) => _global.AsCompTimeValue(analysisContext, _buildState);
 
         public bool Returns(Primitives primitives) => false;
 

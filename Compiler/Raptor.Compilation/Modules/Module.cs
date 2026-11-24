@@ -467,7 +467,7 @@ public class Module
         return _structTypeLookup;
     }
 
-    public void Serialise(ByteWriter writer)
+    public void Serialise(ByteWriter writer, Primitives primitives)
     {
         IEnumerable<Struct> exportedStructs = _structs.Values.Where(x => !x.GeneratedGenericAnalysisType && !x.FromLibrary);
         IEnumerable<Function> exportedFunctions = _functions.Values.SelectMany(list => list).Where(x => !x.ForGenericAnalysis && !x.FromLibrary);
@@ -518,7 +518,7 @@ public class Module
         writer.WriteInt(exportedGlobalVariables.Count());
         foreach(GlobalVariable glob in exportedGlobalVariables)
         {
-            glob.Serialise(writer);
+            glob.Serialise(writer, primitives);
         }
     }
 
