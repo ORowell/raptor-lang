@@ -20,6 +20,12 @@
 #include "llvm/ExecutionEngine/SectionMemoryManager.h"
 #include "llvm/Object/ObjectFile.h"
 #include "llvm/Transforms/Utils/SplitModule.h"
+#include "llvm/Bitcode/BitcodeWriter.h"
+#include "llvm/Bitcode/BitcodeReader.h"
+#include "llvm/Support/MemoryBuffer.h"
+#include "llvm/Support/Error.h"
+#include <vector>
+#include <string>
 
 using namespace llvm;
 using namespace llvm::object;
@@ -66,23 +72,40 @@ extern "C"
 		return module->getName().data();
 	}
 
-	// Splits the module into up to `count` partitions. Writes the partitions into `outModules`
-	// (caller-allocated, with room for `count` pointers) and returns how many were written.
-	// Ownership of each partition passes to the caller. The source module is left in a
-	// moved-from state by LLVM and should not be used afterwards.
-	RAPTOR_C_LAYER_API unsigned int LlvmSplitModule(Module* module, unsigned count, Module** outModules)
+	// Serialised partitions of a module. Bitcode is independent of any LLVMContext, so each
+	// partition can later be parsed into its own context and emitted on its own thread.
+	struct BitcodeParts
 	{
-		unsigned int written = 0;
+		std::vector<std::string> buffers;
+	};
+
+	// Splits the module into up to `count` partitions and serialises each to bitcode.
+	// The source module is left in a moved-from state by LLVM and should not be used afterwards.
+	// The result must be freed with LlvmDisposeBitcodeParts.
+	RAPTOR_C_LAYER_API BitcodeParts* LlvmSplitModuleToBitcode(Module* module, unsigned count)
+	{
+		auto* parts = new BitcodeParts();
 
 		SplitModule(*module, count, [&](std::unique_ptr<Module> part)
 		{
-			if (written < count)
-			{
-				outModules[written++] = part.release();
-			}
+			std::string buffer;
+			raw_string_ostream stream(buffer);
+			WriteBitcodeToFile(*part, stream);
+			stream.flush();
+			parts->buffers.push_back(std::move(buffer));
 		});
 
-		return written;
+		return parts;
+	}
+
+	RAPTOR_C_LAYER_API unsigned int LlvmBitcodePartsCount(BitcodeParts* parts)
+	{
+		return static_cast<unsigned int>(parts->buffers.size());
+	}
+
+	RAPTOR_C_LAYER_API void LlvmDisposeBitcodeParts(BitcodeParts* parts)
+	{
+		delete parts;
 	}
 
 	RAPTOR_C_LAYER_API void LlvmValidateModule(Module* module)
@@ -172,6 +195,55 @@ extern "C"
 		}
 
 		pass.run(*module);
+		dest.flush();
+	}
+
+	// Emits one partition to an object file. Safe to call concurrently for different indices:
+	// it uses a private LLVMContext and TargetMachine, and only reads `parts` and
+	// `templateMachine` (to copy its settings).
+	RAPTOR_C_LAYER_API void LlvmEmitBitcodePartToFile(
+		BitcodeParts* parts,
+		unsigned int index,
+		TargetMachine* templateMachine,
+		const char* fileName)
+	{
+		// Declared before the module so that the module is destroyed first.
+		LLVMContext context;
+
+		auto buffer = MemoryBuffer::getMemBuffer(parts->buffers[index], "", false);
+		Expected<std::unique_ptr<Module>> module = parseBitcodeFile(buffer->getMemBufferRef(), context);
+		if (!module)
+		{
+			errs() << "Could not parse bitcode: " << toString(module.takeError()) << "\n";
+			return;
+		}
+
+		TargetOptions options;
+		std::unique_ptr<TargetMachine> targetMachine(templateMachine->getTarget().createTargetMachine(
+			templateMachine->getTargetTriple().str(),
+			templateMachine->getTargetCPU(),
+			templateMachine->getTargetFeatureString(),
+			options,
+			templateMachine->getRelocationModel(),
+			templateMachine->getCodeModel(),
+			templateMachine->getOptLevel()));
+
+		std::error_code EC;
+		raw_fd_ostream dest(fileName, EC, sys::fs::OF_None);
+		if (EC)
+		{
+			errs() << "Could not open file: " << EC.message() << "\n";
+			return;
+		}
+
+		legacy::PassManager pass;
+		if (targetMachine->addPassesToEmitFile(pass, dest, nullptr, CodeGenFileType::ObjectFile))
+		{
+			errs() << "TargetMachine can't emit a file of this type\n";
+			return;
+		}
+
+		pass.run(**module);
 		dest.flush();
 	}
 

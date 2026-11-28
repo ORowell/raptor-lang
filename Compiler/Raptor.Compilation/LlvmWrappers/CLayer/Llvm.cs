@@ -29,8 +29,21 @@ public class Llvm
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmGetModuleName", ExactSpelling = true)]
     public static unsafe extern sbyte* GetModuleName(LlvmModuleRef module);
 
-    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmSplitModule", ExactSpelling = true)]
-    public static unsafe extern uint SplitModule(LlvmModuleRef module, uint count, LlvmModuleRef* outModules);
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmSplitModuleToBitcode", ExactSpelling = true)]
+    public static unsafe extern LlvmBitcodePartsRef SplitModuleToBitcode(LlvmModuleRef module, uint count);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmBitcodePartsCount", ExactSpelling = true)]
+    public static unsafe extern uint BitcodePartsCount(LlvmBitcodePartsRef parts);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmEmitBitcodePartToFile", ExactSpelling = true)]
+    public static unsafe extern void EmitBitcodePartToFile(
+        LlvmBitcodePartsRef parts,
+        uint index,
+        LlvmTargetMachineRef templateMachine,
+        sbyte* fileName);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmDisposeBitcodeParts", ExactSpelling = true)]
+    public static unsafe extern void DisposeBitcodeParts(LlvmBitcodePartsRef parts);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmValidateModule", ExactSpelling = true)]
     public static unsafe extern void ValidateModule(LlvmModuleRef module);
