@@ -39,11 +39,6 @@ public struct LlvmModuleRef
     public nint Ref { get; set; }
 }
 
-public struct LlvmBitcodePartsRef
-{
-    public nint Ref { get; set; }
-}
-
 public struct LlvmTargetMachineRef
 {
     public nint Ref { get; set; }

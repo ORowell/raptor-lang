@@ -187,10 +187,10 @@ public static class Compiler
             WriteIiToFile(llvmInfo, logger, compileOptions.Name);
         }
 
-        var splitModules = SplitModule(llvmInfo, logger, out int partCount);
-        OutputBitcode(llvmInfo, splitModules, partCount, logger, compileOptions.Name);
+        var splitModules = SplitModule(llvmInfo, logger);
+        OutputBitcode(llvmInfo, splitModules, logger, compileOptions.Name);
 
-        long linkingDurationMs = PerformLinking(logger, compileOptions, partCount);
+        long linkingDurationMs = PerformLinking(logger, compileOptions, splitModules.Length);
 
         if(compileOptions.OutputType == OutputType.Lib)
         {
@@ -838,17 +838,21 @@ public static class Compiler
         logger.Log($"IR text output in {sw.ElapsedMilliseconds}ms.");
     }
 
-    private static unsafe LlvmBitcodePartsRef SplitModule(LlvmInfo llvmInfo, ILogger logger, out int partCount)
+    private static unsafe LlvmModuleRef[] SplitModule(LlvmInfo llvmInfo, ILogger logger)
     {
         var sw = Stopwatch.StartNew();
 
-        Llvm.ValidateModule(llvmInfo.Module);
-
         const uint count = 8;
-        LlvmBitcodePartsRef parts = Llvm.SplitModuleToBitcode(llvmInfo.Module, count);
-        partCount = (int)Llvm.BitcodePartsCount(parts);
+        var parts = new LlvmModuleRef[count];
+        uint written;
+        fixed (LlvmModuleRef* p = parts)
+        {
+            written = Llvm.SplitModule(llvmInfo.Module, count, p);
+        }
 
-        logger.Log($"IR module split into {partCount} parts in {sw.ElapsedMilliseconds}ms.");
+        Array.Resize(ref parts, (int)written);
+
+        logger.Log($"IR module split into {written} parts in {sw.ElapsedMilliseconds}ms.");
         return parts;
     }
 
@@ -857,26 +861,20 @@ public static class Compiler
         return Enumerable.Range(0, partCount).Select(i => $"obj\\{outputName}.{i}.obj").ToArray();
     }
 
-    private static unsafe void OutputBitcode(
-        LlvmInfo llvmInfo,
-        LlvmBitcodePartsRef parts,
-        int partCount,
-        ILogger logger,
-        string outputName)
+    private static unsafe void OutputBitcode(LlvmInfo llvmInfo, LlvmModuleRef[] modules, ILogger logger, string outputName)
     {
         var sw = Stopwatch.StartNew();
 
-        string[] objectFiles = GetObjectFiles(outputName, partCount);
-        Parallel.For(0, partCount, i =>
+        string[] objectFiles = GetObjectFiles(outputName, modules.Length);
+        for (int i = 0; i < modules.Length; i++)
         {
-            Llvm.EmitBitcodePartToFile(
-                parts,
-                (uint)i,
-                llvmInfo.TargetMachine,
-                objectFiles[i].ToSbytes());
-        });
+            Llvm.ValidateModule(modules[i]);
 
-        Llvm.DisposeBitcodeParts(parts);
+            Llvm.TargetMachineEmitToFile(
+                llvmInfo.TargetMachine,
+                modules[i],
+                objectFiles[i].ToSbytes());
+        }
 
         logger.Log($"IR bitcode output in {sw.ElapsedMilliseconds}ms.");
     }
