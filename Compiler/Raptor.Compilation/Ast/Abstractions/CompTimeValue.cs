@@ -106,6 +106,11 @@ public class CompTimeValue
             writer.WriteInt(AsValueType<int>());
             return;
         }
+        else if (Type.IsFloat())
+        {
+            writer.WriteInt(BitConverter.SingleToInt32Bits(AsValueType<float>()));
+            return;
+        }
         else if (Type == primitives.Bool)
         {
             writer.WriteBool(AsValueType<bool>());
@@ -142,7 +147,8 @@ public class CompTimeValue
         }
         else if (type.IsFloat())
         {
-            throw new CompilerException("Deserialising floating point values is not currently supported.");
+            float value = BitConverter.Int32BitsToSingle(reader.ReadInt());
+            return new CompTimeValue(value, type);
         }
         else if (type == primitives.Bool)
         {
@@ -165,7 +171,7 @@ public class CompTimeValue
 
     private bool CanSerialise(Primitives primitives)
     {
-        if (Type.IsInt() || Type == primitives.Bool)
+        if (Type.IsInt() || Type.IsFloat() || Type == primitives.Bool)
         {
             return true;
         }
