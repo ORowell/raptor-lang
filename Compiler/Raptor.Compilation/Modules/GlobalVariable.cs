@@ -10,18 +10,7 @@ namespace Raptor.Compilation.Modules
 {
     public class GlobalVariable
     {
-        record NotAnalysed(IExpr Init);
-        record Analysing;
-        record Analysed(CompTimeValue Value, bool FromLibrary);
-        record UnknownLibraryValue;
-
-        union AnalysedState(
-            NotAnalysed,
-            Analysing,
-            Analysed,
-            UnknownLibraryValue);
-
-        private AnalysedState _analysedState;
+        private CompTimeAnalysisState _analysedState;
         private ValueRef? _llvm;
 
         public GlobalVariable(
@@ -49,7 +38,7 @@ namespace Raptor.Compilation.Modules
             bool fromLibrary,
             string sourcePackage,
             ModuleName moduleName,
-            CompTimeValue? init)
+            CompTimeValue init)
         {
             Name = name;
             Type = type;
@@ -57,7 +46,7 @@ namespace Raptor.Compilation.Modules
             FromLibrary = fromLibrary;
             SourcePackage = sourcePackage;
             ModuleName = moduleName;
-            _analysedState = init != null ? new Analysed(init, fromLibrary) : new UnknownLibraryValue();
+            _analysedState = new Analysed(init, fromLibrary);
         }
 
         public string Name { get; }
@@ -83,8 +72,6 @@ namespace Raptor.Compilation.Modules
                     return new CompTimeValue(false, context.Primitives.Bool);
                 case Analysed analysed:
                     return analysed.Value;
-                case UnknownLibraryValue:
-                    return null;
                 default:
                     throw new CompilerException("Unknown analysed state.");
             }

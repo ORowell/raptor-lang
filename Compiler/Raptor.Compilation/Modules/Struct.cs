@@ -1,4 +1,5 @@
-﻿using Raptor.Compilation.BuildLogging;
+﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Manifests;
 using System.Diagnostics;
@@ -64,6 +65,14 @@ public class Struct
     public ulong Size => _size ?? throw new CompilerException("Tried to access type size before it was set");
 
     public PartiallyGeneratedGenericType? FinishGeneration { get; set; }
+
+    public void AnalyseFieldDefaultValues(AnalysisContext context, BuildState buildState)
+    {
+        foreach (StructField field in Fields)
+        {
+            field?.GetDefaultValue(context, buildState);
+        }
+    }
 
     public bool IsArray()
     {
@@ -169,7 +178,8 @@ public class Struct
                     var newStructField = new StructField(
                         "@@data",
                         llvmInfo.Primitives.I64.ArrayType((int)(largestVariantSize / 8) + (int)(largestVariantSize % 8 == 0 ? 0 : 1)),
-                        AccessModifier.Public);
+                        AccessModifier.Public,
+                        null);
                     AddFields([.. Fields, newStructField]);
                     Type.AddStructFields([newStructField]);
 
@@ -178,7 +188,8 @@ public class Struct
                         var paddingField = new StructField(
                             "@@padding",
                             llvmInfo.Primitives.I64.ArrayType((int)((largestVariantSize - variantStruct.Size) / 8)),
-                            AccessModifier.Public);
+                            AccessModifier.Public,
+                            null);
 
                         // Only add to LLVM struct, as adding to the Struct would cause issues with extracts and libraries
                         variantStruct.Type.AddStructFieldsWithLlvmSet([paddingField], llvmInfo);

@@ -65,7 +65,7 @@ public class EnumExpr : ITopLevelExpr
 
         var fields = new List<StructField>
         {
-            new StructField("!!inbuilt_enum_value", moduleContext.I32, AccessModifier.Public),
+            new StructField("!!inbuilt_enum_value", moduleContext.I32, AccessModifier.Public, null),
         };
 
         Dictionary<string, EnumVariant> items = _items.ToDictionary(

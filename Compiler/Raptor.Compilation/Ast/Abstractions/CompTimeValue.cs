@@ -92,13 +92,6 @@ public class CompTimeValue
 
     public void Serialise(ByteWriter writer, Primitives primitives)
     {
-        bool canSerialise = CanSerialise(primitives);
-        writer.WriteBool(canSerialise);
-        if(!canSerialise)
-        {
-            return;
-        }
-
         Type.Serialise(writer);
 
         if (Type.IsInt())
@@ -130,14 +123,8 @@ public class CompTimeValue
         }
     }
 
-    public static CompTimeValue? Deserialise(ByteReader reader, Dictionary<string, TypeRef> typeLookup, Primitives primitives)
+    public static CompTimeValue Deserialise(ByteReader reader, Dictionary<string, TypeRef> typeLookup, Primitives primitives)
     {
-        bool canSerialise = reader.ReadBool();
-        if(!canSerialise)
-        {
-            return null;
-        }
-
         TypeRef type = TypeRef.Deserialise(reader, typeLookup, primitives);
 
         if (type.IsInt())
@@ -161,34 +148,10 @@ public class CompTimeValue
         for (int i = 0; i < fieldCount; i++)
         {
             string fieldName = reader.ReadString();
-            CompTimeValue fieldValue = Deserialise(reader, typeLookup, primitives)
-                ?? throw new CompilerException($"Field '{fieldName}' could not be deserialised.");
+            CompTimeValue fieldValue = Deserialise(reader, typeLookup, primitives);
             dict.Add(fieldName, fieldValue);
         }
 
         return new CompTimeValue(dict, type);
-    }
-
-    private bool CanSerialise(Primitives primitives)
-    {
-        if (Type.IsInt() || Type.IsFloat() || Type == primitives.Bool)
-        {
-            return true;
-        }
-
-        if (_value is not Dictionary<string, CompTimeValue> fields)
-        {
-            return false;
-        }
-
-        foreach (KeyValuePair<string, CompTimeValue> pair in fields)
-        {
-            if (!pair.Value.CanSerialise(primitives))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

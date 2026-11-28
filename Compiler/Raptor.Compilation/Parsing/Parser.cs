@@ -901,8 +901,6 @@ public class Parser
         var fields = new List<StructFieldDescription>();
         var operatorOverloads = new List<FunctionExpr>();
 
-        // Shorthand: struct Name(a T, b U); or struct Name(a T, b U) { operator overloads }
-        // Shorthand fields are public, unless the struct is private (a public field can't reference a private type)
         AccessModifier shorthandFieldAccess = access == AccessModifier.Private ? AccessModifier.Private : AccessModifier.Public;
         bool isShorthand = state.Token == '(';
         if (isShorthand)
@@ -916,9 +914,18 @@ public class Parser
                 state = _lexer.Next();
                 TypeDescription type = TypeParser.ReadType(_lexer, _primitives);
 
-                fields.Add(new StructFieldDescription(fieldName, type, shorthandFieldAccess));
-
                 state = _lexer.Next();
+
+                IExpr? defaultValue = null;
+                if(state.Token == '=')
+                {
+                    state = _lexer.Next();
+                    defaultValue = Parse(out bool _);
+                    state = _lexer.Current();
+                }
+
+                fields.Add(new StructFieldDescription(fieldName, type, shorthandFieldAccess, defaultValue));
+
                 if (state.Token == ')')
                 {
                     break;
@@ -970,6 +977,15 @@ public class Parser
 
                 state = _lexer.Next();
                 TypeDescription type = TypeParser.ReadType(_lexer, _primitives);
+                state = _lexer.Next();
+
+                IExpr? defaultValue = null;
+                if (state.Token == '=')
+                {
+                    state = _lexer.Next();
+                    defaultValue = Parse(out bool _);
+                    state = _lexer.Current();
+                }
 
                 if (isShorthand)
                 {
@@ -977,12 +993,10 @@ public class Parser
                         LogRepo.InvalidStructMember,
                         $"Struct '{structName}' defines its fields in its parameter list, so field '{fieldName}' can not be defined in the body.");
                 }
-                else
-                {
-                    fields.Add(new StructFieldDescription(fieldName, type, fieldAccess));
-                }
 
-                ValidateToken(_lexer.Next(), ';');
+                fields.Add(new StructFieldDescription(fieldName, type, fieldAccess, defaultValue));
+
+                ValidateToken(state, ';');
                 state = _lexer.Next();
                 continue;
             }
@@ -1361,7 +1375,7 @@ public class Parser
                 state = _lexer.Next();
                 TypeDescription type = TypeParser.ReadType(_lexer, _primitives);
 
-                fields.Add(new StructFieldDescription(name, type, AccessModifier.Public));
+                fields.Add(new StructFieldDescription(name, type, AccessModifier.Public, null));
 
                 state = _lexer.Next();
                 if (state.Token == '}')

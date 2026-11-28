@@ -65,7 +65,7 @@ public static class Internals
 
         StructField[] fields =
         [
-            new StructField("data", elementType.ArrayType(count), AccessModifier.Private),
+            new StructField("data", elementType.ArrayType(count), AccessModifier.Private, null),
         ];
 
         arrayType.AddStructFields(fields);
