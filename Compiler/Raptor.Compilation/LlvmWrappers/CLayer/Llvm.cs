@@ -29,6 +29,9 @@ public class Llvm
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmGetModuleName", ExactSpelling = true)]
     public static unsafe extern sbyte* GetModuleName(LlvmModuleRef module);
 
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmSplitModule", ExactSpelling = true)]
+    public static unsafe extern uint SplitModule(LlvmModuleRef module, uint count, LlvmModuleRef* outModules);
+
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmValidateModule", ExactSpelling = true)]
     public static unsafe extern void ValidateModule(LlvmModuleRef module);
 

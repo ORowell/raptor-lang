@@ -19,6 +19,7 @@
 #include "llvm/ExecutionEngine/Orc/ExecutionUtils.h"
 #include "llvm/ExecutionEngine/SectionMemoryManager.h"
 #include "llvm/Object/ObjectFile.h"
+#include "llvm/Transforms/Utils/SplitModule.h"
 
 using namespace llvm;
 using namespace llvm::object;
@@ -65,13 +66,36 @@ extern "C"
 		return module->getName().data();
 	}
 
+	// Splits the module into up to `count` partitions. Writes the partitions into `outModules`
+	// (caller-allocated, with room for `count` pointers) and returns how many were written.
+	// Ownership of each partition passes to the caller. The source module is left in a
+	// moved-from state by LLVM and should not be used afterwards.
+	RAPTOR_C_LAYER_API unsigned int LlvmSplitModule(Module* module, unsigned count, Module** outModules)
+	{
+		unsigned int written = 0;
+
+		SplitModule(*module, count, [&](std::unique_ptr<Module> part)
+		{
+			if (written < count)
+			{
+				outModules[written++] = part.release();
+			}
+		});
+
+		return written;
+	}
+
 	RAPTOR_C_LAYER_API void LlvmValidateModule(Module* module)
 	{
 		std::string str;
 		raw_string_ostream stream(str);
 		verifyModule(*module, &stream);
 		stream.flush();
-		std::cout << str << std::endl;
+
+		if (str.length() > 0)
+		{
+			std::cout << str << std::endl;
+		}
 	}
 
 	RAPTOR_C_LAYER_API void LlvmPrintModuleToFile(Module* module, const char* fileName)

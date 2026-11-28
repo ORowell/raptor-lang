@@ -187,9 +187,10 @@ public static class Compiler
             WriteIiToFile(llvmInfo, logger, compileOptions.Name);
         }
 
-        OutputBitcode(llvmInfo, logger, compileOptions.Name);
+        var splitModules = SplitModule(llvmInfo, logger);
+        OutputBitcode(llvmInfo, splitModules, logger, compileOptions.Name);
 
-        long linkingDurationMs = PerformLinking(logger, compileOptions);
+        long linkingDurationMs = PerformLinking(logger, compileOptions, splitModules.Length);
 
         if(compileOptions.OutputType == OutputType.Lib)
         {
@@ -837,21 +838,48 @@ public static class Compiler
         logger.Log($"IR text output in {sw.ElapsedMilliseconds}ms.");
     }
 
-    private static unsafe void OutputBitcode(LlvmInfo llvmInfo, ILogger logger, string outputName)
+    private static unsafe LlvmModuleRef[] SplitModule(LlvmInfo llvmInfo, ILogger logger)
     {
         var sw = Stopwatch.StartNew();
 
-        Llvm.ValidateModule(llvmInfo.Module);
+        const uint count = 8;
+        var parts = new LlvmModuleRef[count];
+        uint written;
+        fixed (LlvmModuleRef* p = parts)
+        {
+            written = Llvm.SplitModule(llvmInfo.Module, count, p);
+        }
 
-        Llvm.TargetMachineEmitToFile(
-            llvmInfo.TargetMachine,
-            llvmInfo.Module,
-            $"obj\\{outputName}.obj".ToSbytes());
+        Array.Resize(ref parts, (int)written);
+
+        logger.Log($"IR module split into {written} parts in {sw.ElapsedMilliseconds}ms.");
+        return parts;
+    }
+
+    private static string[] GetObjectFiles(string outputName, int partCount)
+    {
+        return Enumerable.Range(0, partCount).Select(i => $"obj\\{outputName}.{i}.obj").ToArray();
+    }
+
+    private static unsafe void OutputBitcode(LlvmInfo llvmInfo, LlvmModuleRef[] modules, ILogger logger, string outputName)
+    {
+        var sw = Stopwatch.StartNew();
+
+        string[] objectFiles = GetObjectFiles(outputName, modules.Length);
+        for (int i = 0; i < modules.Length; i++)
+        {
+            Llvm.ValidateModule(modules[i]);
+
+            Llvm.TargetMachineEmitToFile(
+                llvmInfo.TargetMachine,
+                modules[i],
+                objectFiles[i].ToSbytes());
+        }
 
         logger.Log($"IR bitcode output in {sw.ElapsedMilliseconds}ms.");
     }
 
-    private static unsafe long PerformLinking(ILogger logger, CompileOptions compileOptions)
+    private static unsafe long PerformLinking(ILogger logger, CompileOptions compileOptions, int partCount)
     {
         var sw = Stopwatch.StartNew();
 
@@ -866,13 +894,14 @@ public static class Compiler
         }
 
         string outputName = compileOptions.Name;
+        string objectArgs = string.Join(" ", GetObjectFiles(outputName, partCount).Select(f => $"\"{f}\""));
 
         string linker;
         string args;
         if (compileOptions.OutputType == OutputType.Exe)
         {
             linker = "lld-link";
-            args = $"\"obj\\{outputName}.obj\" {librariesArgs} -defaultlib:libcmt -defaultlib:libvcruntime -defaultlib:libucrt -out:\"bin\\{outputName}.exe\"";
+            args = $"{objectArgs} {librariesArgs} -defaultlib:libcmt -defaultlib:libvcruntime -defaultlib:libucrt -out:\"bin\\{outputName}.exe\"";
             if(compileOptions.DebugSymbols)
             {
                 args += " /DEBUG";
@@ -881,7 +910,7 @@ public static class Compiler
         else
         {
             linker = "llvm-lib";
-            args = $"\"obj\\{outputName}.obj\" {librariesArgs} -out:\"bin\\{outputName}.lib\"";
+            args = $"{objectArgs} {librariesArgs} -out:\"bin\\{outputName}.lib\"";
         }
 
         var p = new Process
