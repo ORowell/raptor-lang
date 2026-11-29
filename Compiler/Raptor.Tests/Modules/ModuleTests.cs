@@ -61,6 +61,8 @@ public class ModuleTests
     [TestCase("ShorthandStructPublicFields", "71\n6\n")]
     [TestCase("ShorthandStructPublicFieldsGenericStruct", "71\n6\n")]
     [TestCase("ShorthandPrivateStructPrivateFieldType", "7\n")]
+    [TestCase("DefaultValuesDifferentModule", "1, 2\n1, 20\n")]
+    [TestCase("ShorthandDefaultValuesDifferentModule", "1, 2\n1, 20\n")]
     public void Run(string folderName, string result)
     {
         string dir = Path.Combine("Modules/Scripts", folderName);
@@ -225,6 +227,7 @@ public class ModuleTests
     [TestCase("GenericFunctionOtherModuleConstraintNotMet", LogRepo.InvalidGenericArgument)]
     [TestCase("GlobalVariablePrivateOtherModule", LogRepo.UnknownVariableOrFunction)]
     [TestCase("AmbiguousGlobalVariable", LogRepo.AmbiguousFunctionOrVariable)]
+    [TestCase("DefaultValuesPrivateFieldOutsideModule", LogRepo.InvalidStructInit)]
     public void Error(string folderName, params string[] errors)
     {
         string dir = Path.Combine("Modules/Scripts", folderName);

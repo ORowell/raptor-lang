@@ -14,6 +14,8 @@ public class GenericStructTests
     [TestCase("MultipleGenericArgs", "5, 7\n")]
     [TestCase("MutateGenericStruct", "2\n3\n")]
     [TestCase("MutateGenericStructPointer", "3\n4\n")]
+    [TestCase("DefaultValues", "5, 2\n")]
+    [TestCase("ShorthandDefaultValues", "5, 2\n")]
     public void Run(string file, string result)
     {
         TestRunner.TestResult([Path.Combine("GenericStructs/Scripts", $"{file}.raptor")], result);

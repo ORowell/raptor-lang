@@ -1,0 +1,7 @@
+module test.Other;
+
+pub struct Vec2
+{
+    x i32 = 1;
+    pub y i32 = 2;
+}

@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+    v Vec2 = Vec2{};
+}
+
+fn GetValue() i32
+{
+    return 5;
+}
+
+struct Vec2(x i32 = GetValue(), y i32 = 2);

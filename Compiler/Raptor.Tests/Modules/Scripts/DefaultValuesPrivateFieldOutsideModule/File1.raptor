@@ -1,0 +1,8 @@
+module Main;
+
+using test.Other;
+
+fn Main()
+{
+    v Vec2 = Vec2{ y: 5 };
+}

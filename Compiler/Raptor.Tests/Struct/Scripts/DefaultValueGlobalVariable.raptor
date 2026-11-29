@@ -1,0 +1,17 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+base i32 = 7;
+
+fn Main()
+{
+    v Vec2 = Vec2{};
+    printf(CStr("%d, %d\n"), v.x, v.y);
+}
+
+struct Vec2
+{
+    x i32 = base;
+    y i32 = 2;
+}

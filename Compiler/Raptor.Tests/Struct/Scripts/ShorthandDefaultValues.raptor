@@ -1,0 +1,11 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+    v Vec3 = Vec3{};
+    printf(CStr("%d, %d, %d\n"), v.x, v.y, v.z);
+}
+
+struct Vec3(x i32 = 1, y i32 = 2, z i32 = 3);

@@ -1,0 +1,10 @@
+module test.Other;
+
+extern printf(str i8*, ...);
+
+pub struct Vec2(x i32 = 1, y i32 = 2);
+
+pub fn Print(v Vec2)
+{
+    printf(CStr("%d, %d\n"), v.x, v.y);
+}

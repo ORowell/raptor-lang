@@ -1,0 +1,10 @@
+module testLib.MyLib;
+
+extern printf(str i8*, ...);
+
+export struct Vec2(x i32 = 1, y i32 = 2);
+
+export fn Print(v Vec2)
+{
+    printf(CStr("%d, %d\n"), v.x, v.y);
+}

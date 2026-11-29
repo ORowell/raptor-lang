@@ -1,0 +1,14 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+    v Vec2 = Vec2{};
+}
+
+struct Vec2
+{
+    x i32 = true;
+    y i32 = 2;
+}

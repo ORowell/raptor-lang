@@ -1,0 +1,11 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+    v Pair!<i32> = Pair!<i32>{ first: 5 };
+    printf(CStr("%d, %d\n"), v.first, v.second);
+}
+
+struct Pair!<T>(first T, second i32 = 2);
