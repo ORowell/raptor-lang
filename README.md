@@ -550,7 +550,7 @@ fn Main()
 
 ### Default Values
 
-You can provide default values for struct fields. These will be used when a value for that field is not provided during in a struct initialiser.
+You can provide default values for struct fields. These will be used when a value for that field is not provided in a struct initialiser.
 
 ```
 module Main;
