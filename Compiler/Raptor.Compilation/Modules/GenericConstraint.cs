@@ -1,4 +1,5 @@
-﻿using Raptor.Compilation.Ast.Abstractions;
+﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.Lexing;
 using Raptor.Compilation.LlvmWrappers;
@@ -509,8 +510,8 @@ public class GenericConstraint
             new TypeDescription("R", buildState),
             [
                 Internals.ContextFunctionArgumentDescription(buildState),
-                new FunctionArgumentDescription("param1", new TypeDescription("T1", buildState, true), false),
-                new FunctionArgumentDescription("param2", new TypeDescription("T2", buildState, true), false)
+                new FunctionArgumentDescription("param1", new TypeDescription("T1", buildState, true), false, null),
+                new FunctionArgumentDescription("param2", new TypeDescription("T2", buildState, true), false, null)
             ]);
     }
 
@@ -521,8 +522,8 @@ public class GenericConstraint
             new TypeDescription("bool", buildState),
             [
                 Internals.ContextFunctionArgumentDescription(buildState),
-                new FunctionArgumentDescription("param1", new TypeDescription("T", buildState, true), false),
-                new FunctionArgumentDescription("param2", new TypeDescription("T", buildState, true), false),
+                new FunctionArgumentDescription("param1", new TypeDescription("T", buildState, true), false, null),
+                new FunctionArgumentDescription("param2", new TypeDescription("T", buildState, true), false, null),
             ]);
     }
 
@@ -534,9 +535,9 @@ public class GenericConstraint
             new TypeDescription("R", buildState),
             [
                 Internals.ContextFunctionArgumentDescription(buildState),
-                new FunctionArgumentDescription("param1", new TypeDescription("T1", buildState, true), false),
-                new FunctionArgumentDescription("param2", new TypeDescription("T2", buildState), false),
-                new FunctionArgumentDescription("forStore", new TypeDescription("bool", buildState), false)
+                new FunctionArgumentDescription("param1", new TypeDescription("T1", buildState, true), false, null),
+                new FunctionArgumentDescription("param2", new TypeDescription("T2", buildState), false, null),
+                new FunctionArgumentDescription("forStore", new TypeDescription("bool", buildState), false, null)
             ]);
     }
 }

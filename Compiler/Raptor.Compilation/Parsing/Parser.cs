@@ -2218,7 +2218,7 @@ public class Parser
         {
             if (state.Token == Tokens.Varargs)
             {
-                args.Add(new FunctionArgumentDescription("...", new TypeDescription(_primitives.Void, _lexer.GetBuildState()), true));
+                args.Add(new FunctionArgumentDescription("...", new TypeDescription(_primitives.Void, _lexer.GetBuildState()), true, null));
 
                 state = _lexer.Next();
                 state = ValidateToken(state, ')');
@@ -2238,7 +2238,7 @@ public class Parser
                 isVarargs = true;
             }
 
-            args.Add(new FunctionArgumentDescription(argName, argType, isVarargs));
+            args.Add(new FunctionArgumentDescription(argName, argType, isVarargs, null));
 
             state = _lexer.Next();
 

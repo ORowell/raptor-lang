@@ -494,7 +494,7 @@ public class Module
         writer.WriteInt(exportedFunctions.Count());
         foreach(Function func in exportedFunctions)
         {
-            func.Serialise(writer);
+            func.Serialise(writer, primitives);
         }
 
         writer.WriteInt(exportedGenericStructs.Count());

@@ -87,7 +87,7 @@ public class FunctionExpr : ITopLevelExpr
                 FunctionArgument fa = x.ToFunctionArgument(moduleContext, genericLookup);
                 if (x.IsVarargs)
                 {
-                    return new FunctionArgument(fa.Name, fa.Type.SliceType());
+                    return new FunctionArgument(fa.Name, fa.Type.SliceType(), (IExpr?)null);
                 }
                 return fa;
             }).ToArray();
@@ -258,7 +258,7 @@ public class FunctionExpr : ITopLevelExpr
         return new FunctionExpr(
             _name,
             _returnType,
-            _args.Select(x => new FunctionArgumentDescription(x.Name, x.Type, x.IsVarargs)).ToArray(),
+            _args.Select(x => new FunctionArgumentDescription(x.Name, x.Type, x.IsVarargs, x.DefaultValue)).ToArray(),
             access,
             _unsafe,
             _containingStruct != null ? newStructName : null,
