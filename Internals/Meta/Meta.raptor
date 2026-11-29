@@ -59,12 +59,12 @@ export struct Project
 	get name string;
 	get version ProjectVersion;
 	get optimisationLevel OptimisationLevel;
-	get externUnsafe bool;
+	get externUnsafe bool = true;
 	get files string[+];
 	get libraries IncludedLibrary[+];
     get isMetaProgram bool;
 	get additionalCompileFlags AdditionalCompileFlag[+];
-	get emitIiToFile bool;
+	get emitIiToFile bool = false;
 }
 
 // If you're updating this, you also need to update the C# to match
