@@ -82,6 +82,13 @@ namespace Raptor.Compilation.Modules
             _analysedState = new Analysing();
 
             ICodeGen value = expr.Analyse(context, false);
+            if(value.Type(context) != Type)
+            {
+                buildState.Add(
+                    LogRepo.InvalidGlobalVariable,
+                    $"Global variable '{Name}' expects '{Type.DisplayString()}' but is declared as type '{value.Type(context).DisplayString()}'.");
+            }
+
             CompTimeValue? compTimeValue = value.AsCompTimeValue(context);
             if(compTimeValue != null)
             {

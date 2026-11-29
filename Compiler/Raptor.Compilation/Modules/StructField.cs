@@ -77,6 +77,13 @@ public class StructField
         _defaultValue = new Analysing();
 
         ICodeGen value = expr.Analyse(context, false);
+        if (value.Type(context) != Type)
+        {
+            buildState.Add(
+                LogRepo.InvalidStructMember,
+                $"Struct field '{Name}' expects '{Type.DisplayString()}' but is declared as type '{value.Type(context).DisplayString()}'.");
+        }
+
         CompTimeValue? compTimeValue = value.AsCompTimeValue(context);
         if (compTimeValue != null)
         {

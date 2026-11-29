@@ -43,6 +43,7 @@ public class VariableTests
     [TestCase("GlobalVariableMut", LogRepo.InvalidGlobalVariable)]
     [TestCase("GlobalVariableVar", LogRepo.InvalidGlobalVariable)]
     [TestCase("GlobalVariableDuplicate", LogRepo.VariableAlreadyExists)]
+    [TestCase("GlobalVariableTypesDoNotMatch", LogRepo.InvalidGlobalVariable)]
     public void Error(string file, params string[] errors)
     {
         TestRunner.TestErrors([Path.Combine("Variables/Scripts", $"{file}.raptor")], errors);
