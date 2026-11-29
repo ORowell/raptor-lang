@@ -179,7 +179,7 @@ public class Struct
                         "@@data",
                         llvmInfo.Primitives.I64.ArrayType((int)(largestVariantSize / 8) + (int)(largestVariantSize % 8 == 0 ? 0 : 1)),
                         AccessModifier.Public,
-                        null);
+                        (IExpr?)null);
                     AddFields([.. Fields, newStructField]);
                     Type.AddStructFields([newStructField]);
 
@@ -189,7 +189,7 @@ public class Struct
                             "@@padding",
                             llvmInfo.Primitives.I64.ArrayType((int)((largestVariantSize - variantStruct.Size) / 8)),
                             AccessModifier.Public,
-                            null);
+                            (IExpr?)null);
 
                         // Only add to LLVM struct, as adding to the Struct would cause issues with extracts and libraries
                         variantStruct.Type.AddStructFieldsWithLlvmSet([paddingField], llvmInfo);
@@ -218,7 +218,7 @@ public class Struct
         _calculatingSize = false;
     }
 
-    public void Serialise(ByteWriter writer)
+    public void Serialise(ByteWriter writer, Primitives primitives)
     {
         writer.WriteString(Name);
         writer.WriteInt((int)StructType);
@@ -228,14 +228,14 @@ public class Struct
         writer.WriteInt(Fields.Length);
         foreach (StructField field in Fields)
         {
-            field.Serialise(writer);
+            field.Serialise(writer, primitives);
         }
 
         writer.WriteInt(EnumItems.Count);
         foreach(KeyValuePair<string, EnumVariant> pair in EnumItems)
         {
             writer.WriteString(pair.Key);
-            pair.Value.Serialise(writer);
+            pair.Value.Serialise(writer, primitives);
         }
     }
 

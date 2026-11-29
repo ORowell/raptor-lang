@@ -15,14 +15,14 @@ public class EnumVariant
 
     public StructField[] Fields { get; }
 
-    public void Serialise(ByteWriter writer)
+    public void Serialise(ByteWriter writer, Primitives primitives)
     {
         writer.WriteInt(Value);
 
         writer.WriteInt(Fields.Length);
         foreach(StructField field in Fields)
         {
-            field.Serialise(writer);
+            field.Serialise(writer, primitives);
         }
     }
 

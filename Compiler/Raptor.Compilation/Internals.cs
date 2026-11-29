@@ -1,4 +1,5 @@
-﻿using Raptor.Compilation.BuildLogging;
+﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.Lexing;
 using Raptor.Compilation.LlvmWrappers;
@@ -65,7 +66,7 @@ public static class Internals
 
         StructField[] fields =
         [
-            new StructField("data", elementType.ArrayType(count), AccessModifier.Private, null),
+            new StructField("data", elementType.ArrayType(count), AccessModifier.Private, (IExpr?)null),
         ];
 
         arrayType.AddStructFields(fields);

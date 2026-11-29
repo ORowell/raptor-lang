@@ -16,10 +16,26 @@ public class StructField
         Name = name;
         Type = type;
         Access = access;
-        
-        if(defaultValue != null)
+
+        if (defaultValue != null)
         {
             _defaultValue = new NotAnalysed(defaultValue);
+        }
+        else
+        {
+            _defaultValue = null;
+        }
+    }
+
+    public StructField(string name, TypeRef type, AccessModifier access, CompTimeValue? defaultValue)
+    {
+        Name = name;
+        Type = type;
+        Access = access;
+
+        if (defaultValue != null)
+        {
+            _defaultValue = new Analysed(defaultValue, true);
         }
         else
         {
@@ -75,13 +91,23 @@ public class StructField
         return fakeResult;
     }
 
-    public void Serialise(ByteWriter writer)
+    public void Serialise(ByteWriter writer, Primitives primitives)
     {
         writer.WriteString(Name);
         Type.Serialise(writer);
         writer.WriteInt((int)Access);
 
-        // TODO: Serialise default value
+        writer.WriteBool(_defaultValue != null);
+        switch (_defaultValue)
+        {
+            case NotAnalysed notAnalysed:
+                throw new CompilerException("Cannot serialise a field that has not been analysed.");
+            case Analysing:
+                throw new CompilerException("Cannot serialise a field that is currently being analysed.");
+            case Analysed analysed:
+                analysed.Value.Serialise(writer, primitives);
+                break;
+        }
     }
 
     public static StructField Deserialise(
@@ -92,8 +118,12 @@ public class StructField
         string name = reader.ReadString();
         TypeRef type = TypeRef.Deserialise(reader, typeLookup, primitives);
         AccessModifier access = (AccessModifier)reader.ReadInt();
-        // TODO: Deserialise default value
 
-        return new StructField(name, type, access, null);
+        bool hasDefaultValue = reader.ReadBool();
+        CompTimeValue? defaultValue = hasDefaultValue
+            ? CompTimeValue.Deserialise(reader, typeLookup, primitives)
+            : null;
+
+        return new StructField(name, type, access, defaultValue);
     }
 }

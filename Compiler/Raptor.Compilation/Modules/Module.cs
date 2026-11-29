@@ -488,7 +488,7 @@ public class Module
         writer.WriteInt(exportedStructs.Count());
         foreach(Struct s in exportedStructs)
         {
-            s.Serialise(writer);
+            s.Serialise(writer, primitives);
         }
 
         writer.WriteInt(exportedFunctions.Count());
