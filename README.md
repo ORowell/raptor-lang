@@ -548,6 +548,39 @@ fn Main()
 }
 ```
 
+### Default Values
+
+You can provide default values for struct fields. These will be used when a value for that field is not provided during in a struct initialiser.
+
+```
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+    // Since all the fields on Vec2 have defaults, the initialiser can be empty
+    v2 Vec2 = Vec2{};
+
+    // z doesn't have a default value so must be provided. x has a default value but one can be provided anyway
+    v3 Vec3 = Vec3{ x: 5, z: 7 };
+}
+
+struct Vec2
+{
+    x i32 = 0;
+    y i32 = 0;
+}
+
+// The same rules apply for short-hand syntax
+// Z is not optional, but the other values are
+struct Vec3(x i32 = 0, y i32 = 0, z i32);
+```
+
+When using the `..` operator, that will take preference over default values.
+
+Default values must be known at compile time.
+
 ### Internals
 Structs are not packed.
 
