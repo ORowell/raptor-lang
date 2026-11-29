@@ -1,3 +1,4 @@
+using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.CodeGen.Abstractions;
@@ -5,6 +6,7 @@ using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Parsing;
 using Raptor.Compilation.Variables;
+using System.Reflection;
 
 namespace Raptor.Compilation.Ast;
 
@@ -90,50 +92,68 @@ public class StructInitExpr : IExpr
             }
         }
 
-        var expectedFields = @struct.Fields.ToList();
-        var presentFields = new HashSet<string>();
-
+        List<StructField> expectedFields = @struct.Fields.ToList();
         var fieldInits = new List<FieldInit>();
-        foreach (FieldInitDescription fieldInit in _fields)
-        {
-            ICodeGen fieldInitCodeGen = fieldInit.Value.Analyse(context, false);
+        var defaultValues = new Dictionary<string, CompTimeValue>();
 
-            StructField? expectedField = expectedFields.FirstOrDefault(x => x.Name == fieldInit.Name);
-            if (expectedField == null)
+        foreach(var presentField in _fields)
+        {
+            if(!expectedFields.Any(x => x.Name == presentField.Name))
             {
                 _buildState.Add(
                     LogRepo.InvalidStructInit,
-                    $"Unknown field '{fieldInit.Name}' provided to struct initialiser for type '{@struct.Name}'.");
+                    $"Field '{presentField.Name}' does not exist on struct '{@struct.Name}'.");
+            }
+        }
+
+        foreach (StructField expectedField in expectedFields)
+        {
+            FieldInitDescription[] providedFields = _fields.Where(x => x.Name == expectedField.Name).ToArray();
+            if(providedFields.Length > 1)
+            {
+                _buildState.Add(
+                    LogRepo.InvalidStructInit,
+                    $"Duplicate '{expectedField.Name}' provided to struct initialiser for type '{@struct.Name}'.");
                 continue;
             }
 
-            if(presentFields.Contains(fieldInit.Name))
+            FieldInitDescription? providedField = providedFields.FirstOrDefault();
+
+            if(providedField != null)
             {
-                _buildState.Add(
-                    LogRepo.InvalidStructInit,
-                    $"Duplicate '{fieldInit.Name}' provided to struct initialiser for type '{@struct.Name}'.");
+                var fieldInitCodeGen = providedField.Value.Analyse(context, false);
+                TypeRef providedType = fieldInitCodeGen.Type(context);
+                if (!providedType.ValidateMatches(expectedField.Type, false))
+                {
+                    _buildState.Add(
+                        LogRepo.InvalidStructInit,
+                        $"Expected '{providedField.Name}' to have type '{expectedField.Type.DisplayString()}' but found '{providedType.DisplayString()}'.");
+                }
+
+                fieldInits.Add(new FieldInit(providedField.Name, fieldInitCodeGen));
+            }
+            else if(spread != null)
+            {
+                // Spread fields will be handled by the spread initialiser
                 continue;
             }
-
-            TypeRef providedType = fieldInitCodeGen.Type(context);
-            if (!providedType.ValidateMatches(expectedField.Type, false))
+            else if(expectedField.HasDefaultValue())
+            {
+                defaultValues.Add(
+                    expectedField.Name,
+                    expectedField.GetDefaultValue(context, _buildState)
+                        ?? throw new CompilerException("Default value exists but does not exist."));
+                continue;
+            }
+            else
             {
                 _buildState.Add(
                     LogRepo.InvalidStructInit,
-                    $"Expected '{fieldInit.Name}' to have type '{expectedField.Type.DisplayString()}' but found '{providedType.DisplayString()}'.");
+                    $"Expected field '{expectedField.Name}' to be initialised for struct '{@struct.Name}' but it was not provided.");
+                continue;
             }
-
-            presentFields.Add(fieldInit.Name);
-            fieldInits.Add(new FieldInit(fieldInit.Name, fieldInitCodeGen));
         }
 
-        if (expectedFields.Count != _fields.Length && spread == null)
-        {
-            _buildState.Add(
-                LogRepo.InvalidStructInit,
-                $"Expected {expectedFields.Count} fields to initialise {@struct.Name} but found {_fields.Length}.");
-        }
-
-        return new StructInitCodeGen(@struct, fieldInits.ToArray(), spread, _variableName, _buildState);
+        return new StructInitCodeGen(@struct, fieldInits.ToArray(), spread, defaultValues, _variableName, _buildState);
     }
 }

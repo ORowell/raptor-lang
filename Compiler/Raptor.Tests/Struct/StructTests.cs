@@ -47,7 +47,7 @@ public class StructTests
     [TestCase("InitialiserMissingArgs", LogRepo.InvalidStructInit)]
     [TestCase("InitialiserTypesDoNotMatch", LogRepo.InvalidStructInit)]
     [TestCase("InitialiserMutabilityDoNotMatch", LogRepo.InvalidStructInit)]
-    [TestCase("InitialiserDuplicate", LogRepo.InvalidStructInit)]
+    [TestCase("InitialiserDuplicate", LogRepo.InvalidStructInit, LogRepo.InvalidStructInit)]
     [TestCase("InitialiserUnknownAdditionalField", LogRepo.InvalidStructInit, LogRepo.InvalidStructInit)]
     [TestCase("InitialiserUnknownReplacingField", LogRepo.InvalidStructInit)]
     [TestCase("SpreadWrongType", LogRepo.InvalidStructInit)]

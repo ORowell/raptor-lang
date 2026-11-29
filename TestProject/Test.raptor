@@ -5,7 +5,10 @@ extern printf(str i8*, ...);
 fn Main()
 {
     v2 Vec2 = Vec2{};
+    Print(&v2);
+
     v3 Vec3 = Vec3{};
+    Print(&v3);
 }
 
 struct Vec2
@@ -14,4 +17,14 @@ struct Vec2
     y i32 = 0;
 }
 
+fn Print(v Vec2*)
+{
+    printf(CStr("Vec2(%d, %d)\n"), v.x, v.y);
+}
+
 struct Vec3(x i32 = 0, y i32 = 0, z i32 = 0);
+
+fn Print(v Vec3*)
+{
+    printf(CStr("Vec3(%d, %d, %d)\n"), v.x, v.y, v.z);
+}

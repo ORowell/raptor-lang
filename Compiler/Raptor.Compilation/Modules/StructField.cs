@@ -33,6 +33,8 @@ public class StructField
 
     public AccessModifier Access { get; }
 
+    public bool HasDefaultValue() => _defaultValue != null;
+
     public CompTimeValue? GetDefaultValue(AnalysisContext context, BuildState buildState)
     {
         if(_defaultValue == null)

@@ -24,7 +24,7 @@ public class GenericStructTests
     [TestCase("GenericStructContainsItself", LogRepo.InvalidField)]
     [TestCase("TooFewGenericArgs", LogRepo.InvalidGenericArgument, LogRepo.UnknownType)]
     [TestCase("TooManyGenericArgs", LogRepo.InvalidGenericArgument, LogRepo.UnknownType)]
-    [TestCase("InitialiserDuplicate", LogRepo.InvalidStructInit)]
+    [TestCase("InitialiserDuplicate", LogRepo.InvalidStructInit, LogRepo.InvalidStructInit)]
     [TestCase("InitialiserMissingArgs", LogRepo.InvalidStructInit)]
     [TestCase("InitialiserMutabilityDoNotMatch", LogRepo.InvalidStructInit)]
     [TestCase("InitialiserTypesDoNotMatch", LogRepo.InvalidStructInit)]
