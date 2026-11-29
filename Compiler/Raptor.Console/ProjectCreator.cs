@@ -59,7 +59,11 @@ extern printf(str i8*);
 
 fn {functionName}()
 {{
-    printf(CStr(""Hello, world!\n""));
+    // TODO: I really need to make a proper API for console logging...
+    unsafe(CallUnsafe)
+    {{
+        printf(CStr(""Hello, world!\n""));
+    }}
 }}";
 
         File.WriteAllText(Path.Combine(projectName, fileName), contents);
@@ -93,12 +97,10 @@ fn GetProject(flags CompileFlags*) Project*
         outputType: OutputType::{outputType},
         debugSymbols: true,
         optimisationLevel: OptimisationLevel::None,
-        externUnsafe: false,
         files: files,
         libraries: libs,
         isMetaProgram: false,
-        additionalCompileFlags: additionalCompileFlags,
-		emitIiToFile: false
+        additionalCompileFlags: additionalCompileFlags
     }});
 }}
 
