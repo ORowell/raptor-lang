@@ -236,6 +236,8 @@ public class FunctionExpr : ITopLevelExpr
             AnalyseOperatorOverload(context.ModuleContext, context.GenericLookup);
         }
 
+        _func.AnalyseDefaultValues(context, _buildState);
+
         return new FunctionCodeGen(
             _func,
             codeGen,

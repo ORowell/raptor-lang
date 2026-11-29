@@ -1,4 +1,6 @@
-﻿using Raptor.Compilation.Lexing;
+﻿using Raptor.Compilation.Ast;
+using Raptor.Compilation.BuildLogging;
+using Raptor.Compilation.Lexing;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Manifests;
 using System.Diagnostics;
@@ -70,6 +72,14 @@ public class Function : IFunction
     public string SourcePackage { get; }
 
     public CodeLocation Location { get; }
+
+    public void AnalyseDefaultValues(AnalysisContext context, BuildState buildState)
+    {
+        foreach (FunctionArgument arg in Args)
+        {
+            arg.GetDefaultValue(context, buildState);
+        }
+    }
 
     FunctionArgument[]? IFunction.Args(ModuleContext moduleContext, GenericArgument[]? genericArgs)
     {

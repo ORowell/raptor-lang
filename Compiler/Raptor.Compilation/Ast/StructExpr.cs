@@ -123,7 +123,7 @@ public class StructExpr : ITopLevelExpr
             operatorOverloads.Add(operatorOverload.Analyse(context, false));
         }
 
-        s.AnalyseFieldDefaultValues(context, _buildState);
+        s.AnalyseDefaultValues(context, _buildState);
 
         return new StructCodeGen(s.Type, operatorOverloads.ToArray(), _buildState);
     }
