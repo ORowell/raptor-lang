@@ -97,6 +97,18 @@ public class FunctionExpr : ITopLevelExpr
             args = _args.Select(x => x.ToFunctionArgument(moduleContext, genericLookup)).ToArray();
         }
 
+        if(_body == null && _args.Any(x => x.DefaultValue != null))
+        {
+            _buildState.Add(LogRepo.InvalidDefaultValue, "Default values are not allowed on extern functions.");
+            return;
+        }
+
+        if(_containingStruct != null && _args.Any(x => x.DefaultValue != null))
+        {
+            _buildState.Add(LogRepo.InvalidDefaultValue, "Default values are not allowed on struct member functions.");
+            return;
+        }
+
         foreach (FunctionArgument arg in args)
         {
             if(arg.Type == moduleContext.Void)
