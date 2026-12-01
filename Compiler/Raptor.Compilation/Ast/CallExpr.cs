@@ -148,7 +148,9 @@ public class CallExpr : IExpr
 
             if(lookupResult.Result == FunctionLookupResultType.IncorrectArgs)
             {
-                _buildState.Add(LogRepo.InvalidArguments, $"Invalid arguments passed to function '{funcName}'. Found ({string.Join(", ", actualArgs.Select(a => a.DisplayString()))})");
+                _buildState.Add(
+                    LogRepo.InvalidArguments,
+                    $"Invalid arguments passed to function '{funcName}'. Found ({string.Join(", ", actualArgs.Select(a => a.DisplayString()).Concat(namedArgs.Select(b => $"{b.Name}: {b.Value.Type(context).DisplayString()}")))})");
                 return new NoCodeGen(context.Primitives.Unknown);
             }
 
