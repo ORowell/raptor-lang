@@ -1,16 +1,14 @@
-﻿using Raptor.Compilation.Ast;
-using Raptor.Compilation.Modules;
+﻿using Raptor.Compilation.Modules;
 
 namespace Raptor.Compilation.Parsing;
 
 public class FunctionArgumentDescription
 {
-    public FunctionArgumentDescription(string name, TypeDescription type, bool isVarargs, IExpr? defaultValue)
+    public FunctionArgumentDescription(string name, TypeDescription type, bool isVarargs)
     {
         Name = name;
         Type = type;
         IsVarargs = isVarargs;
-        DefaultValue = defaultValue;
     }
 
     public string Name { get; }
@@ -19,10 +17,8 @@ public class FunctionArgumentDescription
 
     public bool IsVarargs { get; }
 
-    public IExpr? DefaultValue { get; }
-
     public FunctionArgument ToFunctionArgument(ModuleContext moduleContext, GenericLookup genericLookup)
     {
-        return new FunctionArgument(Name, Type.ToType(moduleContext, genericLookup), DefaultValue);
+        return new FunctionArgument(Name, Type.ToType(moduleContext, genericLookup));
     }
 }

@@ -101,7 +101,7 @@ public class Function : IFunction
         return llvm.Call(builder, args, ReturnType);
     }
 
-    public void Serialise(ByteWriter writer, Primitives primitives)
+    public void Serialise(ByteWriter writer)
     {
         writer.WriteString(Name);
         writer.WriteString(SourcePackage);
@@ -111,7 +111,7 @@ public class Function : IFunction
         writer.WriteInt(Args.Length);
         foreach(FunctionArgument arg in Args)
         {
-            arg.Serialise(writer, primitives);
+            arg.Serialise(writer);
         }
 
         writer.WriteBool(Unsafe);

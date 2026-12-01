@@ -1,5 +1,4 @@
-﻿using Raptor.Compilation.Ast;
-using Raptor.Compilation.BuildLogging;
+﻿using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.LlvmWrappers;
 
 namespace Raptor.Compilation.Modules;
@@ -60,7 +59,7 @@ public class BaseModule : Module
         RegisterFunction(
             StackRestoreFuncName,
             moduleRegistry.Primitives.Void,
-            [new FunctionArgument("ptr", moduleRegistry.Primitives.I8.PointerType(), (IExpr?)null)],
+            [new FunctionArgument("ptr", moduleRegistry.Primitives.I8.PointerType())],
             ExternSource.C,
             buildState,
             AccessModifier.Public,
@@ -86,8 +85,8 @@ public class BaseModule : Module
     {
         FunctionArgument[] lenArgs =
         [
-            new("context", MutContextPtr(), (IExpr?)null),
-            new("slice", moduleRegistry.Primitives.I8.SliceType().PointerType(), (IExpr?)null),
+            new("context", MutContextPtr()),
+            new("slice", moduleRegistry.Primitives.I8.SliceType().PointerType()),
         ];
 
         RegisterFunction(
@@ -106,9 +105,9 @@ public class BaseModule : Module
 
         FunctionArgument[] fromPtrArgs =
         [
-            new("context", MutContextPtr(), (IExpr?)null),
-            new("ptr", moduleRegistry.Primitives.I8.PointerType(), (IExpr?)null),
-            new("length", moduleRegistry.Primitives.I32, (IExpr?)null),
+            new("context", MutContextPtr()),
+            new("ptr", moduleRegistry.Primitives.I8.PointerType()),
+            new("length", moduleRegistry.Primitives.I32),
         ];
 
         RegisterFunction(

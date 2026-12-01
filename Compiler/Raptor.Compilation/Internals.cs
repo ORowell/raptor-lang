@@ -136,10 +136,10 @@ public static class Internals
         TypeRef thisType = mut ? arrayType.Mutable().PointerType() : arrayType.PointerType();
         FunctionArgument[] indexNotMutFuncArgs =
         [
-            new FunctionArgument("context", moduleContext.MutContextPtr(), (IExpr?)null),
-            new FunctionArgument("this", thisType, (IExpr?)null),
-            new FunctionArgument("index", moduleContext.I32.PointerType(), (IExpr?)null),
-            new FunctionArgument("forStore", moduleContext.Bool, (IExpr?)null),
+            new FunctionArgument("context", moduleContext.MutContextPtr()),
+            new FunctionArgument("this", thisType),
+            new FunctionArgument("index", moduleContext.I32.PointerType()),
+            new FunctionArgument("forStore", moduleContext.Bool),
         ];
 
         return elementSourceModule.RegisterFunction(
@@ -171,7 +171,7 @@ public static class Internals
         return elementSourceModule.RegisterFunction(
             "len",
             moduleContext.I32,
-            [new FunctionArgument("context", lengthArgs[0], (IExpr?)null), new FunctionArgument("this", lengthArgs[1], (IExpr?)null)],
+            [new FunctionArgument("context", lengthArgs[0]), new FunctionArgument("this", lengthArgs[1])],
             ExternSource.None,
             buildState,
             export ? AccessModifier.Export : AccessModifier.Public,
@@ -221,7 +221,7 @@ public static class Internals
 
     public static FunctionArgumentDescription ContextFunctionArgumentDescription(BuildState buildState)
     {
-        return new FunctionArgumentDescription("context", TypeDescription.MutContextPtr(buildState), false, null);
+        return new FunctionArgumentDescription("context", TypeDescription.MutContextPtr(buildState), false);
     }
 
     public static ValueRef ContextValueRef(CodeGenContext context, BuildState buildState)
