@@ -78,6 +78,12 @@ public class FunctionExpr : ITopLevelExpr
             return;
         }
 
+        if(isVarargs && _optionalArgs.Length > 0)
+        {
+            _buildState.Add(LogRepo.InvalidVarargs, "Variadic arguments cannot be used with optional parameters.");
+            return;
+        }
+
         FunctionArgument[] args;
         if (isVarargs && _body == null)
         {

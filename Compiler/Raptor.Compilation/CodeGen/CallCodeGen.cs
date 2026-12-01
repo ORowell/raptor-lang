@@ -13,6 +13,7 @@ public class CallCodeGen : ICodeGen
 {
     private readonly Function? _func;
     private readonly ICodeGen[] _args;
+    private readonly NamedFunctionArgumentValue[] _namedArgs;
     private readonly ICodeGen? _funcPtr;
 
     private readonly string? _variableName;
@@ -24,6 +25,7 @@ public class CallCodeGen : ICodeGen
     public CallCodeGen(
         Function? func,
         ICodeGen[] args,
+        NamedFunctionArgumentValue[] namedArgs,
         ICodeGen? funcPtr,
         string? variableName,
         TypeRef returnType,
@@ -32,6 +34,7 @@ public class CallCodeGen : ICodeGen
     {
         _func = func;
         _args = args;
+        _namedArgs = namedArgs;
         _funcPtr = funcPtr;
         _variableName = variableName;
         _returnType = returnType;
@@ -55,12 +58,18 @@ public class CallCodeGen : ICodeGen
         if (_externSource == ExternSource.None || _externSource == ExternSource.Raptor)
         {
             ValueRef runtimeContext = Internals.ContextValueRef(context, _buildState);
-            args = [runtimeContext, .. args];
+            args = [runtimeContext, ..args];
         }
 
         if (isNonExternVarargs && _func != null)
         {
             args = PackVarargsIntoSlice(context, args, _func);
+        }
+
+        ValueRef[] optionalArgs = GetOptionalArgs(context);
+        if(optionalArgs.Length > 0)
+        {
+            args = [..args, ..optionalArgs];
         }
 
         ValueRef result;
@@ -95,6 +104,27 @@ public class CallCodeGen : ICodeGen
         context.Scope[_variableName].Ptr = alloca;
 
         return result;
+    }
+
+    private ValueRef[] GetOptionalArgs(CodeGenContext context)
+    {
+        var additionalArgs = new List<ValueRef>();
+        foreach (NamedFunctionArgumentValue optionalArg in _namedArgs)
+        {
+            switch(optionalArg.Value)
+            {
+                case ICodeGen codeGen:
+                    additionalArgs.Add(codeGen.CodeGen(context));
+                    break;
+                case CompTimeValue compTimeValue:
+                    additionalArgs.Add(compTimeValue.AsConstInit(context.LlvmInfo, context.ModuleContext));
+                    break;
+                default:
+                    throw new CompilerException("Unknown optional argument value type.");
+            }
+        }
+
+        return additionalArgs.ToArray();
     }
 
     private ValueRef[] PackVarargsIntoSlice(CodeGenContext context, ValueRef[] args, Function func)

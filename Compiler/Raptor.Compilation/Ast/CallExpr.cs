@@ -107,6 +107,7 @@ public class CallExpr : IExpr
         ICodeGen? funcPtr = null;
         Function? func = null;
         ExternSource externSource;
+        NamedFunctionArgumentValue[] namedArgValues;
 
         if (funcPtrExpr == null && _funcName != null)
         {
@@ -161,6 +162,21 @@ public class CallExpr : IExpr
             expectedArgs = func.Args.Select(x => x.Type).ToArray();
             name = func.Name;
             @unsafe = func.Unsafe;
+
+            var namedArgValuesList = new List<NamedFunctionArgumentValue>();
+            foreach (var optionalArg in func.OptionalArgs)
+            {
+                NamedFunctionArgument? namedArg = namedArgs.FirstOrDefault(x => x.Name == optionalArg.Name);
+                if (namedArg != null)
+                {
+                    namedArgValuesList.Add(namedArg.Value);
+                }
+                else
+                {
+                    namedArgValuesList.Add(optionalArg.GetDefaultValue(context, _buildState));
+                }
+            }
+            namedArgValues = namedArgValuesList.ToArray();
         }
         else if(funcPtrExpr != null)
         {
@@ -179,6 +195,7 @@ public class CallExpr : IExpr
             expectedArgs = funcDetails.Args;
             name = type.DisplayString();
             @unsafe = false;    // Checking whether it's unsafe is done during the func ptr lookup
+            namedArgValues = [];
         }
         else
         {
@@ -266,7 +283,7 @@ public class CallExpr : IExpr
             _buildState.Add(LogRepo.UseUnsafeFunctionOutsideUnsafe, $"Can not call '{name}' outside of an unsafe block or function.");
         }
 
-        return new CallCodeGen(func, argCodeGens, funcPtr, variableName, returnType, externSource, _buildState);
+        return new CallCodeGen(func, argCodeGens, namedArgValues, funcPtr, variableName, returnType, externSource, _buildState);
     }
 
     private void ValidateArgTypes(TypeRef[] expectedArgs, TypeRef[] actualArgs, int count, string name)
