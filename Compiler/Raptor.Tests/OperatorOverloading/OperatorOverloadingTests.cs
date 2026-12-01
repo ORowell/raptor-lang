@@ -45,8 +45,6 @@ public class OperatorOverloadingTests
     [TestCase("EqualsConstraintPrimitive", "False")]
     [TestCase("NotEqualsConstraint", "True")]
     [TestCase("IndexConstraint", "5")]
-    [TestCase("OptionalParams", "14, 16\n6, 16\n")]
-    [TestCase("OptionalParamsIndex", "2\n")]
     public void TestResult(string file, string output)
     {
         TestRunner.TestResult([Path.Combine("OperatorOverloading/Scripts", $"{file}.raptor")], output);
@@ -118,9 +116,8 @@ public class OperatorOverloadingTests
     [TestCase("IndexRhsNotPointer", LogRepo.InvalidOperatorOverload, LogRepo.InvalidOperatorOverload)]
     [TestCase("IndexMissingForStore", LogRepo.InvalidOperatorOverload, LogRepo.InvalidOperatorOverload)]
     [TestCase("IndexForStoreNotBool", LogRepo.InvalidOperatorOverload, LogRepo.InvalidOperatorOverload)]
-    [TestCase("OptionalParamsDefaultWrongType", LogRepo.InvalidFunctionParameter)]
-    [TestCase("OptionalParamsAmbiguousWithRequiredOverload", LogRepo.AmbiguousFunctionOrVariable, LogRepo.InvalidStore)]
-    [TestCase("OptionalParamsWithVarargs", LogRepo.InvalidVarargs)]
+    [TestCase("OptionalParams", LogRepo.InvalidStructMember, LogRepo.InvalidStructMember)]
+    [TestCase("OptionalParamsIndex", LogRepo.InvalidStructMember)]
     public void TestError(string file, params string[] errors)
     {
         TestRunner.TestErrors([Path.Combine("OperatorOverloading/Scripts", $"{file}.raptor")], errors);

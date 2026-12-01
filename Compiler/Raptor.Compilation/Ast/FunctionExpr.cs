@@ -84,6 +84,18 @@ public class FunctionExpr : ITopLevelExpr
             return;
         }
 
+        if(_optionalArgs.Length > 0 && _containingStruct != null)
+        {
+            _buildState.Add(LogRepo.InvalidStructMember, "Struct member functions cannot have optional parameters.");
+            return;
+        }
+
+        if(_optionalArgs.Length > 0 && _body == null)
+        {
+            _buildState.Add(LogRepo.InvalidFunctionParameter, "Optional parameters can only be used on non-extern functions.");
+            return;
+        }
+
         FunctionArgument[] args;
         if (isVarargs && _body == null)
         {
