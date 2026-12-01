@@ -4,9 +4,11 @@ namespace Raptor.Compilation.Modules;
 
 public static class FunctionSelection
 {
+    // TODO: use namedArgs
     public static FunctionLookupResult SelectFunctionOverload(
         IFunction[] candidates,
         TypeRef[] providedArgs,
+        NamedFunctionArgumentTyped[] namedArgs,
         ModuleContext moduleContext,
         GenericArgument[]? genericArgs)
     {

@@ -215,6 +215,7 @@ public static class Internals
         FunctionLookupResult panicFuncLookup = moduleRegistry.BaseModule.GetInternalFunction(
             "__internal_panic",
             [moduleRegistry.BaseModule.GetString().Type],
+            [],
             moduleRegistry);
 
         Function panicFunc = panicFuncLookup.ExtractFunction();
@@ -294,6 +295,7 @@ public static class Internals
         FunctionLookupResult getDefaultPanicHandler = moduleRegistry.BaseModule.GetInternalFunction(
             "GetDefaultPanicHandler",
             [contextPtr.Type],
+            [],
             moduleRegistry);
 
         ValueRef panicHandler = getDefaultPanicHandler.ExtractFunction().Call(builder, [contextPtr]);
@@ -307,6 +309,7 @@ public static class Internals
         FunctionLookupResult getDefaultAllocator = moduleRegistry.BaseModule.GetInternalFunction(
             "GetDefaultAllocator",
             [contextPtr.Type],
+            [],
             moduleRegistry);
 
         ValueRef globalAllocator = getDefaultAllocator.ExtractFunction().Call(builder, [contextPtr]);
@@ -320,6 +323,7 @@ public static class Internals
         FunctionLookupResult getDefaultTempAllocator = moduleRegistry.BaseModule.GetInternalFunction(
             "GetDefaultTempAllocator",
             [contextPtr.Type],
+            [],
             moduleRegistry);
 
         ValueRef tempAllocator = getDefaultTempAllocator.ExtractFunction().Call(builder, [contextPtr]);

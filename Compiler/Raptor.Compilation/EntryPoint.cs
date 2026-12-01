@@ -33,7 +33,7 @@ public static class EntryPoint
             return;
         }
 
-        FunctionLookupResult toCall = module.GetInternalFunction(toCallName, expectedArgs, moduleRegistry);
+        FunctionLookupResult toCall = module.GetInternalFunction(toCallName, expectedArgs, [], moduleRegistry);
 
         if (toCall.Result == FunctionLookupResultType.NoMatch)
         {
@@ -42,7 +42,7 @@ public static class EntryPoint
         }
         else if (backupExpectedArgs != null && toCall.Result == FunctionLookupResultType.IncorrectArgs)
         {
-            toCall = module.GetInternalFunction(toCallName, backupExpectedArgs, moduleRegistry);
+            toCall = module.GetInternalFunction(toCallName, backupExpectedArgs, [], moduleRegistry);
         }
 
         if (toCall.Result == FunctionLookupResultType.IncorrectArgs)
@@ -91,7 +91,7 @@ public static class EntryPoint
 
             ValueRef buildLogsSlice = args[buildLogsAsListPosition.Value];
             ValueRef list = metaModule
-                .GetInternalFunction("__build_logs_slice_to_list", [buildLogsSlice.Type], moduleRegistry)
+                .GetInternalFunction("__build_logs_slice_to_list", [buildLogsSlice.Type], [], moduleRegistry)
                 .ExtractFunction()
                 .Call(builder, [context, buildLogsSlice]);
 
@@ -110,7 +110,7 @@ public static class EntryPoint
 
             ValueRef buildLogsList = args[buildLogsAsListPosition.Value];
             metaModule
-                .GetInternalFunction("__promote_build_logs_list_to_heap", [buildLogsList.Type], moduleRegistry)
+                .GetInternalFunction("__promote_build_logs_list_to_heap", [buildLogsList.Type], [], moduleRegistry)
                 .ExtractFunction()
                 .Call(builder, [context, buildLogsList])
                 .Return(builder);
@@ -144,6 +144,7 @@ public static class EntryPoint
                 .GetInternalFunction(
                     "__extract_command_line_args",
                     [moduleRegistry.Primitives.I32, moduleRegistry.Primitives.I8.PointerType().PointerType()],
+                    [],
                     moduleRegistry)
                 .ExtractFunction();
 

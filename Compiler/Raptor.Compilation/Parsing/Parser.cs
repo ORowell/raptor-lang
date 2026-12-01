@@ -494,7 +494,8 @@ public class Parser
 
         state = _lexer.Next();
 
-        return new CallExpr(name, args, buildState, genericArgs);
+        // TODO: parse optional parameter properly.
+        return new CallExpr(name, args, [], buildState, genericArgs);
     }
 
     private IExpr[] ParseArguments(int endToken)

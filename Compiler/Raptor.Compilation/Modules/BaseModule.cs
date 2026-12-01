@@ -75,12 +75,12 @@ public class BaseModule : Module
 
     public Function GetStackSave(ModuleRegistry moduleRegistry)
     {
-        return GetInternalFunction(StackSaveFuncName, new TypeRef[0], moduleRegistry).ExtractFunction();
+        return GetInternalFunction(StackSaveFuncName, [], [], moduleRegistry).ExtractFunction();
     }
 
     public Function GetStackRestore(ModuleRegistry moduleRegistry)
     {
-        return GetInternalFunction(StackRestoreFuncName, [moduleRegistry.Primitives.I8.PointerType()], moduleRegistry).ExtractFunction();
+        return GetInternalFunction(StackRestoreFuncName, [moduleRegistry.Primitives.I8.PointerType()], [], moduleRegistry).ExtractFunction();
     }
 
     public void RegisterSliceFunctions(BuildState buildState, ModuleRegistry moduleRegistry, string packageName)
@@ -137,7 +137,7 @@ public class BaseModule : Module
 
     private void CodeGenSliceLength(IrBuilder builder, LlvmInfo llvmInfo, ModuleRegistry moduleRegistry)
     {
-        Function func = GetInternalFunction(SliceLengthFuncName, [moduleRegistry.Primitives.I8.PointerType()], moduleRegistry).ExtractFunction();
+        Function func = GetInternalFunction(SliceLengthFuncName, [moduleRegistry.Primitives.I8.PointerType()], [], moduleRegistry).ExtractFunction();
         ValueRef function = func.ToLlvm(llvmInfo);
         builder.PositionBuilderAtEnd(function.AppendBasicBlock("entry"));
 
@@ -149,7 +149,7 @@ public class BaseModule : Module
 
     private void CodeGenSliceFromPtr(IrBuilder builder, LlvmInfo llvmInfo, ModuleRegistry moduleRegistry)
     {
-        Function func = GetInternalFunction(SliceFromPtrFuncName, [moduleRegistry.Primitives.I8.PointerType()], moduleRegistry).ExtractFunction();
+        Function func = GetInternalFunction(SliceFromPtrFuncName, [moduleRegistry.Primitives.I8.PointerType()], [], moduleRegistry).ExtractFunction();
         ValueRef function = func.ToLlvm(llvmInfo);
         builder.PositionBuilderAtEnd(function.AppendBasicBlock("entry"));
 

@@ -76,7 +76,7 @@ public class CustomConstraint
         {
             TypeRef[] args = func.Args.Select(x => x.Type.ToType(moduleContext, constraintGenericLookup)).ToArray();
 
-            FunctionLookupResult lookup = moduleContext.GetFunction(func.Name, args, null, sourcePackage, false);
+            FunctionLookupResult lookup = moduleContext.GetFunction(func.Name, args, [], null, sourcePackage, false);
             Function? function = lookup.TryExtractFunction() as Function;
             if (function != null)
             {

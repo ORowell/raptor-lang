@@ -126,7 +126,7 @@ public class BinaryExpr : IExpr
             codeGen = [lhsOpOverload.Item2, rhsOpOverload.Item2];
         }
 
-        var callExpr = new CallExpr($"operator{op}", args, _buildState, null);
+        var callExpr = new CallExpr($"operator{op}", args, [], _buildState, null);
 
         return new OperatorOverloadCodeGen(
             lhsCodeGen,

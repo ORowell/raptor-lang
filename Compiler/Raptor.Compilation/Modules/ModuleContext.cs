@@ -173,6 +173,7 @@ public class ModuleContext
     public FunctionLookupResult GetFunction(
         string name,
         TypeRef[] argTypes,
+        NamedFunctionArgumentTyped[] namedArgs,
         GenericArgument[]? genericArgs,
         string callingPackage,
         bool exportOverride)
@@ -231,6 +232,7 @@ public class ModuleContext
         FunctionLookupResult withoutContext = FunctionSelection.SelectFunctionOverload(
             functions.ToArray(),
             argTypes,
+            namedArgs,
             this,
             genericArgs);
 
@@ -242,6 +244,7 @@ public class ModuleContext
         FunctionLookupResult withContext = FunctionSelection.SelectFunctionOverload(
             functions.ToArray(),
             [BaseModule().MutContextPtr(), ..argTypes],
+            namedArgs,
             this,
             genericArgs);
 
@@ -251,7 +254,7 @@ public class ModuleContext
             if(generateResult == null)
             {
                 // Go round again now it's generated.
-                var secondLookup = GetFunction(name, argTypes, genericArgs, callingPackage, true);
+                var secondLookup = GetFunction(name, argTypes, namedArgs, genericArgs, callingPackage, true);
                 if(secondLookup.Result == FunctionLookupResultType.NoMatch)
                 {
                     return secondLookup;

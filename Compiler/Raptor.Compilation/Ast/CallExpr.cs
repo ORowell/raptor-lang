@@ -13,6 +13,7 @@ public class CallExpr : IExpr
     private readonly string? _funcName;
 
     private readonly IExpr[] _args;
+    private readonly NamedFunctionArgumentDescription[] _namedArgs;
 
     private readonly BuildState _buildState;
 
@@ -20,12 +21,18 @@ public class CallExpr : IExpr
 
     private readonly IExpr? _providedFuncPtr;
 
-    public CallExpr(string funcName, IExpr[] args, BuildState buildState, GenericArgumentDescription[]? genericArgs)
+    public CallExpr(
+        string funcName,
+        IExpr[] args,
+        NamedFunctionArgumentDescription[] namedArgs,
+        BuildState buildState,
+        GenericArgumentDescription[]? genericArgs)
     {
         _funcName = funcName;
         _providedFuncPtr = null;
 
         _args = args;
+        _namedArgs = namedArgs;
         _buildState = buildState;
 
         _genericArgs = genericArgs;
@@ -37,6 +44,7 @@ public class CallExpr : IExpr
         _providedFuncPtr = funcPtr;
 
         _args = args;
+        _namedArgs = [];
         _buildState = buildState;
 
         _genericArgs = null;
@@ -75,6 +83,18 @@ public class CallExpr : IExpr
             }
         }
 
+        var namedArgs = new List<NamedFunctionArgument>();
+        foreach(var namedArg in _namedArgs)
+        {
+            if(namedArgs.Any(x => x.Name == namedArg.Name))
+            {
+                _buildState.Add(LogRepo.InvalidArguments, $"Duplicate named argument '{namedArg.Name}'.");
+            }
+
+            ICodeGen namedArgCodeGen = namedArg.Value.Analyse(context, false);
+            namedArgs.Add(new NamedFunctionArgument(namedArg.Name, namedArgCodeGen));
+        }
+
         IExpr? funcPtrExpr = _providedFuncPtr;
         if (_funcName != null && context.VarInfos.Contains(_funcName))
         {
@@ -109,6 +129,7 @@ public class CallExpr : IExpr
             FunctionLookupResult lookupResult = context.ModuleContext.GetFunction(
                 funcName,
                 actualArgs,
+                namedArgs.Select(x => new NamedFunctionArgumentTyped(x.Name, x.Value.Type(context))).ToArray(),
                 genericArgs,
                 context.GenericLookup.SourcePackage,
                 false);

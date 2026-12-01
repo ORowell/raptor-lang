@@ -88,7 +88,11 @@ public class Module
         TypeRef[] argTypes = args.Select(x => x.Type).ToArray();
         string mangledName = NameMangler.MangleIdentifier(name, argTypes, externSource, Name, isVarargs);
 
-        FunctionLookupResult lookup = GetFunctionSpecific(name, argTypes, moduleRegistry);
+        NamedFunctionArgumentTyped[] namedArgs = optionalArgs
+            .Select(x => new NamedFunctionArgumentTyped(x.Name, x.Type))
+            .ToArray();
+
+        FunctionLookupResult lookup = GetFunctionSpecific(name, argTypes, namedArgs, moduleRegistry);
         if(lookup.Result == FunctionLookupResultType.StrongMatch)
         {
             if (errorOnDuplicate)
@@ -142,7 +146,7 @@ public class Module
             _genericFunctions.Add(name, list);
         }
 
-        if (IsDuplicateGenericFunction(name, args, genericArgDefinitions, genericConstraints, moduleContext, buildState, sourcePackage))
+        if (IsDuplicateGenericFunction(name, args, optionalArgs, genericArgDefinitions, genericConstraints, moduleContext, buildState, sourcePackage))
         {
             buildState.Add(
                 LogRepo.DuplicateFunction,
@@ -172,6 +176,7 @@ public class Module
     private bool IsDuplicateGenericFunction(
         string name,
         FunctionArgumentDescription[] args,
+        OptionalFunctionArgumentDescription[] optionalArgs,
         string[] genericArgDefinitions,
         GenericConstraint[] genericConstraints,
         ModuleContext moduleContext,
@@ -207,18 +212,28 @@ public class Module
             .Select(x => x.ToFunctionArgument(moduleContext, genericLookup).Type)
             .ToArray();
 
+        NamedFunctionArgumentTyped[] namedArgs = optionalArgs
+            .Select(x => x.ToOptionalFunctionArgument(moduleContext, genericLookup))
+            .Select(x => new NamedFunctionArgumentTyped(x.Name, x.Type))
+            .ToArray();
+
         var selected = FunctionSelection.SelectFunctionOverload(
             totalFunctions.ToArray(),
             argTypes,
+            namedArgs,
             new ModuleContext(this, moduleContext.ModuleRegistry, moduleContext.ConstraintProvider),
             genericArgDefinitions.Select(x => new GenericArgument(genericLookup[x], true)).ToArray());
 
         return selected.Result == FunctionLookupResultType.StrongMatch;
     }
 
-    public FunctionLookupResult GetInternalFunction(string name, TypeRef[] argTypes, ModuleRegistry moduleRegistry)
+    public FunctionLookupResult GetInternalFunction(
+        string name,
+        TypeRef[] argTypes,
+        NamedFunctionArgumentTyped[] namedArgs,
+        ModuleRegistry moduleRegistry)
     {
-        FunctionLookupResult withoutContext = GetFunctionSpecific(name, argTypes, moduleRegistry);
+        FunctionLookupResult withoutContext = GetFunctionSpecific(name, argTypes, namedArgs, moduleRegistry);
         
         // Extern functions aren't mangled and so the context type isn't checked anyway
         if(withoutContext.Result == FunctionLookupResultType.StrongMatch)
@@ -226,7 +241,11 @@ public class Module
             return withoutContext;
         }
 
-        FunctionLookupResult withContext = GetFunctionSpecific(name, [moduleRegistry.BaseModule.MutContextPtr(), ..argTypes], moduleRegistry);
+        FunctionLookupResult withContext = GetFunctionSpecific(
+            name,
+            [moduleRegistry.BaseModule.MutContextPtr(), .. argTypes],
+            namedArgs,
+            moduleRegistry);
 
         if(withContext.Result != FunctionLookupResultType.NoMatch)
         {
@@ -236,7 +255,11 @@ public class Module
         return withoutContext;
     }
 
-    private FunctionLookupResult GetFunctionSpecific(string name, TypeRef[] argTypes, ModuleRegistry moduleRegistry)
+    private FunctionLookupResult GetFunctionSpecific(
+        string name,
+        TypeRef[] argTypes,
+        NamedFunctionArgumentTyped[] namedArgs,
+        ModuleRegistry moduleRegistry)
     {
         var totalFunctions = new List<IFunction>();
 
@@ -258,6 +281,7 @@ public class Module
         return FunctionSelection.SelectFunctionOverload(
             totalFunctions.ToArray(),
             argTypes,
+            namedArgs,
             new ModuleContext(this, moduleRegistry, new ConstraintProvider()),
             null);
     }
