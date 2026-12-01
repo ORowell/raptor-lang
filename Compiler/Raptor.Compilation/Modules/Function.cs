@@ -92,16 +92,19 @@ public class Function : IFunction
             return _llvmFunc;
         }
 
-        return (_llvmFunc = ValueRef.AddFunction(
+        var args = Args.Select(x => x.Type);
+        var optionalArgs = OptionalArgs.Select(x => x.Type);
+
+        return _llvmFunc = ValueRef.AddFunction(
             llvmInfo,
             MangledName,
             ReturnType,
-            Args.Select(x => x.Type).ToArray(),
+            args.Concat(optionalArgs).ToArray(),
             ModuleName,
             ExternSource,
             Export,
             IsVarargs && ExternSource == ExternSource.C,
-            llvmInfo.Primitives));
+            llvmInfo.Primitives);
     }
 
     public ValueRef Call(IrBuilder builder, ValueRef[] args)

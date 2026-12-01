@@ -111,20 +111,34 @@ internal class FunctionCodeGen : ICodeGen
         for (int i = 0; i < paramArr.Length; i++)
         {
             ValueRef arg = paramArr[i];
-            FunctionArgument funcArg = _func.Args[i];
 
-            TypeRef paramType = funcArg.Type;
+            string name;
+            TypeRef type;
+            if(i < _func.Args.Length)
+            {
+                FunctionArgument funcArg = _func.Args[i];
+                name = funcArg.Name;
+                type = funcArg.Type;
+            }
+            else
+            {
+                OptionalFunctionArgument funcArg = _func.OptionalArgs[i - _func.Args.Length];
+                name = funcArg.Name;
+                type = funcArg.Type;
+            }
 
-            arg.SetName(funcArg.Name);
+            TypeRef paramType = type;
 
-            ValueRef ptr = paramType.Alloca(context.Builder, funcArg.Name);
+            arg.SetName(name);
+
+            ValueRef ptr = paramType.Alloca(context.Builder, name);
             ptr.Store(context.Builder, arg);
 
-            context.Scope.AddVariable(funcArg.Name, _buildState);
-            context.Scope[funcArg.Name].Ptr = ptr;
+            context.Scope.AddVariable(name, _buildState);
+            context.Scope[name].Ptr = ptr;
 
             LlvmMetadataRef? diVariable = context.Builder.CreateDiVariable(
-                context.DebugScope, funcArg.Name, _buildState.Location, funcArg.Type.GetDiType(context.Builder, context.DebugScope));
+                context.DebugScope, name, _buildState.Location, type.GetDiType(context.Builder, context.DebugScope));
 
             if (diVariable != null)
             {
@@ -137,11 +151,14 @@ internal class FunctionCodeGen : ICodeGen
     {
         var args = new List<TypeRef>();
 
-        for(int i = 0; i < _func.Args.Length; i++)
+        foreach (FunctionArgument arg in _func.Args)
         {
-            TypeRef type = _func.Args[i].Type;
+            args.Add(arg.Type);
+        }
 
-            args.Add(type);
+        foreach (OptionalFunctionArgument arg in _func.OptionalArgs)
+        {
+            args.Add(arg.Type);
         }
 
         return args.ToArray();
