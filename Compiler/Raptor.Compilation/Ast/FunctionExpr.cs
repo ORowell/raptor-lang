@@ -174,39 +174,19 @@ public class FunctionExpr : ITopLevelExpr
         }
 
         var functionVarInfos = new VariableInfos();
-        foreach(FunctionArgumentDescription arg in _args)
+        foreach (FunctionArgumentDescription arg in _args)
         {
-            TypeRef type = arg.Type.ToType(context.ModuleContext, context.GenericLookup);
+            FunctionArgument functionArg = arg.ToFunctionArgument(context.ModuleContext, context.GenericLookup);
+            AnalyseArgAndPopulateVarInfo(context, functionVarInfos, arg.Name, functionArg.Type, arg.IsVarargs);
+        }
 
-            if (arg.IsVarargs)
-            {
-                type = type.SliceType();
-            }
+        foreach (OptionalFunctionArgumentDescription arg in _optionalArgs)
+        {
+            OptionalFunctionArgument optionalArg = arg.ToOptionalFunctionArgument(context.ModuleContext, context.GenericLookup);
+            AnalyseArgAndPopulateVarInfo(context, functionVarInfos, arg.Name, optionalArg.Type, false);
 
-            if(type.Mut)
-            {
-                _buildState.Add(
-                    LogRepo.InvalidMut,
-                    $"'{arg.Name}' was declared as mut, but this is not allowed for function paremeters.");
-            }
-
-            functionVarInfos.Add(
-                arg.Name,
-                new VariableInfo(arg.Name, type, context.ModuleContext.ModuleName(), context.ModuleRegistry, context.UnsafeFlag)
-                    .MarkInitialised(),
-                _buildState);
-
-            if(_access == AccessModifier.Export)
-            {
-                TypeRef argBase = type.BaseType();
-                Struct? argStruct = context.ModuleContext.GetStruct(argBase);
-                if(argStruct != null && !argStruct.Export)
-                {
-                    _buildState.Add(
-                        LogRepo.ExportedFunctionRequiresExportedTypes,
-                        $"Can not export function '{_name}' as the type for the argument '{argStruct.Name}' is not exported.");
-                }
-            }
+            // Calculate the default value at least once.
+            optionalArg.GetDefaultValue(context, _buildState);
         }
 
         TypeRef returnType = _returnType.ToType(context.ModuleContext, context.GenericLookup);
@@ -258,6 +238,44 @@ public class FunctionExpr : ITopLevelExpr
             codeGen,
             _buildState,
             _forGenericAnalysis);
+    }
+
+    private void AnalyseArgAndPopulateVarInfo(
+        AnalysisContext context,
+        VariableInfos functionVarInfos,
+        string argName,
+        TypeRef argType,
+        bool isVarArgs)
+    {
+        if (isVarArgs)
+        {
+            argType = argType.SliceType();
+        }
+
+        if (argType.Mut)
+        {
+            _buildState.Add(
+                LogRepo.InvalidMut,
+                $"'{argName}' was declared as mut, but this is not allowed for function paremeters.");
+        }
+
+        functionVarInfos.Add(
+            argName,
+            new VariableInfo(argName, argType, context.ModuleContext.ModuleName(), context.ModuleRegistry, context.UnsafeFlag)
+                .MarkInitialised(),
+            _buildState);
+
+        if (_access == AccessModifier.Export)
+        {
+            TypeRef argBase = argType.BaseType();
+            Struct? argStruct = context.ModuleContext.GetStruct(argBase);
+            if (argStruct != null && !argStruct.Export)
+            {
+                _buildState.Add(
+                    LogRepo.ExportedFunctionRequiresExportedTypes,
+                    $"Can not export function '{_name}' as the type for the argument '{argStruct.Name}' is not exported.");
+            }
+        }
     }
 
     public FunctionExpr CloneForGeneric(

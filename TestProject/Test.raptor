@@ -2,15 +2,15 @@ module Main;
 
 extern printf(str i8*, ...);
 
-fn PrintAll(args i32...)
-{
-	for (i in 0..len(&args))
-	{
-		printf(CStr("%d\n"), args[i]);
-	}
-}
-
 fn Main()
 {
-	PrintAll(1, 2, 3);
+    // Print();
+    // Print(x: 10);
+    // Print(y: 11);
+    // Print(x: 12, y: 13);
+}
+
+fn Print(x i32 = 5, y i32 = 6)
+{
+    printf(CStr("%d\n"), x);
 }
