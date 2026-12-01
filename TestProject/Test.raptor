@@ -1,36 +1,13 @@
-module Main;
+module test;
 
 extern printf(str i8*, ...);
 
-fn Main()
+export fn Print(x i32 = 5, y i32 = 6)
 {
-	v Vec2 = Vec2 { x: 1, y: 2 };
-	v2 Vec2 = Vec2 { x: 3, y: 4 };
-
-	v3 Vec2 = v + v2;
-	printf(CStr("%d, %d\n"), v3.x, v3.y);
-
-	v4 Vec2 = v * v2;
-	printf(CStr("%d, %d\n"), v4.x, v4.y);
+	printf(CStr("%d, %d\n"), x, y);
 }
 
-struct Vec2
+export fn PrintGeneric!<T>(val T, extra i32 = 7)
 {
-	x i32;
-	y i32;
-
-	fn operator+(lhs Vec2*, rhs Vec2*, offset i32 = 10) Vec2
-	{
-		return Vec2 { x: lhs.x + rhs.x + offset, y: lhs.y + rhs.y + offset };
-	}
-
-	fn operator*(lhs Vec2*, rhs Vec2*, scale i32 = 2, enabled bool = true) Vec2
-	{
-		if (!enabled)
-		{
-			return Vec2 { x: 0, y: 0 };
-		}
-
-		return Vec2 { x: lhs.x * rhs.x * scale, y: lhs.y * rhs.y * scale };
-	}
+	printf(CStr("generic: %d\n"), extra);
 }

@@ -198,13 +198,12 @@ public class FunctionExpr : ITopLevelExpr
             AnalyseArgAndPopulateVarInfo(context, functionVarInfos, arg.Name, functionArg.Type, arg.IsVarargs);
         }
 
-        foreach (OptionalFunctionArgumentDescription arg in _optionalArgs)
+        foreach (OptionalFunctionArgument arg in _func.OptionalArgs)
         {
-            OptionalFunctionArgument optionalArg = arg.ToOptionalFunctionArgument(context.ModuleContext, context.GenericLookup);
-            AnalyseArgAndPopulateVarInfo(context, functionVarInfos, arg.Name, optionalArg.Type, false);
+            AnalyseArgAndPopulateVarInfo(context, functionVarInfos, arg.Name, arg.Type, false);
 
-            // Calculate the default value at least once.
-            optionalArg.GetDefaultValue(context, _buildState);
+            // Calculate the default value at least once. I think this might be a bit 
+            arg.GetDefaultValue(context, _buildState);
         }
 
         TypeRef returnType = _returnType.ToType(context.ModuleContext, context.GenericLookup);

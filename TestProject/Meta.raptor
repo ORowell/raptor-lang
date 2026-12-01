@@ -22,7 +22,7 @@ fn GetProject(flags CompileFlags*) Project*
     {
         name: "test",
         version: ProjectVersion { major: 0, minor: 0, patch: 1, description: "prerelease" },
-        outputType: OutputType::Exe,
+        outputType: OutputType::Lib,
         debugSymbols: true,
         optimisationLevel: OptimisationLevel::None,
         externUnsafe: false,

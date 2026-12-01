@@ -87,7 +87,7 @@ public class OptionalFunctionArgument
 
         switch (_defaultValue)
         {
-            case NotAnalysed notAnalysed:
+            case NotAnalysed:
                 throw new CompilerException("Cannot serialise a field that has not been analysed.");
             case Analysing:
                 throw new CompilerException("Cannot serialise a field that is currently being analysed.");
