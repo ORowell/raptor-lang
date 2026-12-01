@@ -11,6 +11,7 @@ public class GenericFunction : IFunction
 {
     private readonly TypeDescription _returnType;
     private readonly FunctionArgumentDescription[] _args;
+    private readonly OptionalFunctionArgumentDescription[] _optionalArgs;
     private readonly bool _unsafe;
 
     private readonly string[] _genericArgDefinitions;
@@ -27,6 +28,7 @@ public class GenericFunction : IFunction
         string name,
         TypeDescription returnType,
         FunctionArgumentDescription[] args,
+        OptionalFunctionArgumentDescription[] optionalArgs,
         AccessModifier access,
         bool @unsafe,
         string[] genericArgDefinitions,
@@ -42,6 +44,7 @@ public class GenericFunction : IFunction
         Name = name;
         _returnType = returnType;
         _args = args;
+        _optionalArgs = optionalArgs;
         Access = access;
         _unsafe = @unsafe;
         _genericArgDefinitions = genericArgDefinitions;
@@ -124,6 +127,7 @@ public class GenericFunction : IFunction
             mangledName,
             _returnType,
             _args,
+            _optionalArgs,
             access,
             _unsafe,
             null,

@@ -3,18 +3,8 @@ using Raptor.Compilation.Manifests;
 
 namespace Raptor.Compilation.Modules;
 
-public class FunctionArgument
+public record FunctionArgument(string Name, TypeRef Type)
 {
-    public FunctionArgument(string name, TypeRef type)
-    {
-        Name = name;
-        Type = type;
-    }
-
-    public string Name { get; }
-
-    public TypeRef Type { get; }
-
     public void Serialise(ByteWriter writer)
     {
         writer.WriteString(Name);

@@ -6,6 +6,7 @@ using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Parsing;
 using Raptor.Compilation.Variables;
+using System.Numerics.Colors;
 
 namespace Raptor.Compilation.Ast;
 
@@ -14,6 +15,7 @@ public class FunctionExpr : ITopLevelExpr
     private readonly string _name;
     private readonly TypeDescription _returnType;
     private readonly FunctionArgumentDescription[] _args;
+    private readonly OptionalFunctionArgumentDescription[] _optionalArgs;
 
     private readonly AccessModifier _access;
     private readonly bool _unsafe;
@@ -32,6 +34,7 @@ public class FunctionExpr : ITopLevelExpr
         string name,
         TypeDescription returnType,
         FunctionArgumentDescription[] args,
+        OptionalFunctionArgumentDescription[] optionalArgs,
         AccessModifier access,
         bool @unsafe,
         string? containingStruct,
@@ -43,6 +46,7 @@ public class FunctionExpr : ITopLevelExpr
         _name = name;
         _returnType = returnType;
         _args = args;
+        _optionalArgs = optionalArgs;
         _access = access;
         _unsafe = @unsafe;
         _containingStruct = containingStruct;
@@ -97,9 +101,21 @@ public class FunctionExpr : ITopLevelExpr
             args = _args.Select(x => x.ToFunctionArgument(moduleContext, genericLookup)).ToArray();
         }
 
+        OptionalFunctionArgument[] optionalArgs = _optionalArgs
+            .Select(x => x.ToOptionalFunctionArgument(moduleContext, genericLookup))
+            .ToArray();
+
         foreach (FunctionArgument arg in args)
         {
             if(arg.Type == moduleContext.Void)
+            {
+                _buildState.Add(LogRepo.VoidParameter, "Function declaration can not declare void parameters.");
+            }
+        }
+
+        foreach(OptionalFunctionArgument optionalArg in optionalArgs)
+        {
+            if (optionalArg.Type == moduleContext.Void)
             {
                 _buildState.Add(LogRepo.VoidParameter, "Function declaration can not declare void parameters.");
             }
@@ -129,6 +145,7 @@ public class FunctionExpr : ITopLevelExpr
             _name,
             returnType,
             args,
+            optionalArgs,
             _body == null ? ExternSource.C : ExternSource.None,
             _buildState,
             _access,
@@ -259,6 +276,7 @@ public class FunctionExpr : ITopLevelExpr
             _name,
             _returnType,
             _args.Select(x => new FunctionArgumentDescription(x.Name, x.Type, x.IsVarargs)).ToArray(),
+            _optionalArgs.Select(x => new OptionalFunctionArgumentDescription(x.Name, x.Type, x.DefaultValue)).ToArray(),
             access,
             _unsafe,
             _containingStruct != null ? newStructName : null,

@@ -16,6 +16,7 @@ public class Function : IFunction
         string mangledName,
         TypeRef returnType,
         FunctionArgument[] args,
+        OptionalFunctionArgument[] optionalArgs,
         AccessModifier access,
         ExternSource externSource,
         bool @unsafe,
@@ -31,6 +32,7 @@ public class Function : IFunction
         Name = name;
         ReturnType = returnType;
         Args = args;
+        OptionalArgs = optionalArgs;
         Access = access;
         ExternSource = externSource;
         Type = TypeRef.FuncType(args.Select(x => x.Type).ToArray(), returnType, isVarargs && externSource == ExternSource.C, primitives);
@@ -50,6 +52,8 @@ public class Function : IFunction
     public TypeRef ReturnType { get; }
 
     public FunctionArgument[] Args { get; }
+
+    public OptionalFunctionArgument[] OptionalArgs { get; }
 
     public AccessModifier Access { get; }
 
@@ -114,6 +118,13 @@ public class Function : IFunction
             arg.Serialise(writer);
         }
 
+        writer.WriteInt(OptionalArgs.Length);
+        foreach(OptionalFunctionArgument arg in OptionalArgs)
+        {
+            arg.Type.Serialise(writer);
+            writer.WriteString(arg.Name);
+        }
+
         writer.WriteBool(Unsafe);
         writer.WriteBool(IsVarargs);
 
@@ -132,9 +143,16 @@ public class Function : IFunction
 
         int argsLength = reader.ReadInt();
         var args = new List<FunctionArgument>();
-        for(int i = 0; i < argsLength; i++)
+        for (int i = 0; i < argsLength; i++)
         {
             args.Add(FunctionArgument.Deserialise(reader, typeLookup, primitives));
+        }
+
+        int optionalArgsLength = reader.ReadInt();
+        var optionalArgs = new List<OptionalFunctionArgument>();
+        for (int i = 0; i < optionalArgsLength; i++)
+        {
+            optionalArgs.Add(OptionalFunctionArgument.Deserialise(reader, typeLookup, primitives));
         }
 
         bool @unsafe = reader.ReadBool();
@@ -148,6 +166,7 @@ public class Function : IFunction
             string.Empty,
             returnType,
             args.ToArray(),
+            optionalArgs.ToArray(),
             access,
             ExternSource.Raptor,
             @unsafe,

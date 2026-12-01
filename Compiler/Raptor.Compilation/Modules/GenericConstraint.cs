@@ -420,6 +420,7 @@ public class GenericConstraint
                 func.Name,
                 func.ReturnType.ToType(moduleContext, constraintGenericLookup),
                 func.Args.Select(x => x.ToFunctionArgument(moduleContext, constraintGenericLookup)).ToArray(),
+                [],
                 moduleContext,
                 buildState,
                 sourcePackage);
@@ -430,6 +431,7 @@ public class GenericConstraint
         string name,
         TypeRef returnType,
         FunctionArgument[] args,
+        OptionalFunctionArgument[] optionalArgs,
         ModuleContext moduleContext,
         BuildState buildState,
         string sourcePackage)
@@ -438,6 +440,7 @@ public class GenericConstraint
             name,
             returnType,
             args,
+            optionalArgs,
             ExternSource.None,
             buildState,
             AccessModifier.Public,

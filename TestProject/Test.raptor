@@ -2,21 +2,15 @@ module Main;
 
 extern printf(str i8*, ...);
 
+fn PrintAll(args i32...)
+{
+	for (i in 0..len(&args))
+	{
+		printf(CStr("%d\n"), args[i]);
+	}
+}
+
 fn Main()
 {
-    // Since all the fields on Vec2 have defaults, the initialiser can be empty
-    v2 Vec2 = Vec2{};
-
-    // z doesn't have a default value so must be provided. x has a default value but one can be provided anyway
-    v3 Vec3 = Vec3{ x: 5, z: 7 };
+	PrintAll(1, 2, 3);
 }
-
-struct Vec2
-{
-    x i32 = 0;
-    y i32 = 0;
-}
-
-// The same rules apply for short-hand syntax
-// Z is not optional, but the other values are
-struct Vec3(x i32 = 0, y i32 = 0, z i32);

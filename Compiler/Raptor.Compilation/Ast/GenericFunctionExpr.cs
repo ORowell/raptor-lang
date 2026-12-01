@@ -12,6 +12,7 @@ internal class GenericFunctionExpr : ITopLevelExpr
     private readonly string _name;
     private readonly TypeDescription _returnType;
     private readonly FunctionArgumentDescription[] _args;
+    private readonly OptionalFunctionArgumentDescription[] _optionalArgs;
 
     private readonly AccessModifier _access;
     private readonly bool _unsafe;
@@ -33,6 +34,7 @@ internal class GenericFunctionExpr : ITopLevelExpr
         string name,
         TypeDescription returnType,
         FunctionArgumentDescription[] args,
+        OptionalFunctionArgumentDescription[] optionalArgs,
         AccessModifier access,
         bool @unsafe,
         string[] genericArgDefinitions,
@@ -46,6 +48,7 @@ internal class GenericFunctionExpr : ITopLevelExpr
         _name = name;
         _returnType = returnType;
         _args = args;
+        _optionalArgs = optionalArgs;
         _access = access;
         _unsafe = @unsafe;
         _genericArgDefinitions = genericArgDefinitions;
@@ -63,6 +66,7 @@ internal class GenericFunctionExpr : ITopLevelExpr
             _name,
             _returnType,
             _args,
+            _optionalArgs,
             _access,
             _unsafe,
             _genericArgDefinitions,
@@ -98,6 +102,7 @@ internal class GenericFunctionExpr : ITopLevelExpr
             mangledName,
             _returnType,
             _args,
+            _optionalArgs,
             _access,
             _unsafe,
             null,

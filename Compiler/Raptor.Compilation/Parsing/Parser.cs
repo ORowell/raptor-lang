@@ -643,7 +643,7 @@ public class Parser
 
         string[]? genericArgs = GenericParser.ParseGenericArgumentDefinitions(_lexer);
 
-        FunctionArgumentDescription[] args = ParseFunctionArguments();
+        (FunctionArgumentDescription[] args, OptionalFunctionArgumentDescription[] optionalArgs) = ParseFunctionArguments();
         args = [Internals.ContextFunctionArgumentDescription(buildState), .. args];
 
         TypeDescription returnType;
@@ -675,6 +675,7 @@ public class Parser
                 funcName,
                 returnType,
                 args,
+                optionalArgs,
                 access,
                 @unsafe,
                 genericArgs,
@@ -690,6 +691,7 @@ public class Parser
             funcName,
             returnType,
             args,
+            optionalArgs,
             access,
             @unsafe,
             containingStruct,
@@ -784,7 +786,11 @@ public class Parser
 
         BuildState buildState = _lexer.GetBuildState();
 
-        FunctionArgumentDescription[] args = ParseFunctionArguments();
+        (FunctionArgumentDescription[] args, OptionalFunctionArgumentDescription[] optionalArgs) = ParseFunctionArguments();
+        if(optionalArgs.Length > 0)
+        {
+            buildState.Add(LogRepo.InvalidFunctionParameter, "extern functions cannot have optional parameters.");
+        }
 
         TypeDescription returnType;
         if (_lexer.Current().Token != ';')
@@ -803,6 +809,7 @@ public class Parser
             functionName,
             returnType,
             args,
+            optionalArgs,
             AccessModifier.Public,
             false,
             null,
@@ -1664,7 +1671,13 @@ public class Parser
                 functionName = ValidateToken(state, Tokens.Identifier).IdentifierStr();
             }
 
-            FunctionArgumentDescription[] args = [Internals.ContextFunctionArgumentDescription(_lexer.GetBuildState()), ..ParseFunctionArguments()];
+            (FunctionArgumentDescription[] args, OptionalFunctionArgumentDescription[] optionalArgs) = ParseFunctionArguments();
+            args = [Internals.ContextFunctionArgumentDescription(_lexer.GetBuildState()), ..args];
+
+            if(optionalArgs.Length > 0)
+            {
+                _lexer.GetBuildState().Add(LogRepo.InvalidFunctionParameter, "Constraint functions cannot have optional parameters.");
+            }
 
             state = _lexer.Current();
             TypeDescription returnType;
@@ -2208,12 +2221,13 @@ public class Parser
         }
     }
 
-    private FunctionArgumentDescription[] ParseFunctionArguments()
+    private (FunctionArgumentDescription[], OptionalFunctionArgumentDescription[]) ParseFunctionArguments()
     {
         ValidateToken(_lexer.Next(), '(');
-
         LexerState state = _lexer.Next();
+
         var args = new List<FunctionArgumentDescription>();
+        var optionalArgs = new List<OptionalFunctionArgumentDescription>();
         while (state.Token != Tokens.Eof && state.Token != ')')
         {
             if (state.Token == Tokens.Varargs)
@@ -2230,22 +2244,31 @@ public class Parser
 
             state = _lexer.Next();
             TypeDescription argType = TypeParser.ReadType(_lexer, _primitives);
-
-            bool isVarargs = false;
-            if (_lexer.Peek().Token == Tokens.Varargs)
-            {
-                _lexer.Next();
-                isVarargs = true;
-            }
-
-            args.Add(new FunctionArgumentDescription(argName, argType, isVarargs));
-
             state = _lexer.Next();
 
-            if (isVarargs)
+            if (state.Token == '=')
             {
-                state = ValidateToken(state, ')');
-                break;
+                state = _lexer.Next();
+                IExpr defaultValue = Parse(out bool _);
+                optionalArgs.Add(new OptionalFunctionArgumentDescription(argName, argType, defaultValue));
+                state = _lexer.Current();
+            }
+            else
+            {
+                bool isVarargs = false;
+                if (state.Token == Tokens.Varargs)
+                {
+                    isVarargs = true;
+                    state = _lexer.Next();
+                }
+
+                args.Add(new FunctionArgumentDescription(argName, argType, isVarargs));
+
+                if (isVarargs)
+                {
+                    state = ValidateToken(state, ')');
+                    break;
+                }
             }
 
             if (state.Token == ',')
@@ -2259,7 +2282,7 @@ public class Parser
 
         state = _lexer.Next();
 
-        return args.ToArray();
+        return (args.ToArray(), optionalArgs.ToArray());
     }
 
     private LexerState ValidateToken(LexerState state, int expected, bool shouldInsertSubstitute = true)
