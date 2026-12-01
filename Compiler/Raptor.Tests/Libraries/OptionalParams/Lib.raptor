@@ -9,5 +9,10 @@ export fn Print(x i32 = 5, y i32 = 6)
 
 export fn PrintGeneric!<T>(val T, extra i32 = 7)
 {
-	printf(CStr("generic: %d\n"), extra);
+	PrintFWrapper(CStr("generic: %d\n"), extra);
+}
+
+fn PrintFWrapper(str i8*, x i32)
+{
+	printf(str, x);
 }

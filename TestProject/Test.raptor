@@ -1,13 +1,16 @@
-module test;
+module Main;
 
 extern printf(str i8*, ...);
 
-export fn Print(x i32 = 5, y i32 = 6)
+fn Main()
 {
-	printf(CStr("%d, %d\n"), x, y);
+    Print();
+    Print(x: 10);
+    Print(y: 11);
+    Print(x: 12, y: 13);
 }
 
-export fn PrintGeneric!<T>(val T, extra i32 = 7)
+fn Print(x i32 = 5, y i32 = 6)
 {
-	printf(CStr("generic: %d\n"), extra);
+    printf(CStr("%d, %d\n"), x, y);
 }
