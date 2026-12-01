@@ -80,6 +80,11 @@ public class Function : IFunction
         return Args;
     }
 
+    OptionalFunctionArgument[]? IFunction.OptionalArgs(ModuleContext moduleContext, GenericArgument[]? genericArgs)
+    {
+        return OptionalArgs;
+    }
+
     public ValueRef ToLlvm(LlvmInfo llvmInfo)
     {
         if(_llvmFunc != null)

@@ -25,7 +25,7 @@ public static class FunctionSelection
         {
             anyMatches = true;
 
-            MatchStrength matchStrength = GetMatchStrength(candidate, providedArgs, genericArgs, moduleContext);
+            MatchStrength matchStrength = GetMatchStrength(candidate, providedArgs, namedArgs, genericArgs, moduleContext);
             if(matchStrength == MatchStrength.None)
             {
                 continue;
@@ -85,11 +85,13 @@ public static class FunctionSelection
     private static MatchStrength GetMatchStrength(
         IFunction candidate,
         TypeRef[] args,
+        NamedFunctionArgumentTyped[] namedArgs,
         GenericArgument[]? genericArgs,
         ModuleContext moduleContext)
     {
         FunctionArgument[]? candidateArgs = candidate.Args(moduleContext, genericArgs);
-        if (candidateArgs == null)
+        OptionalFunctionArgument[]? candidateOptionalArgs = candidate.OptionalArgs(moduleContext, genericArgs);
+        if (candidateArgs == null || candidateOptionalArgs == null)
         {
             return MatchStrength.None;
         }
@@ -149,6 +151,20 @@ public static class FunctionSelection
                         return MatchStrength.None;
                     }
                 }
+            }
+        }
+
+        foreach(NamedFunctionArgumentTyped namedArg in namedArgs)
+        {
+            FunctionArgument? candidateArg = candidateArgs.FirstOrDefault(x => x.Name == namedArg.Name);
+            if (candidateArg == null)
+            {
+                return MatchStrength.None;
+            }
+
+            if(!CheckArgMatch(namedArg.Type, candidateArg.Type, ref weakMatch))
+            {
+                return MatchStrength.None;
             }
         }
 

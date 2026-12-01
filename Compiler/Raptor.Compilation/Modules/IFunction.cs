@@ -12,5 +12,7 @@ public interface IFunction
 
     public FunctionArgument[]? Args(ModuleContext moduleContext, GenericArgument[]? genericArgs);
 
+    public OptionalFunctionArgument[]? OptionalArgs(ModuleContext moduleContext, GenericArgument[]? genericArgs);
+
     public string SourcePackage { get; }
 }

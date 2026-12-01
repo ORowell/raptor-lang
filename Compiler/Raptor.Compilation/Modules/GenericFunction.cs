@@ -82,13 +82,27 @@ public class GenericFunction : IFunction
 
     public FunctionArgument[]? Args(ModuleContext moduleContext, GenericArgument[]? genericArgs)
     {
-        if(genericArgs == null || genericArgs.Length != _genericArgDefinitions.Length)
+        if (genericArgs == null || genericArgs.Length != _genericArgDefinitions.Length)
         {
             return null;
         }
 
         return _args.Select(
             argDesc => argDesc.ToFunctionArgument(
+                moduleContext,
+                GenericHelper.CreateGenericLookup(genericArgs, _genericArgDefinitions, SourcePackage, true)))
+            .ToArray();
+    }
+
+    public OptionalFunctionArgument[]? OptionalArgs(ModuleContext moduleContext, GenericArgument[]? genericArgs)
+    {
+        if (genericArgs == null || genericArgs.Length != _genericArgDefinitions.Length)
+        {
+            return null;
+        }
+
+        return _optionalArgs.Select(
+            argDesc => argDesc.ToOptionalFunctionArgument(
                 moduleContext,
                 GenericHelper.CreateGenericLookup(genericArgs, _genericArgDefinitions, SourcePackage, true)))
             .ToArray();
