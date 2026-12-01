@@ -156,7 +156,7 @@ public static class FunctionSelection
 
         foreach(NamedFunctionArgumentTyped namedArg in namedArgs)
         {
-            FunctionArgument? candidateArg = candidateArgs.FirstOrDefault(x => x.Name == namedArg.Name);
+            OptionalFunctionArgument? candidateArg = candidateOptionalArgs.FirstOrDefault(x => x.Name == namedArg.Name);
             if (candidateArg == null)
             {
                 return MatchStrength.None;
