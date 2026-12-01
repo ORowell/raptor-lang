@@ -1,0 +1,19 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Print!<i32>(1, extra: 2);
+	Print!<i32>(1, other: 3);
+}
+
+fn Print!<T>(val T, extra i32 = 0)
+{
+	printf(CStr("extra: %d\n"), extra);
+}
+
+fn Print!<T>(val T, other i32 = 0)
+{
+	printf(CStr("other: %d\n"), other);
+}

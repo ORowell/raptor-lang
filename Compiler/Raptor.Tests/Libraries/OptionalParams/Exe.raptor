@@ -1,0 +1,12 @@
+module Main;
+
+using testLib.MyLib;
+
+fn Main()
+{
+	Print();
+	Print(y: 20);
+	Print(y: 2, x: 1);
+	PrintGeneric!<i32>(1);
+	PrintGeneric!<i32>(1, extra: 8);
+}

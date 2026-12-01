@@ -1,0 +1,23 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Print();
+	Print(b: false, f: 2.5);
+}
+
+fn Print(b bool = true, f f32 = 1.5)
+{
+	if (b)
+	{
+		printf(CStr("true "));
+	}
+	else
+	{
+		printf(CStr("false "));
+	}
+
+	printf(CStr("%f\n"), f as f64);
+}

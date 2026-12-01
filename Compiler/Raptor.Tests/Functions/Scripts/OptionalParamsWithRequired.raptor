@@ -1,0 +1,20 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Add(1);
+	Add(1, b: 2);
+	Add(3, 4);
+}
+
+fn Add(a i32, b i32 = 10)
+{
+	printf(CStr("%d\n"), a + b);
+}
+
+fn Add(a i32, c i32)
+{
+	printf(CStr("%d\n"), a * c);
+}

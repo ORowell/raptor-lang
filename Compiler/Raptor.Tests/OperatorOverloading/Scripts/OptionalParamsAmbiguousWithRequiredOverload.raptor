@@ -1,0 +1,28 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	v Vec2 = Vec2 { x: 1, y: 2 };
+	v2 Vec2 = Vec2 { x: 3, y: 4 };
+
+	v3 Vec2 = v + v2;
+	printf(CStr("%d, %d\n"), v3.x, v3.y);
+}
+
+struct Vec2
+{
+	x i32;
+	y i32;
+
+	fn operator+(lhs Vec2*, rhs Vec2*) Vec2
+	{
+		return Vec2 { x: lhs.x + rhs.x, y: lhs.y + rhs.y };
+	}
+
+	fn operator+(lhs Vec2*, rhs Vec2*, offset i32 = 1) Vec2
+	{
+		return Vec2 { x: lhs.x + rhs.x + offset, y: lhs.y + rhs.y + offset };
+	}
+}

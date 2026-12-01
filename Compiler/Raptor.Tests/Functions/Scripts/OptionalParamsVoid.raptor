@@ -1,0 +1,9 @@
+module Main;
+
+fn Main()
+{
+}
+
+fn Print(x void = 1)
+{
+}

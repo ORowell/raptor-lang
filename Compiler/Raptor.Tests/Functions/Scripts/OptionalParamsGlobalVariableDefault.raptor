@@ -1,0 +1,15 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+offset i32 = 10;
+
+fn Main()
+{
+	Print();
+}
+
+fn Print(x i32 = offset)
+{
+	printf(CStr("%d\n"), x);
+}

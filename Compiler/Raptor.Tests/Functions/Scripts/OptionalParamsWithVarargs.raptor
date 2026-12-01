@@ -1,0 +1,12 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Print(1, 2, 3);
+}
+
+fn Print(a i32, b i32 = 5, c i32...)
+{
+}

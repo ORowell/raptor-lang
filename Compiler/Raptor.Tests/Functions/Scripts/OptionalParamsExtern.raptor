@@ -1,0 +1,7 @@
+module Main;
+
+extern Print(x i32 = 5);
+
+fn Main()
+{
+}

@@ -1,0 +1,15 @@
+module Main;
+
+fn Main()
+{
+	Print();
+}
+
+fn Get() i32
+{
+	return 5;
+}
+
+fn Print(x i32 = Get())
+{
+}

@@ -1,0 +1,16 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Print();
+	Print();
+	Print(x: 1);
+}
+
+fn Print(x i32 = 5)
+{
+	total i32 = x + 1;
+	printf(CStr("%d\n"), total);
+}

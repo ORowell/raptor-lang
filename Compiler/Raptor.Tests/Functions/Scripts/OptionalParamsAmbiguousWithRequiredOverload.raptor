@@ -1,0 +1,18 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Print(1);
+}
+
+fn Print(a i32)
+{
+	printf(CStr("one: %d\n"), a);
+}
+
+fn Print(a i32, extra i32 = 0)
+{
+	printf(CStr("two: %d, %d\n"), a, extra);
+}

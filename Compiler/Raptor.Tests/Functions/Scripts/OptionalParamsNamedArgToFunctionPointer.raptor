@@ -1,0 +1,11 @@
+module Main;
+
+fn Main()
+{
+	func fn!<void> = Print;
+	func(x: 1);
+}
+
+fn Print()
+{
+}

@@ -8,6 +8,7 @@ namespace Raptor.Tests.Libraries;
 public class LibraryTests
 {
     [TestCase("Function", "5\n")]
+    [TestCase("OptionalParams", "5, 6\n5, 20\n1, 2\ngeneric: 7\ngeneric: 8\n")]
     [TestCase("AccessGetField", "5, 10\n")]
     [TestCase("AccessPubField", "5, 10\n")]
     [TestCase("AccessPubFieldAndMutate", "4, 9\n")]

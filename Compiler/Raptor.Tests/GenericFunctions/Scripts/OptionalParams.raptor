@@ -1,0 +1,19 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Print!<i32>(5);
+	Print!<i32>(5, count: 2);
+	Print!<f32>(1.5);
+	Print!<f32>(1.5, count: 3);
+}
+
+fn Print!<T>(val T, count i32 = 1)
+{
+	for (i in 0..count)
+	{
+		printf(CStr("x\n"));
+	}
+}

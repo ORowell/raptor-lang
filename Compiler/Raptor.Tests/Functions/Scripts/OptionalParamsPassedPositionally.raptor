@@ -1,0 +1,10 @@
+module Main;
+
+fn Main()
+{
+	Print(1, 2);
+}
+
+fn Print(x i32 = 5, y i32 = 6)
+{
+}

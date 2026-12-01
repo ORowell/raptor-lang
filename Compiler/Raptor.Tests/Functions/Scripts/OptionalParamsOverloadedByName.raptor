@@ -1,0 +1,19 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Print(a: 1);
+	Print(b: 2);
+}
+
+fn Print(a i32 = 0)
+{
+	printf(CStr("a: %d\n"), a);
+}
+
+fn Print(b i32 = 0)
+{
+	printf(CStr("b: %d\n"), b);
+}

@@ -1,0 +1,50 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Apply(Print, 1);
+	Apply(Print, 2, scale: 10);
+	Apply(PrintDouble, 3);
+
+	func fn!<i32, i32> = Get(true);
+	printf(CStr("%d\n"), func(4));
+
+	printf(CStr("%d\n"), Get(false, offset: 1)(5));
+}
+
+fn Apply(func fn!<i32, void>, value i32, scale i32 = 1)
+{
+	func(value * scale);
+}
+
+fn Get(b bool, offset i32 = 100) fn!<i32, i32>
+{
+	if (b)
+	{
+		return Double;
+	}
+
+	return Square;
+}
+
+fn Print(x i32)
+{
+	printf(CStr("%d\n"), x);
+}
+
+fn PrintDouble(x i32)
+{
+	printf(CStr("%d\n"), x * 2);
+}
+
+fn Double(x i32) i32
+{
+	return x * 2;
+}
+
+fn Square(x i32) i32
+{
+	return x * x;
+}

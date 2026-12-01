@@ -1,0 +1,10 @@
+module Main;
+
+fn Main()
+{
+	Print!<i32>(1);
+}
+
+fn Print!<T>(val T, extra i32 = true)
+{
+}

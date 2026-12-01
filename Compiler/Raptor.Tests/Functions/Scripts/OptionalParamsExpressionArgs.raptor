@@ -1,0 +1,22 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	v i32 = 3;
+	Print(x: v);
+	Print(x: v * 2, y: Get());
+	Print(y: Get() + v);
+}
+
+fn Get() i32
+{
+	printf(CStr("Get called\n"));
+	return 100;
+}
+
+fn Print(x i32 = 5, y i32 = 6)
+{
+	printf(CStr("%d, %d\n"), x, y);
+}

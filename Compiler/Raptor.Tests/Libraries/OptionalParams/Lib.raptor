@@ -1,0 +1,13 @@
+module testLib.MyLib;
+
+extern printf(str i8*, ...);
+
+export fn Print(x i32 = 5, y i32 = 6)
+{
+	printf(CStr("%d, %d\n"), x, y);
+}
+
+export fn PrintGeneric!<T>(val T, extra i32 = 7)
+{
+	printf(CStr("generic: %d\n"), extra);
+}
