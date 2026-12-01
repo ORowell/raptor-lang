@@ -66,11 +66,11 @@ public class Struct
 
     public PartiallyGeneratedGenericType? FinishGeneration { get; set; }
 
-    public void AnalyseDefaultValues(AnalysisContext context, BuildState buildState)
+    public void AnalyseFieldDefaultValues(AnalysisContext context, BuildState buildState)
     {
         foreach (StructField field in Fields)
         {
-            field.GetDefaultValue(context, buildState);
+            field?.GetDefaultValue(context, buildState);
         }
     }
 
