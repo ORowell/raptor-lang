@@ -2231,22 +2231,16 @@ public class Parser
             state = _lexer.Next();
             TypeDescription argType = TypeParser.ReadType(_lexer, _primitives);
 
-            state = _lexer.Next();
-
             bool isVarargs = false;
-            IExpr? defaultValue = null;
-            if (state.Token == Tokens.Varargs)
+            if (_lexer.Peek().Token == Tokens.Varargs)
             {
+                _lexer.Next();
                 isVarargs = true;
             }
-            else if(state.Token == '=')
-            {
-                state = _lexer.Next();
-                defaultValue = Parse(out _);
-                state = _lexer.Current();
-            }
 
-            args.Add(new FunctionArgumentDescription(argName, argType, isVarargs, defaultValue));
+            args.Add(new FunctionArgumentDescription(argName, argType, isVarargs, null));
+
+            state = _lexer.Next();
 
             if (isVarargs)
             {
