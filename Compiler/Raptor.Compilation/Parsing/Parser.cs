@@ -375,7 +375,7 @@ public class Parser
                 else if(_lexer.Peek().Token == '(')
                 {
                     isBlock = false;
-                    return ParseCall(identifierStr, genericArgs);
+                    return ParseCall(identifierStr, genericArgs, true);
                 }
                 else
                 {
@@ -391,7 +391,7 @@ public class Parser
             else if(peeked.Token == '(')
             {
                 isBlock = false;
-                return ParseCall(identifierStr, null);
+                return ParseCall(identifierStr, null, true);
             }
             else
             {
@@ -483,28 +483,50 @@ public class Parser
         return new VariableDeclarationExpr(name, type, buildState);
     }
 
-    private CallExpr ParseCall(string name, GenericArgumentDescription[]? genericArgs)
+    private CallExpr ParseCall(string name, GenericArgumentDescription[]? genericArgs, bool allowOptionalParams)
     {
         BuildState buildState = _lexer.GetBuildState();
 
         ValidateToken(_lexer.Next(), '(');
 
         LexerState state = _lexer.Next();
-        IExpr[] args = ParseArguments(')');
+        (IExpr[] args, NamedFunctionArgumentDescription[] namedArgs) = ParseArguments(')', allowOptionalParams);
 
         state = _lexer.Next();
 
         // TODO: parse optional parameter properly.
-        return new CallExpr(name, args, [], buildState, genericArgs);
+        return new CallExpr(name, args, namedArgs, buildState, genericArgs);
     }
 
-    private IExpr[] ParseArguments(int endToken)
+    private (IExpr[], NamedFunctionArgumentDescription[]) ParseArguments(int endToken, bool allowOptionalParams)
     {
         LexerState state = _lexer.Current();
         var args = new List<IExpr>();
+        var namedArgs = new List<NamedFunctionArgumentDescription>();
         while (state.Token != Tokens.Eof && state.Token != endToken)
         {
-            args.Add(Parse(out bool _));
+            string? name = null;
+            if(allowOptionalParams && _lexer.Peek().Token == ':')
+            {
+                state = ValidateToken(state, Tokens.Identifier);
+                
+                name = state.IdentifierStr();
+                
+                _lexer.Next();
+                _lexer.Next();
+            }
+
+            IExpr expr = Parse(out bool _);
+
+            if (name == null)
+            {
+                args.Add(expr);
+            }
+            else
+            {
+                namedArgs.Add(new NamedFunctionArgumentDescription(name, expr));
+            }
+
             state = _lexer.Current();
 
             if (state.Token == ',')
@@ -516,7 +538,7 @@ public class Parser
             state = ValidateToken(state, endToken);
         }
 
-        return args.ToArray();
+        return (args.ToArray(), namedArgs.ToArray());
     }
 
     private EnumInitExpr ParseEnumInit(TypeDescription type)
@@ -1813,7 +1835,8 @@ public class Parser
         ValidateToken(_lexer.Current(), ',');
         _lexer.Next();
 
-        IExpr[] arguments = [firstExpr, ..ParseArguments(']')];
+        (IExpr[] rawArguments, NamedFunctionArgumentDescription[] _) = ParseArguments(']', false);
+        IExpr[] arguments = [firstExpr, ..rawArguments];
 
         ValidateToken(_lexer.Current(), ']');
         _lexer.Next();
@@ -2110,7 +2133,8 @@ public class Parser
             }
             else if (binOp == '(')
             {
-                args = ParseArguments(')').ToArray();
+                (IExpr[] parsedArgs, NamedFunctionArgumentDescription[] _) = ParseArguments(')', false);
+                args = parsedArgs.ToArray();
                 ValidateToken(_lexer.Current(), ')');
                 _lexer.Next();
             }

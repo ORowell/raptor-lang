@@ -4,8 +4,8 @@ extern printf(str i8*, ...);
 
 fn Main()
 {
-    Print();
-    // Print(x: 10);
+    // Print();
+    Print(x: 10);
     // Print(y: 11);
     // Print(x: 12, y: 13);
 }
