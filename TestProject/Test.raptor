@@ -1,10 +1,15 @@
 module Main;
 
+extern printf(str i8*, ...);
+
 fn Main()
 {
-	func fn!<i32, i32, void> = Print;
+	Print!<i32>(1);
+	Print!<i32>(1, other: 7);
+	Print!<i32>(1, other: 8, extra: 9);
 }
 
-fn Print(x i32, y i32 = 5)
+fn Print!<T>(val T, other T = 5, extra i32 = 6)
 {
+	printf(CStr("%d, %d, %d\n"), val, other, extra);
 }

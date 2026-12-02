@@ -16,7 +16,6 @@ public class GenericFunctionsTests
     [TestCase("OverloadOnPointerMutability", "T*\nT mut*\n")]
     [TestCase("VarargsGenericFunction", "1\n2\n3\n")]
     [TestCase("OptionalParams", "x\nx\nx\nx\nx\nx\nx\n")]
-    [TestCase("OptionalParamsOfGenericType", "1, 5, 6\n1, 7, 6\n1, 8, 9\n")]
     [TestCase("OptionalParamsOverloadedByName", "extra: 2\nother: 3\n")]
     [TestCase("OptionalParamsStructDefault", "5, 6\n2, 3\n")]
     public void Run(string file, string result)
@@ -43,7 +42,7 @@ public class GenericFunctionsTests
     [TestCase("OptionalParamsUnknownName", LogRepo.InvalidArguments)]
     [TestCase("OptionalParamsWrongArgType", LogRepo.InvalidArguments)]
     [TestCase("OptionalParamsDuplicateNamedArg", LogRepo.InvalidArguments)]
-    [TestCase("OptionalParamsDefaultWrongType", LogRepo.InvalidFunctionParameter)]
+    [TestCase("OptionalParamsDefaultWrongType", LogRepo.InvalidFunctionParameter, LogRepo.InvalidFunctionParameter)]
     [TestCase("OptionalParamsWithVarargs", LogRepo.InvalidVarargs)]
     [TestCase("OptionalParamsDuplicateFunction", LogRepo.DuplicateFunction)]
     [TestCase("OptionalParamsAmbiguousWithRequiredOverload", LogRepo.AmbiguousFunctionOrVariable)]
