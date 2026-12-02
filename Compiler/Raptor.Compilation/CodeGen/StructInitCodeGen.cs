@@ -118,15 +118,28 @@ public class StructInitCodeGen : ICodeGen
     public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext)
     {
         var fields = new Dictionary<string, CompTimeValue>();
-        foreach(FieldInit field in _fields)
+        foreach (var field in _struct.Fields)
         {
-            CompTimeValue? compTime = field.Value.AsCompTimeValue(analysisContext);
-            if(compTime == null)
+            FieldInit? providedField = _fields.FirstOrDefault(x => x.Name == field.Name);
+            if (providedField != null)
             {
-                return null;
+                CompTimeValue? compTime = providedField.Value.AsCompTimeValue(analysisContext);
+                if (compTime == null)
+                {
+                    return null;
+                }
+                fields.Add(field.Name, compTime);
             }
+            else
+            {
+                CompTimeValue? defaultValue = field.GetDefaultValue(analysisContext, _buildState);
+                if (defaultValue == null)
+                {
+                    return null;
+                }
 
-            fields[field.Name] = compTime;
+                fields.Add(field.Name, defaultValue);
+            }
         }
 
         return new CompTimeValue(fields, Type(analysisContext));

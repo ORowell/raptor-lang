@@ -1,0 +1,28 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Print();
+}
+
+fn Print(o Outer = Outer { inner: Inner { a: 1, b: true }, c: 3 })
+{
+	if (o.inner.b)
+	{
+		printf(CStr("%d, %d\n"), o.inner.a, o.c);
+	}
+}
+
+struct Inner
+{
+	a i32;
+	b bool;
+}
+
+struct Outer
+{
+	inner Inner;
+	c i32;
+}

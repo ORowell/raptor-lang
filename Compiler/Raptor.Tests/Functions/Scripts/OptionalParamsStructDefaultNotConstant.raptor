@@ -1,0 +1,20 @@
+module Main;
+
+fn Main()
+{
+	Print();
+}
+
+fn Get() i32
+{
+	return 5;
+}
+
+fn Print(v Vec2 = Vec2 { x: Get() })
+{
+}
+
+struct Vec2
+{
+	x i32;
+}

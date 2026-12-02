@@ -1,0 +1,22 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	Print();
+	Print(v: Vec2 { x: 1, y: 2 });
+	Print(v: Vec2 { x: 3, y: 4 }, scale: 2);
+	Print(scale: 3);
+}
+
+fn Print(v Vec2 = Vec2 { x: 5, y: 6 }, scale i32 = 1)
+{
+	printf(CStr("%d, %d\n"), v.x * scale, v.y * scale);
+}
+
+struct Vec2
+{
+	x i32;
+	y i32;
+}

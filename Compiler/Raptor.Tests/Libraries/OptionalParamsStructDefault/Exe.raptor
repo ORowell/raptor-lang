@@ -1,0 +1,9 @@
+module Main;
+
+using testLib.MyLib;
+
+fn Main()
+{
+	Print();
+	Print(v: Vec2 { x: 1, y: 2 });
+}

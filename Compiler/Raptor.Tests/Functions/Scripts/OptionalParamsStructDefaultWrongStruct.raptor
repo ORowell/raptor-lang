@@ -1,0 +1,20 @@
+module Main;
+
+fn Main()
+{
+	Print();
+}
+
+fn Print(v Vec2 = Other { x: 1 })
+{
+}
+
+struct Vec2
+{
+	x i32;
+}
+
+struct Other
+{
+	x i32;
+}

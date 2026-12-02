@@ -84,7 +84,7 @@ public class CompTimeValue
                 fields.Add(value);
             }
 
-            return ValueRef.ConstAnonymousStruct(fields.ToArray(), llvmInfo);
+            return ValueRef.ConstStruct(fields.ToArray(), s.Type, llvmInfo);
         }
 
         throw new CompilerException($"Global variables of the type '{Type.DisplayString()}' are not currently supported.");

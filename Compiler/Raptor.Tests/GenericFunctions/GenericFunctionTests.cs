@@ -18,6 +18,7 @@ public class GenericFunctionsTests
     [TestCase("OptionalParams", "x\nx\nx\nx\nx\nx\nx\n")]
     [TestCase("OptionalParamsOfGenericType", "1, 5, 6\n1, 7, 6\n1, 8, 9\n")]
     [TestCase("OptionalParamsOverloadedByName", "extra: 2\nother: 3\n")]
+    [TestCase("OptionalParamsStructDefault", "5, 6\n2, 3\n")]
     public void Run(string file, string result)
     {
         TestRunner.TestResult([Path.Combine("GenericFunctions/Scripts", $"{file}.raptor")], result);
