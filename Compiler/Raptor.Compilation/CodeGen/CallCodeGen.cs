@@ -46,7 +46,7 @@ public class CallCodeGen : ICodeGen
     {
         context.Builder.EmitLocation(_buildState.Location, context.DebugScope);
 
-        if (_variableName != null && _returnType != null)
+        if (_variableName != null)
         {
             context.Scope.AddVariable(_variableName, _buildState);
         }
@@ -73,7 +73,7 @@ public class CallCodeGen : ICodeGen
         }
 
         ValueRef result;
-        if (_funcPtr != null && _returnType != null)
+        if (_funcPtr != null)
         {
             ValueRef funcPtrValue = _funcPtr.CodeGen(context)
                 .CorrectFunctionPointerType();
