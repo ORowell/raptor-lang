@@ -1,39 +1,38 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace Raptor.Compilation.Meta
+namespace Raptor.Compilation.Meta;
+
+public class MetaAllocator
 {
-    public class MetaAllocator
+    private const int ArenaSize = 1_000_000; // 1 MB
+
+    private readonly List<IntPtr> _allocs;
+    private int _currentArenaPosition = 0;
+
+    public MetaAllocator()
     {
-        private const int ArenaSize = 1_000_000; // 1 MB
+        _allocs = new List<IntPtr>();
+        AddNewArena();
+    }
 
-        private readonly List<IntPtr> _allocs;
-        private int _currentArenaPosition = 0;
+    public unsafe T* Alloc<T>(int count = 1) where T: unmanaged
+    {
+        int size = sizeof(T) * count;
 
-        public MetaAllocator()
+        int newPosition = _currentArenaPosition + size;
+        if(newPosition > ArenaSize)
         {
-            _allocs = new List<IntPtr>();
             AddNewArena();
+            newPosition = size;
         }
 
-        public unsafe T* Alloc<T>(int count = 1) where T: unmanaged
-        {
-            int size = sizeof(T) * count;
+        _currentArenaPosition = newPosition;
+        return (T*)(_allocs[_allocs.Count - 1] + _currentArenaPosition - size);
+    }
 
-            int newPosition = _currentArenaPosition + size;
-            if(newPosition > ArenaSize)
-            {
-                AddNewArena();
-                newPosition = size;
-            }
-
-            _currentArenaPosition = newPosition;
-            return (T*)(_allocs[_allocs.Count - 1] + _currentArenaPosition - size);
-        }
-
-        private void AddNewArena()
-        {
-            _allocs.Add(Marshal.AllocHGlobal(ArenaSize));
-            _currentArenaPosition = 0;
-        }
+    private void AddNewArena()
+    {
+        _allocs.Add(Marshal.AllocHGlobal(ArenaSize));
+        _currentArenaPosition = 0;
     }
 }

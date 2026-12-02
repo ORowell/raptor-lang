@@ -16,7 +16,7 @@ public class CompTimeValue
 
     public TypeRef Type { get; }
 
-    public T AsValueType<T>() where T: struct
+    public T AsValueType<T>() where T : struct
     {
         T? value = _value as T?;
         if (value == null)
@@ -27,7 +27,7 @@ public class CompTimeValue
         return value.Value;
     }
 
-    public T AsReferenceType<T>() where T: class
+    public T AsReferenceType<T>() where T : class
     {
         T? value = _value as T;
 
@@ -116,7 +116,7 @@ public class CompTimeValue
         }
 
         writer.WriteInt(fields.Count);
-        foreach(KeyValuePair<string, CompTimeValue> pair in fields)
+        foreach (KeyValuePair<string, CompTimeValue> pair in fields)
         {
             writer.WriteString(pair.Key);
             pair.Value.Serialise(writer, primitives);
