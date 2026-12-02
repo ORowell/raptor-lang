@@ -83,7 +83,7 @@ public class FunctionsTests
     [TestCase("OptionalParamsNamedArgToExtern", LogRepo.InvalidArguments)]
     [TestCase("OptionalParamsNamedArgToFunctionPointer", LogRepo.InvalidArguments)]
     [TestCase("OptionalParamsFunctionPointerToFunctionWithOptionalParams", LogRepo.InvalidFunctionPointer)]
-    [TestCase("OptionalParamsFunctionPointerIncludingOptionalParams", LogRepo.InvalidStore)]
+    [TestCase("OptionalParamsFunctionPointerIncludingOptionalParams", LogRepo.InvalidFunctionPointer, LogRepo.InvalidStore)]
     public void Error(string file, params string[] errors)
     {
         TestRunner.TestErrors([Path.Combine("Functions/Scripts", $"{file}.raptor")], errors);

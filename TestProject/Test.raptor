@@ -1,20 +1,10 @@
 module Main;
 
-extern printf(str i8*, ...);
-
 fn Main()
 {
-	Print();
-	Print(v: Vec2 { x: 7 });
+	func fn!<i32, i32, void> = Print;
 }
 
-fn Print(v Vec2 = Vec2 {})
+fn Print(x i32, y i32 = 5)
 {
-	printf(CStr("%d, %d\n"), v.x, v.y);
-}
-
-struct Vec2
-{
-	x i32 = 1;
-	y i32 = 2;
 }
