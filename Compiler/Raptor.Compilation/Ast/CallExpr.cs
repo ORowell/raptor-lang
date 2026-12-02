@@ -190,6 +190,11 @@ public class CallExpr : IExpr
                 return new NoCodeGen(context.Primitives.Unknown);
             }
 
+            if (_namedArgs.Length > 0)
+            {
+                _buildState.Add(LogRepo.InvalidArguments, "Cannot use named arguments with function pointers.");
+            }
+
             externSource = ExternSource.None;
             returnType = funcDetails.ReturnType;
             expectedArgs = funcDetails.Args;

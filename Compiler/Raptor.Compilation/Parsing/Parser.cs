@@ -375,7 +375,7 @@ public class Parser
                 else if(_lexer.Peek().Token == '(')
                 {
                     isBlock = false;
-                    return ParseCall(identifierStr, genericArgs, true);
+                    return ParseCall(identifierStr, genericArgs);
                 }
                 else
                 {
@@ -391,7 +391,7 @@ public class Parser
             else if(peeked.Token == '(')
             {
                 isBlock = false;
-                return ParseCall(identifierStr, null, true);
+                return ParseCall(identifierStr, null);
             }
             else
             {
@@ -483,18 +483,17 @@ public class Parser
         return new VariableDeclarationExpr(name, type, buildState);
     }
 
-    private CallExpr ParseCall(string name, GenericArgumentDescription[]? genericArgs, bool allowOptionalParams)
+    private CallExpr ParseCall(string name, GenericArgumentDescription[]? genericArgs)
     {
         BuildState buildState = _lexer.GetBuildState();
 
         ValidateToken(_lexer.Next(), '(');
 
         LexerState state = _lexer.Next();
-        (IExpr[] args, NamedFunctionArgumentDescription[] namedArgs) = ParseArguments(')', allowOptionalParams);
+        (IExpr[] args, NamedFunctionArgumentDescription[] namedArgs) = ParseArguments(')', true);
 
         state = _lexer.Next();
 
-        // TODO: parse optional parameter properly.
         return new CallExpr(name, args, namedArgs, buildState, genericArgs);
     }
 
@@ -2133,8 +2132,12 @@ public class Parser
             }
             else if (binOp == '(')
             {
-                (IExpr[] parsedArgs, NamedFunctionArgumentDescription[] _) = ParseArguments(')', false);
-                args = parsedArgs.ToArray();
+                (args, NamedFunctionArgumentDescription[] namedArgs) = ParseArguments(')', false);
+                if(namedArgs.Length > 0)
+                {
+                    buildState.Add(LogRepo.InvalidArguments, "Cannot use named arguments with function pointers.");
+                }
+
                 ValidateToken(_lexer.Current(), ')');
                 _lexer.Next();
             }

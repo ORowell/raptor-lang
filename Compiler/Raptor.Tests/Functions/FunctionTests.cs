@@ -78,7 +78,7 @@ public class FunctionsTests
     [TestCase("OptionalParamsExtern", LogRepo.InvalidFunctionParameter)]
     [TestCase("OptionalParamsNamedArgToExtern", LogRepo.InvalidArguments)]
     [TestCase("OptionalParamsNamedArgToFunctionPointer", LogRepo.InvalidArguments)]
-    [TestCase("OptionalParamsFunctionPointerToFunctionWithOptionalParams", LogRepo.InvalidStore)]
+    [TestCase("OptionalParamsFunctionPointerToFunctionWithOptionalParams", LogRepo.InvalidFunctionPointer)]
     [TestCase("OptionalParamsFunctionPointerIncludingOptionalParams", LogRepo.InvalidStore)]
     public void Error(string file, params string[] errors)
     {

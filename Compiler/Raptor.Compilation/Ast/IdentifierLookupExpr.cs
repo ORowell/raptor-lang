@@ -94,6 +94,11 @@ public class IdentifierLookupExpr : IExpr
                 $"Can not use '{func.Name}' outside of an unsafe block, as the function is marked as unsafe.");
         }
 
+        if(func.OptionalArgs.Length > 0)
+        {
+            _buildState.Add(LogRepo.InvalidFunctionPointer, $"Cannot take a function pointer to '{func.Name}' because it has optional arguments.");
+        }
+
         return new FunctionLookupCodeGen(func, _buildState);
     }
 }
