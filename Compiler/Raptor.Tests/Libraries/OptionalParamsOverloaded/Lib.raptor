@@ -1,0 +1,20 @@
+module testLib.MyLib;
+
+extern printf(str i8*, ...);
+
+export fn Test(x i32 = 5)
+{
+	printf(CStr("i32: %d\n"), x);
+}
+
+export fn Test(x bool = false)
+{
+	if (x)
+	{
+		printf(CStr("bool: true\n"));
+	}
+	else
+	{
+		printf(CStr("bool: false\n"));
+	}
+}

@@ -1,0 +1,10 @@
+module Main;
+
+using testLib.MyLib;
+
+fn Main()
+{
+	Test(x: 7);
+	Test(x: true);
+	Test(x: false);
+}

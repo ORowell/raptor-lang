@@ -25,6 +25,7 @@ public static class NameMangler
     public static string MangleIdentifier(
         string name,
         TypeRef[] args,
+        NamedFunctionArgumentTyped[] namedArgs,
         ExternSource externSource,
         ModuleName moduleName,
         bool isVarargs)
@@ -46,6 +47,15 @@ public static class NameMangler
         {
             sb.Append('_');
             MangleTypeRef(sb, arg);
+        }
+
+        foreach(NamedFunctionArgumentTyped namedArg in namedArgs)
+        {
+            sb.Append('_');
+            sb.Append(namedArg.Name.Length);
+            sb.Append(namedArg.Name);
+            sb.Append('~');
+            MangleTypeRef(sb, namedArg.Type);
         }
 
         if (isVarargs)

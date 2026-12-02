@@ -113,6 +113,7 @@ namespace Raptor.Compilation.Modules
             string mangledName = NameMangler.MangleIdentifier(
                 Name,
                 new TypeRef[0],
+                [],
                 ExternSource.None,
                 ModuleName,
                 false);
