@@ -2,7 +2,6 @@ using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
-using Raptor.Compilation.Parsing;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.Ast;
@@ -27,11 +26,6 @@ public class StructAccessExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Unknown);
-        }
-
         int errorCount = _buildState.BuildLogs.ErrorCount();
         ICodeGen toAccess = _toAccess.Analyse(context, false);
         TypeRef toAccessType = toAccess.Type(context);

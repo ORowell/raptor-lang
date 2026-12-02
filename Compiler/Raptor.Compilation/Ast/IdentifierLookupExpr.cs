@@ -2,7 +2,6 @@ using Raptor.Compilation.Ast.Abstractions;
 using Raptor.Compilation.BuildLogging;
 using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.Modules;
-using Raptor.Compilation.Parsing;
 using Raptor.Compilation.Variables;
 
 namespace Raptor.Compilation.Ast;
@@ -21,11 +20,6 @@ public class IdentifierLookupExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Unknown);
-        }
-
         if (context.VarInfos.Contains(_name))
         {
             VariableInfo varInfo = context.VarInfos.Get(_name);
@@ -45,11 +39,6 @@ public class IdentifierLookupExpr : IExpr
 
     private ICodeGen AnalyseGlobal(AnalysisContext context)
     {
-        if (!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         Function[] functions = context.ModuleContext.GetFunctions(_name, context.GenericLookup.SourcePackage)
             .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || context.ModuleContext.ModuleName().IsWithin(x.ModuleName))
             .ToArray();

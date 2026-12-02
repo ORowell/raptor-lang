@@ -6,7 +6,6 @@ using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Parsing;
 using Raptor.Compilation.Variables;
-using System.Reflection;
 
 namespace Raptor.Compilation.Ast;
 

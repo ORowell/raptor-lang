@@ -4,7 +4,6 @@ using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.Lexing;
 using Raptor.Compilation.Modules;
 using Raptor.Compilation.Parsing;
-using System.Linq;
 
 namespace Raptor.Compilation.Ast;
 

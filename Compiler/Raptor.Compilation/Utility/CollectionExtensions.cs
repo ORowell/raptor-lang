@@ -2,7 +2,6 @@
 using Raptor.Compilation.CodeGen;
 using Raptor.Compilation.LlvmWrappers;
 using Raptor.Compilation.Meta;
-using System.Xml.Linq;
 
 namespace Raptor.Compilation.Utility;
 
