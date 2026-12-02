@@ -33,21 +33,4 @@ public readonly record struct AnalysisContext(
 
     public AnalysisContext WithUnsafe(UnsafeFlag unsafeFlag) =>
         new(ModuleContext, VarInfos, UnsafeFlag | unsafeFlag, GenericLookup, ReturnType, Loop, UnsafeExtern, Reflection);
-
-    public bool ValidateLevel(ExprLevel expected, BuildState buildState)
-    {
-        if (expected == ExprLevel.TopLevel && ReturnType != null)
-        {
-            buildState.Add(LogRepo.ExprAtWrongLevel, "Can not define this inside a function.");
-            return false;
-        }
-
-        if (expected == ExprLevel.InsideFunction && ReturnType == null)
-        {
-            buildState.Add(LogRepo.ExprAtWrongLevel, "This must be defined inside a function.");
-            return false;
-        }
-
-        return true;
-    }
 }

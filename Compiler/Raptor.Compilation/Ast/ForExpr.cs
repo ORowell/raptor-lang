@@ -33,11 +33,6 @@ public class ForExpr : IExpr, ILoop
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         VariableInfos varInfos = context.VarInfos.CloneForNewScope(false);
         AnalysisContext varInfosContext = context.WithVarInfos(varInfos);
 

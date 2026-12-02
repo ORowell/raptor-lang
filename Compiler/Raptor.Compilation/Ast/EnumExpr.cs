@@ -151,11 +151,6 @@ public class EnumExpr : ITopLevelExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.TopLevel, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         if (_struct == null)
         {
             throw new CompilerException("Struct was not set during EnumExpr analysis");

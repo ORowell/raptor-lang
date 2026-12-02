@@ -18,11 +18,6 @@ public class PanicExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         ICodeGen codeGen = _message.Analyse(context, false);
 
         TypeRef messageType = codeGen.Type(context);

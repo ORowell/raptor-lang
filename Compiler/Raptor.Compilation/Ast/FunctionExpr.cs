@@ -175,11 +175,6 @@ public class FunctionExpr : ITopLevelExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.TopLevel, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         if (_func == null)
         {
             throw new CompilerException("Function was not set by analysis phase.");

@@ -18,11 +18,6 @@ public class GetPtrExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         ICodeGen codeGen = _expr.Analyse(context, false);
 
         if(!codeGen.IsAddressable())

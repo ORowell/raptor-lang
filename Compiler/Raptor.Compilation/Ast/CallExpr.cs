@@ -60,11 +60,6 @@ public class CallExpr : IExpr
     {
         TypeRef returnType = context.Primitives.Void;
 
-        if (!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         var actualArgs = new TypeRef[_args.Length];
         ICodeGen[] argCodeGens = analysedArgs != null ? analysedArgs : new ICodeGen[_args.Length];
 

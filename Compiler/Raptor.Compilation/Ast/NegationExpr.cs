@@ -18,11 +18,6 @@ public class NegationExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Unknown);
-        }
-
         ICodeGen codeGen = _expr.Analyse(context, false);
         TypeRef type = codeGen.Type(context);
 

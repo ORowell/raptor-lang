@@ -106,11 +106,6 @@ public class GenericEnumExpr : ITopLevelExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.TopLevel, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         if (_genericLookup == null)
         {
             throw new CompilerException("GenericLookup wasn't generated for generic enum analysis.");

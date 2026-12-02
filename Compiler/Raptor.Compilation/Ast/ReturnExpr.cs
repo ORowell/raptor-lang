@@ -19,11 +19,6 @@ public class ReturnExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         ICodeGen? toReturn = null;
         if (_toReturn != null)
         {

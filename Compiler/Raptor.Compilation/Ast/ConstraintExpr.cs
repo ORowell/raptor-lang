@@ -59,11 +59,6 @@ public class ConstraintExpr : ITopLevelExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.TopLevel, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         // The constraint's function signatures are described in terms of its own generic argument
         // placeholders (e.g. "T"), which aren't real registered types - they only get substituted in
         // when a concrete type is checked against the constraint. Build a throwaway analysis-only

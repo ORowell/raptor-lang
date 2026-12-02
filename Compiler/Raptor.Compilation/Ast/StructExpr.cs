@@ -90,11 +90,6 @@ public class StructExpr : ITopLevelExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.TopLevel, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         if (_typeRef == null)
         {
             throw new CompilerException("Type ref unknown for struct during analysis stage.");

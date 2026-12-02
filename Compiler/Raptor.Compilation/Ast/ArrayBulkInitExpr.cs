@@ -22,11 +22,6 @@ public class ArrayBulkInitExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if (!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Unknown);
-        }
-
         int length = GetLength();
         if (length <= 0)
         {

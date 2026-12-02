@@ -23,11 +23,6 @@ public class CastExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Unknown);
-        }
-
         ICodeGen toCast = _toCast.Analyse(context, false);
 
         TypeRef toCastToType = _toCastTo.ToType(context.ModuleContext, context.GenericLookup);

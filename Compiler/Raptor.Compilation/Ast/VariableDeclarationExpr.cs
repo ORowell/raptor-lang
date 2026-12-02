@@ -22,11 +22,6 @@ public class VariableDeclarationExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if (!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         TypeRef type = _type.ToType(context.ModuleContext, context.GenericLookup);
         if (type == context.Primitives.Void)
         {

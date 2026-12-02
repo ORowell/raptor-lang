@@ -28,11 +28,6 @@ public class IfExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         Dictionary<string, OldVarInfo> initStates = context.VarInfos.ToDictionary(
             x => x.Key,
             x => new OldVarInfo(x.Value.Initialised));

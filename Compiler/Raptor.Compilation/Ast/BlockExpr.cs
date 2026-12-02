@@ -20,11 +20,6 @@ public class BlockExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Void);
-        }
-
         var newVarInfos = _newScope ? context.VarInfos.CloneForNewScope(false) : context.VarInfos;
 
         ICodeGen[] codeGens = BlockUtility.AnalyseBlock(

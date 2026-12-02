@@ -33,11 +33,6 @@ public class ArrayDirectInitExpr : IExpr
 
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if(!context.ValidateLevel(ExprLevel.InsideFunction, _buildState))
-        {
-            return new NoCodeGen(context.Primitives.Unknown);
-        }
-
         TypeRef? _elementsType = null;
 
         var elements = new List<ICodeGen>();
