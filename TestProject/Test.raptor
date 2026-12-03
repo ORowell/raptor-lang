@@ -29,7 +29,7 @@ fn Main()
     s State mut = State { allocCount: 0 };
     allocator Allocator mut = Allocator!<State>(&s, CustomAlloc);
 
-	x i32* = MakeI32(5, allocator);
+	x i32* = MakeI32(5);
 
     printf(CStr("%d\n"), *x);
 }

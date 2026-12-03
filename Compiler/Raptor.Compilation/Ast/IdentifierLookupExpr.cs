@@ -8,28 +8,28 @@ namespace Raptor.Compilation.Ast;
 
 public class IdentifierLookupExpr : IExpr
 {
-    private readonly string _name;
-
     private readonly BuildState _buildState;
 
     public IdentifierLookupExpr(string name, BuildState buildState)
     {
-        _name = name;
+        Name = name;
         _buildState = buildState;
     }
 
+    public string Name { get; }
+
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
-        if (context.VarInfos.Contains(_name))
+        if (context.VarInfos.Contains(Name))
         {
-            VariableInfo varInfo = context.VarInfos.Get(_name);
+            VariableInfo varInfo = context.VarInfos.Get(Name);
 
             if (!forStore)
             {
                 varInfo.ValidateUse(_buildState);
             }
 
-            return new VariableCodeGen(_name, varInfo.Type, _buildState);
+            return new VariableCodeGen(Name, varInfo.Type, _buildState);
         }
         else
         {
@@ -39,11 +39,11 @@ public class IdentifierLookupExpr : IExpr
 
     private ICodeGen AnalyseGlobal(AnalysisContext context)
     {
-        Function[] functions = context.ModuleContext.GetFunctions(_name, context.GenericLookup.SourcePackage)
+        Function[] functions = context.ModuleContext.GetFunctions(Name, context.GenericLookup.SourcePackage)
             .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || context.ModuleContext.ModuleName().IsWithin(x.ModuleName))
             .ToArray();
 
-        GlobalVariable[] globalVariables = context.ModuleContext.GetGlobalVariable(_name, context.GenericLookup.SourcePackage)
+        GlobalVariable[] globalVariables = context.ModuleContext.GetGlobalVariable(Name, context.GenericLookup.SourcePackage)
             .Where(x => x.Access == AccessModifier.Public || x.Access == AccessModifier.Export || context.ModuleContext.ModuleName().IsWithin(x.ModuleName))
             .ToArray();
 
@@ -51,7 +51,7 @@ public class IdentifierLookupExpr : IExpr
 
         if (combinedLength == 0)
         {
-            _buildState.Add(LogRepo.UnknownVariableOrFunction, $"Could not find variable or function named '{_name}'");
+            _buildState.Add(LogRepo.UnknownVariableOrFunction, $"Could not find variable or function named '{Name}'");
             return new NoCodeGen(context.Primitives.Unknown);
         }
 
@@ -59,7 +59,7 @@ public class IdentifierLookupExpr : IExpr
         {
             _buildState.Add(
                 LogRepo.AmbiguousFunctionOrVariable,
-                $"Ambigious function referenced: '{_name}'. Found {functions.Length} matches.");
+                $"Ambigious function referenced: '{Name}'. Found {functions.Length} matches.");
             return new NoCodeGen(context.Primitives.Unknown);
         }
 

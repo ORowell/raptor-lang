@@ -24,6 +24,21 @@ public class StructAccessExpr : IExpr
         _buildState = buildState;
     }
 
+    public string? GetContextAccessField()
+    {
+        if(_toAccess is not IdentifierLookupExpr identifier)
+        {
+            return null;
+        }
+
+        if(identifier.Name != "context")
+        {
+            return null;
+        }
+
+        return _fieldName;
+    }
+
     public ICodeGen Analyse(AnalysisContext context, bool forStore)
     {
         int errorCount = _buildState.BuildLogs.ErrorCount();

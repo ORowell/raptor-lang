@@ -11,3 +11,13 @@ public union CompTimeAnalysisState(
     NotAnalysed,
     Analysing,
     Analysed);
+
+public union AnalysedOptionalParameterType(
+    CompTimeValue,
+    string);
+
+public union OptionalParameterAnalysisState(
+    NotAnalysed,
+    Analysing,
+    AnalysedOptionalParameterType);
+

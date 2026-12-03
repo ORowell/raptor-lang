@@ -131,11 +131,18 @@ public class CallExpr : IExpr
                 NamedFunctionArgument? namedArg = namedArgs.FirstOrDefault(x => x.Name == optionalArg.Name);
                 if (namedArg != null)
                 {
-                    namedArgValuesList.Add(namedArg.Value);
+                    ICodeGen value = namedArg.Value;
+                    namedArgValuesList.Add(value);
                 }
                 else
                 {
-                    namedArgValuesList.Add(optionalArg.GetDefaultValue(context, _buildState));
+                    AnalysedOptionalParameterType value = optionalArg.GetDefaultValue(context, _buildState);
+                    NamedFunctionArgumentValue toAdd = value switch
+                    {
+                        CompTimeValue compTimeValue => compTimeValue,
+                        string contextAccessField => GetContextAccessDefaultParameter(context, contextAccessField)
+                    };
+                    namedArgValuesList.Add(toAdd);
                 }
             }
 
@@ -198,6 +205,18 @@ public class CallExpr : IExpr
         }
 
         return new CallCodeGen(func, argCodeGens, namedArgValues, funcPtr, variableName, returnType, externSource, _buildState);
+    }
+
+    private ICodeGen GetContextAccessDefaultParameter(AnalysisContext context, string contextAccessField)
+    {
+        TypeRef contextPtrType = context.ModuleContext.BaseModule().MutContextPtr();
+        TypeRef contextType = contextPtrType.DereferenceType() ?? throw new CompilerException("Context pointer isn't a pointer");
+
+        return new StructAccessCodeGen(
+            new VariableCodeGen("context", contextPtrType, _buildState),
+            contextAccessField,
+            contextPtrType,
+            _buildState);
     }
 
     private string? AddReturnVariable(

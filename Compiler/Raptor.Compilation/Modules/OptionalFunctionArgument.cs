@@ -18,7 +18,10 @@ public record OptionalFunctionArgumentDescription(string Name, TypeDescription T
 
 public class OptionalFunctionArgument
 {
-    private CompTimeAnalysisState _defaultValue;
+    private const int CompTimeValueSerialisation = 0;
+    private const int ContextAccessFieldSerialisation = 1;
+
+    private OptionalParameterAnalysisState _defaultValue;
 
     public OptionalFunctionArgument(string name, TypeRef type, IExpr defaultValue)
     {
@@ -27,18 +30,18 @@ public class OptionalFunctionArgument
         _defaultValue = new NotAnalysed(defaultValue);
     }
 
-    public OptionalFunctionArgument(string name, TypeRef type, CompTimeValue defaultValue)
+    private OptionalFunctionArgument(string name, TypeRef type, AnalysedOptionalParameterType defaultValue)
     {
         Name = name;
         Type = type;
-        _defaultValue = new Analysed(defaultValue, true);
+        _defaultValue = defaultValue;
     }
 
     public string Name { get; }
 
     public TypeRef Type { get; }
 
-    public CompTimeValue GetDefaultValue(AnalysisContext context, BuildState buildState)
+    public AnalysedOptionalParameterType GetDefaultValue(AnalysisContext context, BuildState buildState)
     {
         switch (_defaultValue)
         {
@@ -47,16 +50,36 @@ public class OptionalFunctionArgument
             case Analysing:
                 buildState.Add(LogRepo.InvalidGlobalVariable, $"Global variable '{Name}' has a circular dependency.");
                 return new CompTimeValue(false, context.Primitives.Bool);
-            case Analysed analysed:
-                return analysed.Value;
+            case AnalysedOptionalParameterType analysed:
+                return analysed;
             default:
                 throw new CompilerException("Unknown analysed state.");
         }
     }
 
-    private CompTimeValue Analyse(AnalysisContext context, IExpr expr, BuildState buildState)
+    private AnalysedOptionalParameterType Analyse(AnalysisContext context, IExpr expr, BuildState buildState)
     {
         _defaultValue = new Analysing();
+
+        string? contextAccessField = GetContextAccessField(expr);
+        if(contextAccessField != null)
+        {
+            TypeRef contextPtrType = context.ModuleContext.BaseModule().MutContextPtr();
+            TypeRef contextType = contextPtrType.DereferenceType() ?? throw new CompilerException("Context pointer isn't a pointer");
+
+            Struct contextStruct = context.ModuleContext.BaseModule().GetStruct(contextType)
+                ?? throw new CompilerException("Context struct does not exist.");
+
+            (StructField, uint)? field = contextStruct.GetField(contextAccessField);
+            if(field == null)
+            {
+                buildState.Add(LogRepo.InvalidFunctionParameter, $"Context does not have a field named '{contextAccessField}'.");
+                return new CompTimeValue(false, context.Primitives.Bool);
+            }
+
+            _defaultValue = new AnalysedOptionalParameterType(contextAccessField);
+            return contextAccessField;
+        }
 
         ICodeGen value = expr.Analyse(context, false);
         if (value.Type(context) != Type)
@@ -69,15 +92,25 @@ public class OptionalFunctionArgument
         CompTimeValue? compTimeValue = value.AsCompTimeValue(context);
         if (compTimeValue != null)
         {
-            _defaultValue = new Analysed(compTimeValue, false);
+            _defaultValue = new AnalysedOptionalParameterType(compTimeValue);
             return compTimeValue;
         }
 
         buildState.Add(LogRepo.InvalidFunctionParameter, $"Default value for '{Name}' must be a compile-time constant.");
 
         var fakeResult = new CompTimeValue(false, context.Primitives.Bool);
-        _defaultValue = new Analysed(fakeResult, false);
+        _defaultValue = new AnalysedOptionalParameterType(fakeResult);
         return fakeResult;
+    }
+
+    private string? GetContextAccessField(IExpr expr)
+    {
+        if(expr is not StructAccessExpr structAccess)
+        {
+            return null;
+        }
+
+        return structAccess.GetContextAccessField();
     }
 
     public void Serialise(ByteWriter writer, Primitives primitives)
@@ -85,15 +118,25 @@ public class OptionalFunctionArgument
         writer.WriteString(Name);
         Type.Serialise(writer);
 
-        switch (_defaultValue)
+        if(_defaultValue is not AnalysedOptionalParameterType analysed)
         {
-            case NotAnalysed:
-                throw new CompilerException("Cannot serialise a field that has not been analysed.");
-            case Analysing:
-                throw new CompilerException("Cannot serialise a field that is currently being analysed.");
-            case Analysed analysed:
-                analysed.Value.Serialise(writer, primitives);
+            throw new CompilerException("Cannot serialise a field that has not been analysed.");
+        }
+
+        switch (analysed)
+        {
+            case CompTimeValue compTimeValue:
+                writer.WriteInt(CompTimeValueSerialisation);
+                compTimeValue.Serialise(writer, primitives);
                 break;
+
+            case string contextField:
+                writer.WriteInt(ContextAccessFieldSerialisation);
+                writer.WriteString(contextField);
+                break;
+
+            default:
+                throw new CompilerException("Unsupported analysed value.");
         }
     }
 
@@ -105,7 +148,14 @@ public class OptionalFunctionArgument
         string name = reader.ReadString();
         TypeRef type = TypeRef.Deserialise(reader, typeLookup, primitives);
 
-        CompTimeValue defaultValue = CompTimeValue.Deserialise(reader, typeLookup, primitives);
+        int serialisationType = reader.ReadInt();
+
+        AnalysedOptionalParameterType defaultValue = serialisationType switch
+        {
+            CompTimeValueSerialisation => CompTimeValue.Deserialise(reader, typeLookup, primitives),
+            ContextAccessFieldSerialisation => reader.ReadString(),
+            _ => throw new CompilerException($"Unknown serialisation type: {serialisationType}")
+        };
 
         return new OptionalFunctionArgument(name, type, defaultValue);
     }
