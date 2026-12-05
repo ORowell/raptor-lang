@@ -8,7 +8,7 @@ Raptor is a high performance systems language, using manual memory management, d
 
 Raptor is designed to strongly support [metaprogramming](#meta-program), but this is not yet fully built.
 
-Currently only Windows is supported. There are still lots of bugs and issues to address, as well as improvements to be made.
+Windows and Linux (x86-64) are supported. There are still lots of bugs and issues to address, as well as improvements to be made.
 
 ## Quick Start
 Download the compiler and add the directory to your $PATH.
@@ -20,6 +20,24 @@ Download the compiler and add the directory to your $PATH.
 `Meta.raptor` controls the project and compile settings, while the other file acts as a starting point for your source code.
 
 To setup syntax highlighting in VS Code, see [raptor-vscode](raptor-vscode).
+
+## Building on Linux
+On Windows, the compiler's native dependencies and the compiled internals and standard libraries are included in the repository. On Linux, these are built from source by `build-linux.sh`.
+
+Requirements:
+* The .NET 11 SDK
+* CMake, a C/C++ compiler and `ar`
+* The LLVM 18 development files (e.g. `apt install cmake clang llvm-18-dev` on Ubuntu/Debian)
+
+Then from the root of the repository:
+* `./build-linux.sh` - builds the LLVM wrapper (`libRaptor.Llvm.so`), the compiler, and the internals (`internals.a`) and standard (`Raptor.a`) libraries
+* `dotnet test Compiler/Raptor.Tests/Raptor.Tests.csproj` - runs the tests
+
+The compiler is output to `Compiler/Raptor.Console/bin/Debug/net11.0/Raptor.Console`. By default, the LLVM wrapper links against the system's `libLLVM-18` shared library. To produce a self-contained wrapper instead, run `RAPTOR_CMAKE_ARGS=-DRAPTOR_STATIC_LLVM=ON ./build-linux.sh`.
+
+After changing the internals or standard library, run `Internals/compile.sh` or `StandardLibrary/compile.sh` (the equivalents of the `compile.bat` files) to rebuild them.
+
+On Linux, executables are linked using the system C compiler (`cc`, or `$CC` if set) and libraries are created with `ar` (or `$AR`). Executables have no extension, and libraries use `.a` rather than `.lib`.
 
 ## Primitive Types
 | Type | Description                      |
@@ -1744,7 +1762,7 @@ fn Main()
 ## Libraries
 You can make your project a library but changing the OutputType in your [meta-program](#meta-program). To include a library, you can add an `IncludedLibrary` to your meta-program.
 
-When compiled, libraries produce both a `.lib` and `.raptormanifest`. Both of these are required for the library to be used in other libraries/applications.
+When compiled, libraries produce both a `.lib` (`.a` on Linux) and `.raptormanifest`. Both of these are required for the library to be used in other libraries/applications.
 
 `Main` cannot exist in a library.
 

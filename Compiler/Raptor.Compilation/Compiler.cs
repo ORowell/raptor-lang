@@ -131,7 +131,7 @@ public static class Compiler
                         string libDir = GetLibraryDirectory($"{lib.Name}.raptormanifest")
                             ?? throw new CompilerException("Could not fine library directory");
 
-                        return Path.Combine(libDir, $"{lib.Name}.lib");
+                        return Path.Combine(libDir, TargetPlatform.Current.StaticLibraryFileName(lib.Name));
                     })
                 .ToArray();
 
@@ -168,6 +168,7 @@ public static class Compiler
                 moduleRegistry,
                 null,
                 null,
+                true,
                 out string? _);
 
             logger.Log($"Entry point created in {entryPointSw.ElapsedMilliseconds}ms.");
@@ -729,7 +730,7 @@ public static class Compiler
 
         Llvm.LlvmInitTargets();
 
-        const string targetStr = "x86_64-pc-windows-msvc";
+        string targetStr = TargetPlatform.Current.Triple;
         var targetRef = new LlvmTargetRef();
         Llvm.GetTargetFromTriple(targetStr.ToSbytes(), &targetRef);
         sbyte[] empty = new[] { (sbyte)0 };
@@ -832,7 +833,7 @@ public static class Compiler
     {
         var sw = Stopwatch.StartNew();
 
-        Llvm.PrintModuleToFile(llvmInfo.Module, $"obj\\{outputName}.ii".ToSbytes());
+        Llvm.PrintModuleToFile(llvmInfo.Module, Path.Combine("obj", $"{outputName}.ii").ToSbytes());
 
         logger.Log($"IR text output in {sw.ElapsedMilliseconds}ms.");
     }
@@ -846,58 +847,168 @@ public static class Compiler
         Llvm.TargetMachineEmitToFile(
             llvmInfo.TargetMachine,
             llvmInfo.Module,
-            $"obj\\{outputName}.obj".ToSbytes());
+            Path.Combine("obj", TargetPlatform.Current.ObjectFileName(outputName)).ToSbytes());
 
         logger.Log($"IR bitcode output in {sw.ElapsedMilliseconds}ms.");
     }
 
-    private static unsafe long PerformLinking(ILogger logger, CompileOptions compileOptions)
+    private static long PerformLinking(ILogger logger, CompileOptions compileOptions)
     {
         var sw = Stopwatch.StartNew();
 
+        TargetPlatform platform = TargetPlatform.Current;
+
         IncludedLibrary[] libraries = compileOptions.Libraries;
-        string librariesArgs = string.Empty;
+        var libraryPaths = new string[libraries.Length];
         for (int i = 0; i < libraries.Length; i++)
         {
-            string libFolder = GetLibraryDirectory($"{libraries[i].Name}.lib")
+            string libFileName = platform.StaticLibraryFileName(libraries[i].Name);
+            string libFolder = GetLibraryDirectory(libFileName)
                 ?? throw new CompilerException($"Library directory for {libraries[i].Name} not found.");
 
-            librariesArgs += $"{Path.Combine(libFolder, $"{libraries[i].Name}.lib")} ";
+            libraryPaths[i] = Path.Combine(libFolder, libFileName);
         }
 
         string outputName = compileOptions.Name;
+        string objectPath = Path.Combine("obj", platform.ObjectFileName(outputName));
 
-        string linker;
-        string args;
+        LinkerInvocation invocation = platform.OperatingSystem switch
+        {
+            OperatingSystemKind.Windows => GetWindowsLinkerInvocation(compileOptions, objectPath, libraryPaths),
+            OperatingSystemKind.Linux => GetLinuxLinkerInvocation(compileOptions, objectPath, libraryPaths),
+            _ => throw new CompilerException($"Linking is not supported for {platform.OperatingSystem}."),
+        };
+
+        RunLinker(logger, invocation);
+
+        long elapsedMs = sw.ElapsedMilliseconds;
+        logger.Log($"Linking performed in {elapsedMs}ms.");
+        return elapsedMs;
+    }
+
+    private record LinkerInvocation(string FileName, string[] Arguments, string? StandardInput = null);
+
+    private static LinkerInvocation GetWindowsLinkerInvocation(
+        CompileOptions compileOptions,
+        string objectPath,
+        string[] libraryPaths)
+    {
+        TargetPlatform platform = TargetPlatform.Current;
+        string outputPath = Path.Combine("bin", compileOptions.OutputType == OutputType.Exe
+            ? platform.ExecutableFileName(compileOptions.Name)
+            : platform.StaticLibraryFileName(compileOptions.Name));
+
+        var args = new List<string> { objectPath };
+        args.AddRange(libraryPaths);
+
         if (compileOptions.OutputType == OutputType.Exe)
         {
-            linker = "lld-link";
-            args = $"\"obj\\{outputName}.obj\" {librariesArgs} -defaultlib:libcmt -defaultlib:libvcruntime -defaultlib:libucrt -out:\"bin\\{outputName}.exe\"";
-            if(compileOptions.DebugSymbols)
+            args.AddRange(["-defaultlib:libcmt", "-defaultlib:libvcruntime", "-defaultlib:libucrt", $"-out:{outputPath}"]);
+            if (compileOptions.DebugSymbols)
             {
-                args += " /DEBUG";
+                args.Add("/DEBUG");
             }
-        }
-        else
-        {
-            linker = "llvm-lib";
-            args = $"\"obj\\{outputName}.obj\" {librariesArgs} -out:\"bin\\{outputName}.lib\"";
+
+            return new LinkerInvocation("lld-link", args.ToArray());
         }
 
-        var p = new Process
+        // llvm-lib merges the contents of any libraries passed to it into the output library
+        args.Add($"-out:{outputPath}");
+        return new LinkerInvocation("llvm-lib", args.ToArray());
+    }
+
+    private static LinkerInvocation GetLinuxLinkerInvocation(
+        CompileOptions compileOptions,
+        string objectPath,
+        string[] libraryPaths)
+    {
+        TargetPlatform platform = TargetPlatform.Current;
+
+        if (compileOptions.OutputType == OutputType.Exe)
         {
-            StartInfo = new ProcessStartInfo
+            // The C compiler driver is used to link, as it knows where the C runtime start files and libc live
+            var args = new List<string> { objectPath };
+
+            // Libraries can depend on each other in any order, so let the linker search them repeatedly
+            if (libraryPaths.Length > 0)
             {
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                FileName = linker,
-                Arguments = args,
+                args.Add("-Wl,--start-group");
+                args.AddRange(libraryPaths);
+                args.Add("-Wl,--end-group");
             }
+
+            args.AddRange(["-lm", "-o", Path.Combine("bin", platform.ExecutableFileName(compileOptions.Name))]);
+            if (compileOptions.DebugSymbols)
+            {
+                args.Add("-g");
+            }
+
+            return new LinkerInvocation(GetToolFromEnvironment("CC", "cc"), args.ToArray());
+        }
+
+        // To match llvm-lib on Windows, the contents of any libraries are merged into the output library. ar can only
+        // do this through an MRI script. MRI scripts can't quote paths, so copy the libraries somewhere with simple
+        // names first.
+        var script = new System.Text.StringBuilder();
+        script.AppendLine($"create {Path.Combine("bin", platform.StaticLibraryFileName(compileOptions.Name))}");
+        script.AppendLine($"addmod {objectPath}");
+        for (int i = 0; i < libraryPaths.Length; i++)
+        {
+            string copiedLibrary = Path.Combine("obj", $"__dependency{i}{platform.StaticLibraryExtension}");
+            File.Copy(libraryPaths[i], copiedLibrary, true);
+            script.AppendLine($"addlib {copiedLibrary}");
+        }
+
+        script.AppendLine("save");
+        script.AppendLine("end");
+
+        return new LinkerInvocation(GetToolFromEnvironment("AR", "ar"), ["-M"], script.ToString());
+    }
+
+    private static string GetToolFromEnvironment(string variable, string fallback)
+    {
+        string? value = Environment.GetEnvironmentVariable(variable);
+        return string.IsNullOrWhiteSpace(value) ? fallback : value;
+    }
+
+    private static void RunLinker(ILogger logger, LinkerInvocation invocation)
+    {
+        var startInfo = new ProcessStartInfo
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            RedirectStandardInput = invocation.StandardInput != null,
+            FileName = invocation.FileName,
         };
-        p.Start();
+
+        foreach (string argument in invocation.Arguments)
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        using var p = new Process { StartInfo = startInfo };
+
+        try
+        {
+            p.Start();
+        }
+        catch (System.ComponentModel.Win32Exception e)
+        {
+            logger.LogError($"Could not run the linker '{invocation.FileName}': {e.Message}");
+            return;
+        }
+
+        if (invocation.StandardInput != null)
+        {
+            p.StandardInput.Write(invocation.StandardInput);
+            p.StandardInput.Close();
+        }
+
+        // Read both streams concurrently, so that a full buffer on one can't deadlock the linker
+        Task<string> standardErrorTask = p.StandardError.ReadToEndAsync();
         string standardOutput = p.StandardOutput.ReadToEnd();
-        string standardError = p.StandardError.ReadToEnd();
+        string standardError = standardErrorTask.Result;
         p.WaitForExit();
 
         if (!string.IsNullOrWhiteSpace(standardOutput))
@@ -909,10 +1020,10 @@ public static class Compiler
         {
             logger.LogError(standardError);
         }
-
-        long elapsedMs = sw.ElapsedMilliseconds;
-        logger.Log($"Linking performed in {elapsedMs}ms.");
-        return elapsedMs;
+        else if (p.ExitCode != 0)
+        {
+            logger.LogError($"The linker '{invocation.FileName}' failed with exit code {p.ExitCode}.");
+        }
     }
 
     private static void OutputManifest(
@@ -926,7 +1037,7 @@ public static class Compiler
 
         var writer = new ByteWriter();
         moduleRegistry.SerialiseToManifest(writer, applicationName, applicationVersion, includedLibraries, ManifestVersion);
-        File.WriteAllBytes($"bin\\{applicationName}.raptormanifest", writer.ToArray());
+        File.WriteAllBytes(Path.Combine("bin", $"{applicationName}.raptormanifest"), writer.ToArray());
 
         logger.Log($"Manifest output in {sw.ElapsedMilliseconds}ms.");
     }
