@@ -1,0 +1,17 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+enum Flags
+{
+	A = 0x1,
+	B = 0b10,
+	C = 0x10,
+}
+
+fn Main()
+{
+	printf(CStr("%d\n"), Flags::A as i32);
+	printf(CStr("%d\n"), Flags::B as i32);
+	printf(CStr("%d\n"), Flags::C as i32);
+}
