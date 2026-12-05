@@ -392,6 +392,7 @@ public static class MetaProgram
             moduleRegistry,
             null,
             metaModule,
+            false,
             out file);
     }
 
@@ -444,6 +445,7 @@ public static class MetaProgram
             moduleRegistry,
             null,
             null,
+            false,
             out string? _);
     }
 
@@ -514,6 +516,7 @@ public static class MetaProgram
             moduleRegistry,
             1,
             metaModule,
+            false,
             out string? _);
     }
 

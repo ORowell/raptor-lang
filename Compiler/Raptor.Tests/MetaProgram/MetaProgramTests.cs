@@ -1,3 +1,4 @@
+using Raptor.Compilation;
 using Raptor.Compilation.BuildLogging;
 
 namespace Raptor.Tests.MetaProgram;
@@ -91,7 +92,7 @@ public class MetaProgramTests
         finally
         {
             File.Delete(outputFile);
-            File.Delete("test.exe");
+            File.Delete(TargetPlatform.Current.ExecutableFileName("test"));
         }
     }
 

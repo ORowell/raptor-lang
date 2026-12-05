@@ -1,3 +1,4 @@
+using Raptor.Compilation;
 using Raptor.Compilation.BuildLogging;
 
 namespace Raptor.Tests.Analysis;
@@ -632,8 +633,8 @@ public class AnalysisTests
         }
         finally
         {
-            File.Delete("test.exe");
-            File.Delete("bin/test.exe");
+            File.Delete(TargetPlatform.Current.ExecutableFileName("test"));
+            File.Delete(Path.Combine("bin", TargetPlatform.Current.ExecutableFileName("test")));
         }
     }
 
@@ -645,9 +646,9 @@ public class AnalysisTests
     private static void TidyUp()
     {
         File.Delete(OutputFile);
-        File.Delete("AnalysisTarget.lib");
+        File.Delete(TargetPlatform.Current.StaticLibraryFileName("AnalysisTarget"));
         File.Delete("AnalysisTarget.raptormanifest");
-        File.Delete("AnalysisTarget.obj");
+        File.Delete(TargetPlatform.Current.ObjectFileName("AnalysisTarget"));
         File.Delete("AnalysisTarget.pdb");
     }
 }
