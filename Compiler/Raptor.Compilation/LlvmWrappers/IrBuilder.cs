@@ -41,8 +41,16 @@ public unsafe class IrBuilder
                 emptyPtr,
                 emptyPtr);
 
-            // TODO: would probably want to disable this for other operating systems
-            Llvm.AddModuleFlag(llvmInfo.Module, LlvmModuleFlagBehavior.LLVMModuleFlagBehaviorWarning, "CodeView".ToSbytes(), 1);
+            if (TargetPlatform.Current.IsWindows)
+            {
+                Llvm.AddModuleFlag(llvmInfo.Module, LlvmModuleFlagBehavior.LLVMModuleFlagBehaviorWarning, "CodeView".ToSbytes(), 1);
+            }
+            else
+            {
+                // Without this (or with the CodeView flag set) LLVM doesn't emit any DWARF debug info
+                const uint dwarfVersion = 5;
+                Llvm.AddModuleFlag(llvmInfo.Module, LlvmModuleFlagBehavior.LLVMModuleFlagBehaviorWarning, "Dwarf Version".ToSbytes(), dwarfVersion);
+            }
         }
 
         BoolType = Llvm.DiBuilderCreateBasicType(_diBuilderRef, "bool".ToSbytes(), 1, DiTypeKinds.Boolean, LlvmDIFlags.LLVMDIFlagTypePassByValue);

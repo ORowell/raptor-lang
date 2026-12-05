@@ -324,9 +324,9 @@ public class LibraryTests
 
     private static void TidyUp(string folderName)
     {
-        File.Delete($"{folderName}.lib");
+        File.Delete(TargetPlatform.Current.StaticLibraryFileName(folderName));
         File.Delete($"{folderName}.raptormanifest");
         File.Delete($"{folderName}.pdb");
-        File.Delete($"{folderName}.obj");
+        File.Delete(TargetPlatform.Current.ObjectFileName(folderName));
     }
 }

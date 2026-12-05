@@ -16,7 +16,7 @@ public static class TestRunner
         bool isMetaProgram = false,
         bool includeStandardLibrary = false)
     {
-        string exeName = "test.exe";
+        string exeName = TargetPlatform.Current.ExecutableFileName("test");
 
         // Meta programs compile the final project in the directory of the meta program, then restore the working directory
         string projectDirectory = isMetaProgram
@@ -52,7 +52,11 @@ public static class TestRunner
         }
         finally
         {
-            File.Delete(exeName);
+            // Without an extension (e.g. on Linux) the name can clash with a directory, such as a project called "test"
+            if (File.Exists(exeName))
+            {
+                File.Delete(exeName);
+            }
 
             if (isMetaProgram)
             {
@@ -133,12 +137,13 @@ public static class TestRunner
     {
         projectDirectory ??= Environment.CurrentDirectory;
 
-        string libPath = Path.Combine(projectDirectory, $"{name}.lib");
+        string libFileName = TargetPlatform.Current.StaticLibraryFileName(name);
+        string libPath = Path.Combine(projectDirectory, libFileName);
         string manifestPath = Path.Combine(projectDirectory, $"{name}.raptormanifest");
 
         File.Delete(libPath);
         File.Delete(manifestPath);
-        File.Copy(Path.Combine(projectDirectory, "bin", $"{name}.lib"), libPath);
+        File.Copy(Path.Combine(projectDirectory, "bin", libFileName), libPath);
         File.Copy(Path.Combine(projectDirectory, "bin", $"{name}.raptormanifest"), manifestPath);
     }
 

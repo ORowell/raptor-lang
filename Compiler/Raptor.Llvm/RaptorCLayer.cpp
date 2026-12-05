@@ -23,7 +23,107 @@
 using namespace llvm;
 using namespace llvm::object;
 
+#if defined(_WIN32)
 #define RAPTOR_C_LAYER_API __declspec(dllexport)
+#else
+#define RAPTOR_C_LAYER_API __attribute__((visibility("default")))
+#endif
+
+#if !defined(_WIN32)
+#include <mutex>
+#include <sys/mman.h>
+#include <unistd.h>
+
+namespace
+{
+	// Hands out JIT memory from a single reserved address range.
+	//
+	// Code compiled for the small/medium code models (including the Raptor libraries the JIT loads from archives)
+	// reaches its data and GOT entries through 32-bit PC-relative offsets, so all of a JIT's sections must be within
+	// 2GB of each other. LLVM's default mapper makes a separate mmap call for each kind of section, and in a process
+	// with large address space reservations (such as the .NET runtime) those can end up much further apart than that,
+	// at which point the relocations silently overflow and the meta program crashes.
+	class ContiguousMemoryMapper final : public SectionMemoryManager::MemoryMapper
+	{
+	public:
+		explicit ContiguousMemoryMapper(size_t reservationSize)
+		{
+			void* reservation = mmap(nullptr, reservationSize, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+			if (reservation != MAP_FAILED)
+			{
+				_start = static_cast<char*>(reservation);
+				_size = reservationSize;
+			}
+		}
+
+		sys::MemoryBlock allocateMappedMemory(
+			SectionMemoryManager::AllocationPurpose purpose,
+			size_t numBytes,
+			const sys::MemoryBlock* const nearBlock,
+			unsigned flags,
+			std::error_code& errorCode) override
+		{
+			errorCode = std::error_code();
+
+			if (numBytes == 0)
+			{
+				return sys::MemoryBlock();
+			}
+
+			size_t pageSize = static_cast<size_t>(sysconf(_SC_PAGESIZE));
+			size_t size = (numBytes + pageSize - 1) / pageSize * pageSize;
+
+			{
+				std::lock_guard<std::mutex> lock(_mutex);
+
+				if (_start != nullptr && _size - _used >= size)
+				{
+					sys::MemoryBlock block(_start + _used, size);
+					errorCode = sys::Memory::protectMappedMemory(block, flags);
+					if (errorCode)
+					{
+						return sys::MemoryBlock();
+					}
+
+					_used += size;
+					return block;
+				}
+			}
+
+			// Out of reserved space, so fall back to LLVM's default behaviour
+			return sys::Memory::allocateMappedMemory(numBytes, nearBlock, flags, errorCode);
+		}
+
+		std::error_code protectMappedMemory(const sys::MemoryBlock& block, unsigned flags) override
+		{
+			return sys::Memory::protectMappedMemory(block, flags);
+		}
+
+		std::error_code releaseMappedMemory(sys::MemoryBlock& block) override
+		{
+			char* base = static_cast<char*>(block.base());
+			if (_start != nullptr && base >= _start && base < _start + _size)
+			{
+				// Space in the reservation isn't reused, but give the pages back to the OS
+				mprotect(base, block.allocatedSize(), PROT_NONE);
+				madvise(base, block.allocatedSize(), MADV_DONTNEED);
+				block = sys::MemoryBlock();
+				return std::error_code();
+			}
+
+			return sys::Memory::releaseMappedMemory(block);
+		}
+
+		// Engines are never destroyed, so neither is the reservation.
+
+	private:
+		std::mutex _mutex;
+		char* _start = nullptr;
+		size_t _size = 0;
+		size_t _used = 0;
+	};
+}
+#endif
 
 extern "C"
 {
@@ -101,7 +201,7 @@ extern "C"
 	RAPTOR_C_LAYER_API void LlvmGetTargetFromTriple(const char* triple, const Target** target)
 	{
 		std::string err;
-		const Target* result = TargetRegistry::lookupTarget("x86_64-pc-windows-msvc", err);
+		const Target* result = TargetRegistry::lookupTarget(triple, err);
 
 		if (!result)
 		{
@@ -363,10 +463,9 @@ extern "C"
 		{
 			return ConstantAggregateZero::get(type);
 		}
-		else if(type->isIntegerTy() || type->isFloatingPointTy())
-		{
-			return Constant::getNullValue(type);
-		}
+
+		// Integers, floats, pointers, etc.
+		return Constant::getNullValue(type);
 	}
 
 	RAPTOR_C_LAYER_API FunctionType* LlvmFunctionType(Type* returnType, Type** params, unsigned int paramCount, bool isVarArg)
@@ -1000,7 +1099,21 @@ extern "C"
 		builder.setEngineKind(EngineKind::JIT);
 		builder.setOptLevel(CodeGenOptLevel::None);
 		builder.setErrorStr(&err);
+
+#if !defined(_WIN32)
+		// Address space only: pages are committed as sections are allocated. The mapper must outlive the engine.
+		constexpr size_t jitReservationSize = 256 * 1024 * 1024;
+		auto* memoryMapper = new ContiguousMemoryMapper(jitReservationSize);
+		builder.setMCJITMemoryManager(std::make_unique<SectionMemoryManager>(memoryMapper));
+#endif
+
 		ExecutionEngine* engine = builder.create();
+
+		if (!engine)
+		{
+			std::cout << "Failed to create JIT: " << err << std::endl;
+			return nullptr;
+		}
 
 		for (int i = 0; i < librariesCount; i++)
 		{
