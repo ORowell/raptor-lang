@@ -1,0 +1,41 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	Print();
+
+	using NewContext("Custom", 7)
+	{
+		Print();
+		Print(name: "Explicit");
+	}
+
+	Print();
+}
+
+fn Print(name string = context.applicationName, version ApplicationVersion = context.applicationVersion)
+{
+	printf(CStr(name), 0);
+	printf(CStr(" %d\n"), version.major);
+}
+
+fn NewContext(applicationName string, majorVersion i32) Context
+{
+	return Context
+	{
+		applicationName: applicationName,
+		applicationVersion:
+			ApplicationVersion
+			{
+				major: majorVersion,
+				minor: 0,
+				patch: 0,
+				description: applicationName
+			},
+		panicHandler: context.panicHandler,
+		globalAllocator: context.globalAllocator,
+		tempAllocator: context.tempAllocator
+	};
+}

@@ -48,7 +48,7 @@ public class OptionalFunctionArgument
             case NotAnalysed notAnalysed:
                 return Analyse(context, notAnalysed.Init, buildState);
             case Analysing:
-                buildState.Add(LogRepo.InvalidGlobalVariable, $"Global variable '{Name}' has a circular dependency.");
+                buildState.Add(LogRepo.InvalidFunctionParameter, $"Function parameter '{Name}' has a circular dependency.");
                 return new CompTimeValue(false, context.Primitives.Bool);
             case AnalysedOptionalParameterType analysed:
                 return analysed;

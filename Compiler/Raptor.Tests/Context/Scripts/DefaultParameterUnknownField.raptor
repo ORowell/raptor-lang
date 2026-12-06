@@ -1,0 +1,10 @@
+module Main;
+
+fn Main()
+{
+	Print();
+}
+
+fn Print(name string = context.doesNotExist)
+{
+}

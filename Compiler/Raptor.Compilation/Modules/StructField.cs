@@ -63,7 +63,7 @@ public class StructField
             case NotAnalysed notAnalysed:
                 return Analyse(context, notAnalysed.Init, buildState);
             case Analysing:
-                buildState.Add(LogRepo.InvalidGlobalVariable, $"Global variable '{Name}' has a circular dependency.");
+                buildState.Add(LogRepo.InvalidStructMember, $"Struct field '{Name}' has a circular dependency.");
                 return new CompTimeValue(false, context.Primitives.Bool);
             case Analysed analysed:
                 return analysed.Value;
