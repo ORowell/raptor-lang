@@ -180,6 +180,33 @@ fn Main()
 }
 ```
 
+### Default values
+Default values can be provided for functions parameters. If no value is provided by the caller, then the default value will be used instead.
+```
+fn Main()
+{
+  DoThing(5, y: 6);
+  DoThing(5);
+}
+
+fn DoThing(x i32, y i32 = 5)
+{
+  ...
+}
+```
+
+Default values must be known at compile time. The exception to this is that, since the compiler knows all functions have the context available, you can do a single level context access for a default parameter.
+```
+fn DoThing(alloc Allocator = context.globalAllocator)
+{
+  ...
+}
+```
+
+For the caller:
+* Parameters with default values must be prefixed with the name.
+* Parameters with default values are not evaluated based on any position - only the name.
+
 ## Variables
 
 ### Basic Variables
