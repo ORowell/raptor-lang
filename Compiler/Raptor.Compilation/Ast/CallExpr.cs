@@ -210,7 +210,6 @@ public class CallExpr : IExpr
     private ICodeGen GetContextAccessDefaultParameter(AnalysisContext context, string contextAccessField)
     {
         TypeRef contextPtrType = context.ModuleContext.BaseModule().MutContextPtr();
-        TypeRef contextType = contextPtrType.DereferenceType() ?? throw new CompilerException("Context pointer isn't a pointer");
 
         return new StructAccessCodeGen(
             new VariableCodeGen("context", contextPtrType, _buildState),
