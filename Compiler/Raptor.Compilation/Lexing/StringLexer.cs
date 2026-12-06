@@ -355,13 +355,6 @@ public class StringLexer
         return c is 'x' or 'X' or 'b' or 'B';
     }
 
-    /// <summary>
-    /// Reads a hexadecimal (0x...) or binary (0b...) literal. <paramref name="leading"/> is the
-    /// already-consumed "0" or "-0" and the current character is the radix prefix.
-    /// Valid literals are converted to their decimal representation so the rest of the
-    /// compiler can treat them like any other integer. Invalid literals are returned as
-    /// written so that the parser reports them as invalid numeric values.
-    /// </summary>
     private LexerState ReadRadixNumber(string leading)
     {
         bool negative = leading[0] == '-';
