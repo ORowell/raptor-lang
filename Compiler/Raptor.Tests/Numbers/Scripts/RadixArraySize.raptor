@@ -1,0 +1,11 @@
+module Main;
+
+extern printf(str i8*, param i32);
+
+fn Main()
+{
+	arr i32[0x3] mut = [1, 2, 3];
+	arr2 i32[0b100] mut = [1, 2, 3, 4];
+	printf(CStr("%d\n"), len(&arr));
+	printf(CStr("%d\n"), len(&arr2));
+}

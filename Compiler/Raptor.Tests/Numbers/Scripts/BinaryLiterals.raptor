@@ -1,0 +1,13 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+fn Main()
+{
+	printf(CStr("%d\n"), 0b0);
+	printf(CStr("%d\n"), 0b010010);
+	printf(CStr("%d\n"), 0B1111);
+	printf(CStr("%d\n"), -0b101);
+	printf(CStr("%d\n"), 0b1111111111111111111111111111111);
+	printf(CStr("%d\n"), bitAnd(0b1100, 0b1010));
+}

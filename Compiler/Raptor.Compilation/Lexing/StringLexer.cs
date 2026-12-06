@@ -141,6 +141,11 @@ public class StringLexer
 
                 numStr += _lastChar;
                 _lastChar = NextChar();
+
+                if ((numStr == "0" || numStr == "-0") && IsRadixPrefix(_lastChar))
+                {
+                    return ReadRadixNumber(numStr);
+                }
             } while (char.IsDigit(_lastChar) || _lastChar == '.');
 
             return LexerState.Number(numStr, CodeLocation());
@@ -343,6 +348,95 @@ public class StringLexer
         }
 
         return LexerState.SimpleToken(c1, CodeLocation());
+    }
+
+    private static bool IsRadixPrefix(char c)
+    {
+        return c is 'x' or 'X' or 'b' or 'B';
+    }
+
+    /// <summary>
+    /// Reads a hexadecimal (0x...) or binary (0b...) literal. <paramref name="leading"/> is the
+    /// already-consumed "0" or "-0" and the current character is the radix prefix.
+    /// Valid literals are converted to their decimal representation so the rest of the
+    /// compiler can treat them like any other integer. Invalid literals are returned as
+    /// written so that the parser reports them as invalid numeric values.
+    /// </summary>
+    private LexerState ReadRadixNumber(string leading)
+    {
+        bool negative = leading[0] == '-';
+        int radix = char.ToLowerInvariant(_lastChar) == 'x' ? 16 : 2;
+
+        var literal = new StringBuilder(leading);
+        literal.Append(_lastChar);
+        _lastChar = NextChar();
+
+        var digits = new StringBuilder();
+        while (char.IsLetterOrDigit(_lastChar) || _lastChar == '_')
+        {
+            digits.Append(_lastChar);
+            _lastChar = NextChar();
+        }
+
+        literal.Append(digits);
+
+        if (TryParseRadix(digits.ToString(), radix, negative, out int value))
+        {
+            return LexerState.Number(value.ToString(System.Globalization.CultureInfo.InvariantCulture), CodeLocation());
+        }
+
+        return LexerState.Number(literal.ToString(), CodeLocation());
+    }
+
+    private static bool TryParseRadix(string digits, int radix, bool negative, out int value)
+    {
+        value = 0;
+        if (digits.Length == 0)
+        {
+            return false;
+        }
+
+        // Allow up to 2^31 so that the negative minimum value can be represented.
+        const long limit = (long)int.MaxValue + 1;
+        long result = 0;
+        foreach (char c in digits)
+        {
+            int digit = HexDigitValue(c);
+            if (digit < 0 || digit >= radix)
+            {
+                return false;
+            }
+
+            result = result * radix + digit;
+            if (result > limit)
+            {
+                return false;
+            }
+        }
+
+        if (negative)
+        {
+            result = -result;
+        }
+
+        if (result > int.MaxValue)
+        {
+            return false;
+        }
+
+        value = (int)result;
+        return true;
+    }
+
+    private static int HexDigitValue(char c)
+    {
+        return c switch
+        {
+            >= '0' and <= '9' => c - '0',
+            >= 'a' and <= 'f' => c - 'a' + 10,
+            >= 'A' and <= 'F' => c - 'A' + 10,
+            _ => -1,
+        };
     }
 
     private char NextChar()

@@ -64,6 +64,14 @@
     "numbers": {
       "patterns": [
         {
+          "match": "(?<![\\w.])-?0[xX][0-9a-fA-F]+(?!\\w)",
+          "name": "constant.numeric.hex.raptor"
+        },
+        {
+          "match": "(?<![\\w.])-?0[bB][01]+(?!\\w)",
+          "name": "constant.numeric.binary.raptor"
+        },
+        {
           "match": "(?<![\\w.])-?\\d+(\\.\\d+)?(?!\\w)",
           "name": "constant.numeric.raptor"
         }
