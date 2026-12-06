@@ -53,7 +53,7 @@ fn Main()
 
 		// Small allocations are served from the arena's own buffer, so the custom
 		// allocator should not be called again
-		ptr i32 mut* = Alloc!<i32>(context.tempAllocator);
+		ptr i32 mut* = Alloc!<i32>(allocator: context.tempAllocator);
 		*ptr = 42;
 		printf(CStr("%d\n"), *ptr);
 		printf(CStr("alloc count: %d\n"), s.allocCount);

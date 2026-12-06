@@ -2,113 +2,73 @@ module Raptor.String;
 
 extern snprintf(buf i8 mut*, size i32, fmt i8*, ...) i32;
 
-export fn ToString(val f32) string
+export fn ToString(val f32, allocator Allocator = context.globalAllocator) string
 {
-    return ToString(val, context.globalAllocator);
+    return ToString(val as f64, allocator: allocator);
 }
 
-export fn ToString(val f32, alloc Allocator) string
-{
-    return ToString(val as f64, alloc);
-}
-
-export fn ToString(val f64) string
-{
-    return ToString(val, context.globalAllocator);
-}
-
-export fn ToString(val f64, alloc Allocator) string
+export fn ToString(val f64, allocator Allocator = context.globalAllocator) string
 {
     unsafe(PointerCast, CallUnsafe)
     {
-        buf i8 mut[] = AllocArr!<i8>(32, alloc);
+        buf i8 mut[] = AllocArr!<i8>(32, allocator: allocator);
         ptr i8 mut* = *(&buf as i8 mut**);
 
         snprintf(ptr, 32, CStr("%g"), val);
 
-        return WrapCStr(ptr, alloc);
+        return WrapCStr(ptr, allocator);
     }
 }
 
-export fn ToString(val i8) string
+export fn ToString(val i8, allocator Allocator = context.globalAllocator) string
 {
-    return ToString(val, context.globalAllocator);
+    return ToString(val as i64, allocator: allocator);
 }
 
-export fn ToString(val i8, alloc Allocator) string
+export fn ToString(val i16, allocator Allocator = context.globalAllocator) string
 {
-    return ToString(val as i64, alloc);
+    return ToString(val as i64, allocator: allocator);
 }
 
-export fn ToString(val i16) string
+export fn ToString(val i32, allocator Allocator = context.globalAllocator) string
 {
-    return ToString(val, context.globalAllocator);
+    return ToString(val as i64, allocator: allocator);
 }
 
-export fn ToString(val i16, alloc Allocator) string
-{
-    return ToString(val as i64, alloc);
-}
-
-export fn ToString(val i32) string
-{
-    return ToString(val, context.globalAllocator);
-}
-
-export fn ToString(val i32, alloc Allocator) string
-{
-    return ToString(val as i64, alloc);
-}
-
-export fn ToString(val i64) string
-{
-    return ToString(val, context.globalAllocator);
-}
-
-export fn ToString(val i64, alloc Allocator) string
+export fn ToString(val i64, allocator Allocator = context.globalAllocator) string
 {
     unsafe(PointerCast, CallUnsafe)
     {
         // Max i64 is 19 digits, plus sign and null terminator
-        buf i8 mut[] = AllocArr!<i8>(21, alloc);
+        buf i8 mut[] = AllocArr!<i8>(21, allocator: allocator);
         ptr i8 mut* = *(&buf as i8 mut**);
 
         snprintf(ptr, 21, CStr("%lld"), val);
 
-        return WrapCStr(ptr, alloc);
+        return WrapCStr(ptr, allocator);
     }
 }
 
-export fn ToString(val bool) string
-{
-    return ToString(val, context.globalAllocator);
-}
-
-export fn ToString(val bool, alloc Allocator) string
+export fn ToString(val bool, allocator Allocator = context.globalAllocator) string
 {
     if(val)
     {
-        return Clone("true", alloc);
+        return Clone("true", allocator: allocator);
     }
 
-    return Clone("false", alloc);
+    return Clone("false", allocator: allocator);
 }
 
-export fn ToString!<T>(val T*) string
-{
-    return ToString!<T>(val, context.globalAllocator);
-}
-
-export fn ToString!<T>(val T*, alloc Allocator) string
+export fn ToString!<T>(val T*, allocator Allocator = context.globalAllocator) string
 {
     unsafe(PointerCast, CallUnsafe)
     {
         // Max 16 hex digits, plus "0x" and null terminator
-        buf i8 mut[] = AllocArr!<i8>(32, alloc);
+        buf i8 mut[] = AllocArr!<i8>(32, allocator: allocator);
         ptr i8 mut* = *(&buf as i8 mut**);
 
         snprintf(ptr, 32, CStr("%p"), val);
 
-        return WrapCStr(ptr, alloc);
+        return WrapCStr(ptr, allocator);
     }
 }

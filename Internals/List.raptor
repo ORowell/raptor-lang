@@ -29,7 +29,7 @@ export struct List<T>
 	}
 }
 
-export fn List!<T>(allocator Allocator) List!<T>
+export fn List!<T>(allocator Allocator = context.globalAllocator) List!<T>
 {
     unsafe(CallUnsafe, PointerCast)
     {
@@ -40,17 +40,12 @@ export fn List!<T>(allocator Allocator) List!<T>
     }
 }
 
-export fn List!<T>() List!<T>
-{
-    return List!<T>(context.globalAllocator);
-}
-
 export fn FreeList!<T>(list List!<T> mut*)
 {
     unsafe(PointerCast, CallUnsafe)
     {
         ptr T* = *(&(list.data) as T**);
-        FreeArr!<T>(SliceFromPointer(ptr, list.count), list.allocator);
+        FreeArr!<T>(SliceFromPointer(ptr, list.count), allocator: list.allocator);
     }
 }
 
@@ -65,7 +60,7 @@ export fn Add!<T>(list List!<T> mut*, element T)
             initialCapacity i32 = 4;
 
             size i32 = sizeof!<T>() * initialCapacity;
-            ptr T mut* = Alloc(size, list.allocator) as T mut*;
+            ptr T mut* = Alloc(size, allocator: list.allocator) as T mut*;
 
             list.data = SliceFromPointer(ptr, initialCapacity);
             capacity = initialCapacity;
@@ -74,7 +69,7 @@ export fn Add!<T>(list List!<T> mut*, element T)
         if (list.count == capacity)
         {
             size i32 = sizeof!<T>() * capacity * 2;
-            ptr T mut* = Alloc(size, list.allocator) as T mut*;
+            ptr T mut* = Alloc(size, allocator: list.allocator) as T mut*;
 
             newData T mut[] = SliceFromPointer(ptr, capacity * 2);
 

@@ -89,7 +89,7 @@ export fn GetDefaultTempAllocator() Allocator
 export fn GetDefaultTempAllocator(globalAllocator Allocator) Allocator
 {
     arena Arena mut* = MakeArena(__default_arena_size, globalAllocator);
-    state ArenaAllocatorState mut* = Make!<ArenaAllocatorState>(ArenaAllocatorState { head: arena, current: arena, allocator: globalAllocator, largeAllocations: List!<i8*>() }, globalAllocator);
+    state ArenaAllocatorState mut* = Make!<ArenaAllocatorState>(ArenaAllocatorState { head: arena, current: arena, allocator: globalAllocator, largeAllocations: List!<i8*>() }, allocator: globalAllocator);
     return Allocator!<ArenaAllocatorState>(state, ArenaAlloc);
 }
 
@@ -100,7 +100,7 @@ export fn ArenaAlloc(action AllocatorAction, state ArenaAllocatorState mut*, num
         case .Alloc:
             if(numberOfBytes > __default_arena_size)
             {
-                result i8 mut* = Alloc(numberOfBytes, state.allocator);
+                result i8 mut* = Alloc(numberOfBytes, allocator: state.allocator);
                 Add!<i8*>(&state.largeAllocations, result);
                 return result;
             }
@@ -139,7 +139,7 @@ export fn ArenaAlloc(action AllocatorAction, state ArenaAllocatorState mut*, num
             {
                 for(i in 0..state.largeAllocations.count)
                 {
-                    Free!<i8>(state.largeAllocations[i], state.allocator);
+                    Free!<i8>(state.largeAllocations[i], allocator: state.allocator);
                 }
 
                 Clear!<i8*>(&state.largeAllocations);
@@ -155,17 +155,12 @@ export fn MakeArena(size i32, allocator Allocator) Arena mut*
 {
     unsafe(CallUnsafe)
     {
-        buffer i8 mut[] = AllocArr!<i8>(size, allocator);
+        buffer i8 mut[] = AllocArr!<i8>(size, allocator: allocator);
         return Make!<Arena>(Arena { buffer: buffer, position: 0, next: Maybe!<Arena mut*>::None });
     }
 }
 
-export fn Alloc(size i32) i8 mut*
-{
-    return Alloc(size, context.globalAllocator);
-}
-
-export fn Alloc(size i32, allocator Allocator) i8 mut*
+export fn Alloc(size i32, allocator Allocator = context.globalAllocator) i8 mut*
 {
     unsafe(PointerCast)
     {
@@ -174,26 +169,16 @@ export fn Alloc(size i32, allocator Allocator) i8 mut*
     }
 }
 
-export fn Alloc!<T>() T mut*
-{
-    return Alloc!<T>(context.globalAllocator);
-}
-
-export fn Alloc!<T>(allocator Allocator) T mut*
+export fn Alloc!<T>(allocator Allocator = context.globalAllocator) T mut*
 {
     unsafe(PointerCast)
     {
         size i32 = sizeof!<T>();
-        return Alloc(size, allocator) as T mut*;
+        return Alloc(size, allocator: allocator) as T mut*;
     }
 }
 
-export fn AllocArr!<T>(count i32) T mut[]
-{
-    return AllocArr!<T>(count, context.globalAllocator);
-}
-
-export fn AllocArr!<T>(count i32, allocator Allocator) T mut[]
+export fn AllocArr!<T>(count i32, allocator Allocator = context.globalAllocator) T mut[]
 {
     unsafe(PointerCast, CallUnsafe)
     {
@@ -205,12 +190,7 @@ export fn AllocArr!<T>(count i32, allocator Allocator) T mut[]
     }
 }
 
-export fn Free!<T>(toFree T*)
-{
-    Free!<T>(toFree, context.globalAllocator);
-}
-
-export fn Free!<T>(toFree T*, allocator Allocator)
+export fn Free!<T>(toFree T*, allocator Allocator = context.globalAllocator)
 {
     unsafe(PointerCast)
     {
@@ -218,12 +198,7 @@ export fn Free!<T>(toFree T*, allocator Allocator)
     }
 }
 
-export fn FreeArr!<T>(toFree T[])
-{
-    FreeArr!<T>(toFree, context.globalAllocator);
-}
-
-export fn FreeArr!<T>(toFree T[], allocator Allocator)
+export fn FreeArr!<T>(toFree T[], allocator Allocator = context.globalAllocator)
 {
     unsafe(PointerCast)
     {
@@ -235,37 +210,22 @@ export fn FreeArr!<T>(toFree T[], allocator Allocator)
     }
 }
 
-export fn FreeAll()
-{
-    FreeAll(context.globalAllocator);
-}
-
-export fn FreeAll(allocator Allocator)
+export fn FreeAll(allocator Allocator = context.globalAllocator)
 {
     fakeToFree i8 mut = 0 as i8;
     allocator.func(AllocatorAction::FreeAll, allocator.state, 0, &fakeToFree);
 }
 
-export fn Make!<T>(val T) T mut*
+export fn Make!<T>(val T, allocator Allocator = context.globalAllocator) T mut*
 {
-    return Make!<T>(val, context.globalAllocator);
-}
-
-export fn Make!<T>(val T, allocator Allocator) T mut*
-{
-    allocated T mut* = Alloc!<T>(allocator);
+    allocated T mut* = Alloc!<T>(allocator: allocator);
     *allocated = val;
     return allocated;
 }
 
-export fn MakeArr!<T>(val T[]) T mut[]
+export fn MakeArr!<T>(val T[], allocator Allocator = context.globalAllocator) T mut[]
 {
-    return MakeArr!<T>(val, context.globalAllocator);
-}
-
-export fn MakeArr!<T>(val T[], allocator Allocator) T mut[]
-{
-    allocated T mut[] = AllocArr!<T>(len(&val), allocator);
+    allocated T mut[] = AllocArr!<T>(len(&val), allocator: allocator);
     for (i in 0..len(&val))
     {
         allocated[i] = val[i];

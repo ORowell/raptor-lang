@@ -29,7 +29,7 @@ fn Main()
 	s State mut = State { allocCount: 0 };
 	allocator Allocator mut = Allocator!<State>(&s, CustomAlloc);
 
-	arr i32 mut[] = AllocArr!<i32>(3, allocator);
+	arr i32 mut[] = AllocArr!<i32>(3, allocator: allocator);
 	arr[0] = 1;
 	arr[1] = 2;
 	arr[2] = 3;

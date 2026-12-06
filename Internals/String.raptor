@@ -32,7 +32,7 @@ export struct string
 
         unsafe(PointerCast)
         {
-            newBuffer i8 mut[] = AllocArr!<i8>(newBufferLength, allocator);
+            newBuffer i8 mut[] = AllocArr!<i8>(newBufferLength, allocator: allocator);
             
             memcpy(&(newBuffer[0]) as i8*, str1.data, str1.length);
             memcpy(&(newBuffer[str1.length]) as i8*, str2.data, str2.length);
@@ -86,7 +86,7 @@ export fn Destroy(str string)
 {
     if(str.shouldDestroy)
     {
-        Free!<i8>(str.data, str.allocator);
+        Free!<i8>(str.data, allocator: str.allocator);
     }
 }
 
@@ -113,29 +113,19 @@ export fn CStr(str string) i8*
     return str.data;
 }
 
-export fn Clone(str string) string
+export fn Clone(str string, allocator Allocator = context.globalAllocator) string
 {
-    return Clone(&str, context.globalAllocator);
+    return Clone(&str, allocator: allocator);
 }
 
-export fn Clone(str string, allocator Allocator) string
-{
-    return Clone(&str, allocator);
-}
-
-export fn Clone(str string*) string
-{
-    return Clone(str, context.globalAllocator);
-}
-
-export fn Clone(str string*, allocator Allocator) string
+export fn Clone(str string*, allocator Allocator = context.globalAllocator) string
 {
     unsafe(PointerCast)
     {
         // length + 1 to include the null terminator
         bufferLength i32 = str.length + 1;
 
-        newData i8 mut[] = AllocArr!<i8>(bufferLength, allocator);
+        newData i8 mut[] = AllocArr!<i8>(bufferLength, allocator: allocator);
         newDataPtr i8* = *(&newData as i8 mut**);
 
         memcpy(newDataPtr, str.data, bufferLength);

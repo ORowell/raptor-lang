@@ -34,7 +34,7 @@ fn Main()
 	s State mut = State { allocCount: 0, freeCount: 0 };
 	allocator Allocator mut = Allocator!<State>(&s, CustomAlloc);
 
-	arr i32 mut[] = AllocArr!<i32>(3, allocator);
+	arr i32 mut[] = AllocArr!<i32>(3, allocator: allocator);
 	arr[0] = 1;
 	arr[1] = 2;
 	arr[2] = 3;
@@ -46,7 +46,7 @@ fn Main()
 		printf(CStr("%d\n"), arr[i]);
 	}
 
-	FreeArr!<i32>(arr, allocator);
+	FreeArr!<i32>(arr, allocator: allocator);
 	printf(CStr("alloc count: %d\n"), s.allocCount);
 	printf(CStr("free count: %d\n"), s.freeCount);
 }

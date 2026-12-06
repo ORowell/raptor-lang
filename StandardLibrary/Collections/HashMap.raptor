@@ -80,26 +80,21 @@ export fn FreeHashMap!<K, V>(this HashMap!<K, V> mut*) where HashCode<K>, compar
         FreeLinkedList!<HashMapPair!<K, V>>(list);
     }
 
-    FreeArr!<LinkedList!<HashMapPair!<K, V>>>(this.data, this.alloc);
+    FreeArr!<LinkedList!<HashMapPair!<K, V>>>(this.data, allocator: this.alloc);
 }
 
-export fn HashMap!<K, V>() HashMap!<K, V> where HashCode<K>, comparison<K>
-{
-    return HashMap!<K, V>(context.globalAllocator);
-}
-
-export fn HashMap!<K, V>(alloc Allocator) HashMap!<K, V> where HashCode<K>, comparison<K>
+export fn HashMap!<K, V>(allocator Allocator = context.globalAllocator) HashMap!<K, V> where HashCode<K>, comparison<K>
 {
     // TODO: probably want to update this to not allocate anything until the first item is added
     initSlots i32 = 16;
-    data LinkedList!<HashMapPair!<K, V>> mut[] = AllocArr!<LinkedList!<HashMapPair!<K, V>>>(initSlots, alloc);
+    data LinkedList!<HashMapPair!<K, V>> mut[] = AllocArr!<LinkedList!<HashMapPair!<K, V>>>(initSlots, allocator: allocator);
 
     for(i in 0..initSlots)
     {
-        data[i] = LinkedList!<HashMapPair!<K, V>>(alloc);
+        data[i] = LinkedList!<HashMapPair!<K, V>>(allocator: allocator);
     }
 
-    return HashMap!<K, V> { data: data, alloc: alloc, count: 0 };
+    return HashMap!<K, V> { data: data, alloc: allocator, count: 0 };
 }
 
 export fn Add!<K, V>(map HashMap!<K, V> mut*, key K, value V) where HashCode<K>, comparison<K>
@@ -149,11 +144,11 @@ export fn unsafe ResizeHashMap!<K, V>(map HashMap!<K, V> mut*, newSlotCount i32)
 {
     currentSlotCount i32 = len(&map.data);
 
-    data LinkedList!<HashMapPair!<K, V>> mut[] = AllocArr!<LinkedList!<HashMapPair!<K, V>>>(newSlotCount, map.alloc);
+    data LinkedList!<HashMapPair!<K, V>> mut[] = AllocArr!<LinkedList!<HashMapPair!<K, V>>>(newSlotCount, allocator: map.alloc);
 
     for(i in 0..newSlotCount)
     {
-        data[i] = LinkedList!<HashMapPair!<K, V>>(map.alloc);
+        data[i] = LinkedList!<HashMapPair!<K, V>>(allocator: map.alloc);
     }
 
     for (i in 0..currentSlotCount)

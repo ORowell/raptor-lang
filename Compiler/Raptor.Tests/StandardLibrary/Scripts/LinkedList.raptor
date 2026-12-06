@@ -80,7 +80,7 @@ fn TestLinkedList()
     freeState AllocState mut = AllocState { allocCount: 0, freeCount: 0 };
     allocator Allocator mut = Allocator!<AllocState>(&freeState, CountingAlloc);
     {
-        freeList var mut = LinkedList!<i32>(allocator);
+        freeList var mut = LinkedList!<i32>(allocator: allocator);
         Add!<i32>(&freeList, 1);
         Add!<i32>(&freeList, 2);
         Add!<i32>(&freeList, 3);

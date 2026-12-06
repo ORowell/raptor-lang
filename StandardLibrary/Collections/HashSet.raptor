@@ -22,26 +22,21 @@ export fn FreeHashSet!<T>(this HashSet!<T> mut*) where HashCode<T>, comparison<T
         FreeLinkedList!<T>(list);
     }
 
-    FreeArr!<LinkedList!<T>>(this.data, this.alloc);
+    FreeArr!<LinkedList!<T>>(this.data, allocator: this.alloc);
 }
 
-export fn HashSet!<T>() HashSet!<T> where HashCode<T>, comparison<T>
-{
-    return HashSet!<T>(context.globalAllocator);
-}
-
-export fn HashSet!<T>(alloc Allocator) HashSet!<T> where HashCode<T>, comparison<T>
+export fn HashSet!<T>(allocator Allocator = context.globalAllocator) HashSet!<T> where HashCode<T>, comparison<T>
 {
     // TODO: probably want to update this to not allocate anything until the first item is added
     initSlots i32 = 16;
-    data LinkedList!<T> mut[] = AllocArr!<LinkedList!<T>>(initSlots, alloc);
+    data LinkedList!<T> mut[] = AllocArr!<LinkedList!<T>>(initSlots, allocator: allocator);
 
     for(i in 0..initSlots)
     {
-        data[i] = LinkedList!<T>(alloc);
+        data[i] = LinkedList!<T>(allocator: allocator);
     }
 
-    return HashSet!<T> { data: data, alloc: alloc, count: 0 };
+    return HashSet!<T> { data: data, alloc: allocator, count: 0 };
 }
 
 export fn Add!<T>(set HashSet!<T> mut*, val T) where HashCode<T>, comparison<T>
@@ -77,11 +72,11 @@ export fn unsafe ResizeHashSet!<T>(set HashSet!<T> mut*, newSlotCount i32) where
 {
     currentSlotCount i32 = len(&set.data);
 
-    data LinkedList!<T> mut[] = AllocArr!<LinkedList!<T>>(newSlotCount, set.alloc);
+    data LinkedList!<T> mut[] = AllocArr!<LinkedList!<T>>(newSlotCount, allocator: set.alloc);
 
     for(i in 0..newSlotCount)
     {
-        data[i] = LinkedList!<T>(set.alloc);
+        data[i] = LinkedList!<T>(allocator: set.alloc);
     }
 
     for (i in 0..currentSlotCount)

@@ -4,13 +4,13 @@ extern printf(str i8*, param i32);
 
 fn Main()
 {
-	ptr i32 mut* = Alloc!<i32>(context.tempAllocator);
+	ptr i32 mut* = Alloc!<i32>(allocator: context.tempAllocator);
 	*ptr = 42;
 	printf(CStr("%d\n"), *ptr);
 
-	FreeAll(context.tempAllocator);
+	FreeAll(allocator: context.tempAllocator);
 
-	ptr2 i32 mut* = Alloc!<i32>(context.tempAllocator);
+	ptr2 i32 mut* = Alloc!<i32>(allocator: context.tempAllocator);
 	*ptr2 = 7;
 	printf(CStr("%d\n"), *ptr2);
 }

@@ -74,7 +74,7 @@ fn TestHashMap()
     freeState AllocState mut = AllocState { allocCount: 0, freeCount: 0 };
     allocator Allocator mut = Allocator!<AllocState>(&freeState, CountingAlloc);
     {
-        freeMap var mut = HashMap!<i32, i32>(allocator);
+        freeMap var mut = HashMap!<i32, i32>(allocator: allocator);
         Add!<i32, i32>(&freeMap, 1, 100);
         Add!<i32, i32>(&freeMap, 2, 200);
         FreeHashMap!<i32, i32>(&freeMap);

@@ -4,7 +4,7 @@ extern printf(str i8*, param i32);
 
 fn Main()
 {
-	ptr i32 mut* = Make!<i32>(42, context.tempAllocator);
+	ptr i32 mut* = Make!<i32>(42, allocator: context.tempAllocator);
 	printf(CStr("%d\n"), *ptr);
-	Free!<i32>(ptr, context.tempAllocator);
+	Free!<i32>(ptr, allocator: context.tempAllocator);
 }

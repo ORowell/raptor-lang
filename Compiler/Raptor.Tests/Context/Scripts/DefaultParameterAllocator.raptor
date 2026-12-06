@@ -51,5 +51,5 @@ fn Main()
 
 fn MakeI32(x i32, alloc Allocator = context.globalAllocator) i32*
 {
-	return Make!<i32>(x, alloc);
+	return Make!<i32>(x, allocator: alloc);
 }

@@ -70,7 +70,7 @@ fn TestHashSet()
     freeState AllocState mut = AllocState { allocCount: 0, freeCount: 0 };
     allocator Allocator mut = Allocator!<AllocState>(&freeState, CountingAlloc);
     {
-        freeSet var mut = HashSet!<i32>(allocator);
+        freeSet var mut = HashSet!<i32>(allocator: allocator);
         Add!<i32>(&freeSet, 5);
         Add!<i32>(&freeSet, 5);
         Add!<i32>(&freeSet, 9);

@@ -4,7 +4,7 @@ extern printf(str i8*, param i32);
 
 fn Main()
 {
-	arr i32 mut[] = AllocArr!<i32>(3, context.tempAllocator);
+	arr i32 mut[] = AllocArr!<i32>(3, allocator: context.tempAllocator);
 	arr[0] = 1;
 	arr[1] = 2;
 	arr[2] = 3;

@@ -5,7 +5,7 @@ extern printf(str i8*, param i32);
 fn Main()
 {
 	// __default_arena_size is 1000000 bytes, so this forces the large allocation path
-	arr i8 mut[] = AllocArr!<i8>(1000001, context.tempAllocator);
+	arr i8 mut[] = AllocArr!<i8>(1000001, allocator: context.tempAllocator);
 	arr[0] = 1 as i8;
 	arr[1000000] = 2 as i8;
 
@@ -13,5 +13,5 @@ fn Main()
 	printf(CStr("%d\n"), arr[0] as i32);
 	printf(CStr("%d\n"), arr[1000000] as i32);
 
-	FreeAll(context.tempAllocator);
+	FreeAll(allocator: context.tempAllocator);
 }

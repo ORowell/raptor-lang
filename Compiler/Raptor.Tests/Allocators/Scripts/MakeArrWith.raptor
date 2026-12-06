@@ -36,7 +36,7 @@ fn Main()
 
 	original i32[3] = [1, 2, 3];
 	slice i32[] = original[:];
-	arr i32 mut[] = MakeArr!<i32>(slice, allocator);
+	arr i32 mut[] = MakeArr!<i32>(slice, allocator: allocator);
 
 	printf(CStr("%d\n"), len(&arr));
 
@@ -45,7 +45,7 @@ fn Main()
 		printf(CStr("%d\n"), arr[i]);
 	}
 
-	FreeArr!<i32>(arr, allocator);
+	FreeArr!<i32>(arr, allocator: allocator);
 	printf(CStr("alloc count: %d\n"), s.allocCount);
 	printf(CStr("free count: %d\n"), s.freeCount);
 }

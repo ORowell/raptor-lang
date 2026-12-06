@@ -6,7 +6,7 @@ fn Main()
 {
 	original i32[3] = [1, 2, 3];
 	slice i32[] = original[:];
-	arr i32 mut[] = MakeArr!<i32>(slice, context.tempAllocator);
+	arr i32 mut[] = MakeArr!<i32>(slice, allocator: context.tempAllocator);
 
 	printf(CStr("%d\n"), len(&arr));
 
@@ -15,5 +15,5 @@ fn Main()
 		printf(CStr("%d\n"), arr[i]);
 	}
 
-	FreeArr!<i32>(arr, context.tempAllocator);
+	FreeArr!<i32>(arr, allocator: context.tempAllocator);
 }

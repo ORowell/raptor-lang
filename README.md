@@ -1269,22 +1269,14 @@ The [context](#context) has a `globalAllocator` which can be overridden. The def
 The [context](#context) has a `tempAllocator` which can be overridden. The default `tempAllocator` is an arena allocator with 1MB arenas, and will add more arenas as needed. Large allocations are supported and will also be freed with `FreeAll`.
 
 ### Key Allocator Functions
-* `Alloc(size i32, allocator Allocator) i8 mut*` - allocate an unitialised block of memory of the given size, using the given allocator
-* `Alloc(size i32) i8 mut*` - as above, using the global allocator
-* `Alloc!<T>(allocator Allocator) T mut*` - allocate an unitialised block of memory large enough for the type `T`, using the given allocator
-* `Alloc!<T>() T mut*` - as above, using the global allocator
-* `AllocArr!<T>(count i32, allocator Allocator) T mut[]` - allocates an unitialised block of memory large enough for an array of type `T` and length `count`, using the given allocator, returning a slice
-* `AllocArr!<T>(count i32) T mut[]` - as above, using the global allocator
-* `Free!<T>(toFree T*, allocator Allocator)` - frees the given pointer, using the given allocator
-* `Free!<T>(toFree T*)` - as above, using the global allocator
-* `FreeArr!<T>(toFree T[], allocator Allocator)` - frees the given slice, using the given allocator
-* `FreeArr!<T>(toFree T[])` - as above, using the global allocator
-* `FreeAll(allocator Allocator)` - useful for things like arena allocators but not supported on all allocators, this will free all the memory allocated by the given allocator
-* `FreeAll()` - as above, using the global allocator
-* `Make!<T>(val T, allocator Allocator) T mut*` - allocate a block of memory large enough for the type `T` and initialise it to the given value, using the given allocator
-* `Make!<T>(val T) T mut*` - as above, using the global allocator
-* `MakeArr!<T>(val T[], allocator Allocator) T mut[]` - allocates a block of memory large enough for an array of type `T` and length `count`, using the given allocator, returning a slice initialised to the provided values
-* `MakeArr!<T>(val T[]) T mut[]` - as above, using the global allocator
+* `Alloc(size i32, allocator Allocator = context.globalAllocator) i8 mut*` - allocate an unitialised block of memory of the given size, using the given allocator
+* `Alloc!<T>(allocator Allocator = context.globalAllocator) T mut*` - allocate an unitialised block of memory large enough for the type `T`, using the given allocator
+* `AllocArr!<T>(count i32, allocator Allocator = context.globalAllocator) T mut[]` - allocates an unitialised block of memory large enough for an array of type `T` and length `count`, using the given allocator, returning a slice
+* `Free!<T>(toFree T*, allocator Allocator = context.globalAllocator)` - frees the given pointer, using the given allocator
+* `FreeArr!<T>(toFree T[], allocator Allocator = context.globalAllocator)` - frees the given slice, using the given allocator
+* `FreeAll(allocator Allocator = context.globalAllocator)` - useful for things like arena allocators but not supported on all allocators, this will free all the memory allocated by the given allocator
+* `Make!<T>(val T, allocator Allocator = context.globalAllocator) T mut*` - allocate a block of memory large enough for the type `T` and initialise it to the given value, using the given allocator
+* `MakeArr!<T>(val T[], allocator Allocator = context.globalAllocator) T mut[]` - allocates a block of memory large enough for an array of type `T` and length `count`, using the given allocator, returning a slice initialised to the provided values
 
 ### Custom Allocators
 You can create your own custom allocators using `fn Allocator!<T>(state T mut*, func fn!<AllocatorAction, T mut*, i32, i8*, i8* mut>) Allocator`. The given function pointer handles needs to handle allocating, freeing, and (if supported) freeing all.

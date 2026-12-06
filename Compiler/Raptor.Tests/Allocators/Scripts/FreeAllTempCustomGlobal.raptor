@@ -53,12 +53,12 @@ fn Main()
 		// __default_arena_size is 1000000 bytes, so this forces the large allocation path,
 		// which is allocated (and later freed) via the underlying custom global allocator
 		// rather than the arena's own buffer.
-		arr i8 mut[] = AllocArr!<i8>(1000001, context.tempAllocator);
+		arr i8 mut[] = AllocArr!<i8>(1000001, allocator: context.tempAllocator);
 		arr[0] = 1 as i8;
 
 		printf(CStr("alloc count: %d\n"), s.allocCount);
 
-		FreeAll(context.tempAllocator);
+		FreeAll(allocator: context.tempAllocator);
 
 		printf(CStr("free count: %d\n"), s.freeCount);
 	}

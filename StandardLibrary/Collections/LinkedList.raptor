@@ -19,7 +19,7 @@ export fn FreeLinkedList!<T>(this LinkedList!<T> mut*)
                 break;
             case .Some(next):
                 nextMaybe = next.next;
-                Free!<LinkedListItem!<T>>(next, this.alloc);
+                Free!<LinkedListItem!<T>>(next, allocator: this.alloc);
         }
     }
 }
@@ -31,21 +31,16 @@ export struct LinkedListItem!<T>
     prev Maybe!<LinkedListItem!<T> mut*>;
 }
 
-export fn LinkedList!<T>() LinkedList!<T>
+export fn LinkedList!<T>(allocator Allocator = context.globalAllocator) LinkedList!<T>
 {
-    return LinkedList!<T>(context.globalAllocator);
-}
-
-export fn LinkedList!<T>(alloc Allocator) LinkedList!<T>
-{
-    return LinkedList!<T> { head: Maybe!<LinkedListItem!<T> mut*>::None, tail: Maybe!<LinkedListItem!<T> mut*>::None, alloc: alloc, count: 0 };
+    return LinkedList!<T> { head: Maybe!<LinkedListItem!<T> mut*>::None, tail: Maybe!<LinkedListItem!<T> mut*>::None, alloc: allocator, count: 0 };
 }
 
 export fn Add!<T>(list LinkedList!<T> mut*, val T)
 {
     newItem LinkedListItem!<T> mut* = Make!<LinkedListItem!<T>>(
         LinkedListItem!<T> { val: val, next: Maybe!<LinkedListItem!<T> mut*>::None, prev: list.tail },
-        list.alloc);
+        allocator: list.alloc);
 
     newItemMaybe Maybe!<LinkedListItem!<T> mut*> = Maybe!<LinkedListItem!<T> mut*>::Some { val: newItem };
 

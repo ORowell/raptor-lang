@@ -36,10 +36,10 @@ fn Main()
 	s State mut = State { allocCount: 0, freeAllCount: 0 };
 	allocator Allocator mut = Allocator!<State>(&s, CustomAlloc);
 
-	ptr i32 mut* = Alloc!<i32>(allocator);
+	ptr i32 mut* = Alloc!<i32>(allocator: allocator);
 	*ptr = 42;
 	printf(CStr("%d\n"), *ptr);
-	FreeAll(allocator);
+	FreeAll(allocator: allocator);
 	printf(CStr("alloc count: %d\n"), s.allocCount);
 	printf(CStr("freeAll count: %d\n"), s.freeAllCount);
 }
