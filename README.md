@@ -33,6 +33,17 @@ To setup syntax highlighting in VS Code, see [raptor-vscode](raptor-vscode).
 | f64  | An 8 byte floating point value.  |
 | void | Represents the absence of data.  |
 
+## Number Literals
+Integer literals can be written in decimal, hexadecimal (prefixed with `0x`) or binary (prefixed with `0b`). Hex digits are case insensitive.
+```
+dec i32 = 18;
+hex i32 = 0x12;
+bin i32 = 0b010010;
+neg i32 = -0xFF;
+```
+
+Integer literals must fit in an `i32`, so the largest hex literal is `0x7FFFFFFF`.
+
 ## Strings
 String literals are declared using `"My string here"`.
 ```

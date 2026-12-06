@@ -1,0 +1,17 @@
+module Main;
+
+extern printf(str i8*);
+
+fn Main()
+{
+	x i32 = 10;
+	switch (x)
+	{
+		case 0x1:
+			printf(CStr("One\n"));
+		case 0b1010:
+			printf(CStr("Ten\n"));
+		default:
+			printf(CStr("Something else\n"));
+	}
+}
