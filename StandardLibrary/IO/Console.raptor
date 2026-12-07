@@ -1,0 +1,38 @@
+module Raptor.IO;
+
+extern printf(str i8*);
+extern getchar() i32;
+
+export fn StandardConsolePrint(str string)
+{
+    unsafe(CallUnsafe)
+    {
+        printf(CStr(str));
+    }
+}
+
+export fn StandardConsoleRead(allocator Allocator = context.globalAllocator) string
+{
+    unsafe(CallUnsafe, PointerCast)
+    {
+        buffer i8[+] mut = List!<i8>(allocator: allocator);
+
+        while(ContinueReading(c i32 = getchar()))
+        {
+            Add!<i8>(&buffer, c as i8);
+        }
+
+        Add!<i8>(&buffer, 0 as i8);
+
+        bufferPtr i8* = *(&buffer as i8**);
+        return WrapCStr(bufferPtr, allocator);
+    }
+}
+
+fn ContinueReading(c i32) bool
+{
+    return 
+        c != -1         // EOF
+        and c != 10     // \n
+        and c != 13;    // \r
+}

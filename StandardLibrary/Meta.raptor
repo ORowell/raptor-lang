@@ -10,6 +10,8 @@ fn GetProject(flags CompileFlags*) Project*
     Add!<string>(&files, Clone("Collections/HashMap.raptor"));
     Add!<string>(&files, Clone("Collections/HashSet.raptor"));
     Add!<string>(&files, Clone("Collections/LinkedList.raptor"));
+    
+    Add!<string>(&files, Clone("IO/Console.raptor"));
 
     Add!<string>(&files, Clone("Math/Math.raptor"));
     Add!<string>(&files, Clone("Math/Vectors.raptor"));

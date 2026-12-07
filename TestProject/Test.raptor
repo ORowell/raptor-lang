@@ -1,40 +1,14 @@
 module Main;
 
-extern printf(str i8*, ...);
-extern malloc(size i32) i8 mut*;
-
-struct State
-{
-	allocCount i32;
-}
-
-fn CustomAlloc(action AllocatorAction, state State mut*, numberOfBytes i32, toFree i8*) i8 mut*
-{
-    switch(action)
-    {
-        case .Alloc:
-            state.allocCount = state.allocCount + 1;
-            printf(CStr("alloc called\n"), 0);
-            return malloc(numberOfBytes);
-        case .Free:
-        case .FreeAll:
-            // Invalid. Should not be used.
-            fake i8 mut = 0 as i8;
-            return &fake;
-    }
-}
+using Raptor.IO;
+using Raptor.String;
 
 fn Main()
 {
-    s State mut = State { allocCount: 0 };
-    allocator Allocator mut = Allocator!<State>(&s, CustomAlloc);
+    StandardConsolePrint("Enter a message: ");
+    
+    message string = StandardConsoleRead();
+    defer Destroy(message);
 
-	x i32* = MakeI32(5);
-
-    printf(CStr("%d\n"), *x);
-}
-
-fn MakeI32(x i32, alloc Allocator = context.globalAllocator) i32*
-{
-    return Make!<i32>(x, alloc);
+    StandardConsolePrint(message);
 }
