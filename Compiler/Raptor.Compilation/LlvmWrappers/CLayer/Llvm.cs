@@ -79,6 +79,9 @@ public class Llvm
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmCreateTargetDataLayout", ExactSpelling = true)]
     public static unsafe extern LlvmDataLayoutRef CreateTargetDataLayout(LlvmTargetMachineRef targetMachine);
 
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmRunOptimisationPasses", ExactSpelling = true)]
+    public static unsafe extern void RunOptimisationPasses(LlvmModuleRef module, LlvmTargetMachineRef targetMachine, int optLevel);
+
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmTargetMachineEmitToFile", ExactSpelling = true)]
     public static unsafe extern LlvmDataLayoutRef TargetMachineEmitToFile(LlvmTargetMachineRef targetMachine, LlvmModuleRef module, sbyte* file);
 

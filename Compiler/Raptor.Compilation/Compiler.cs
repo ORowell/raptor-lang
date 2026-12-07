@@ -187,7 +187,7 @@ public static class Compiler
             WriteIiToFile(llvmInfo, logger, compileOptions.Name);
         }
 
-        OutputBitcode(llvmInfo, logger, compileOptions.Name);
+        OutputBitcode(llvmInfo, logger, compileOptions.Name, compileOptions.OptimisationLevel);
 
         long linkingDurationMs = PerformLinking(logger, compileOptions);
 
@@ -772,7 +772,7 @@ public static class Compiler
             debugInfoVersion.ToSbytes(),
             debugInfoVersionValue);
 
-        var builder = new IrBuilder(llvmInfo, new LlvmFileRefRepo(compileOptions.DebugSymbols), compileOptions.DebugSymbols);
+        var builder = new IrBuilder(llvmInfo, new LlvmFileRefRepo(compileOptions.DebugSymbols), compileOptions.DebugSymbols, compileOptions.OptimisationLevel != OptimisationLevel.None);
 
         logger.Log($"LLVM setup in {sw.ElapsedMilliseconds}ms.");
 
@@ -837,11 +837,21 @@ public static class Compiler
         logger.Log($"IR text output in {sw.ElapsedMilliseconds}ms.");
     }
 
-    private static unsafe void OutputBitcode(LlvmInfo llvmInfo, ILogger logger, string outputName)
+    private static unsafe void OutputBitcode(
+        LlvmInfo llvmInfo,
+        ILogger logger,
+        string outputName,
+        OptimisationLevel optimisationLevel)
     {
         var sw = Stopwatch.StartNew();
 
         Llvm.ValidateModule(llvmInfo.Module);
+
+        if (optimisationLevel != OptimisationLevel.None)
+        {
+            Llvm.RunOptimisationPasses(llvmInfo.Module, llvmInfo.TargetMachine, (int)optimisationLevel);
+            logger.Log($"IR optimised at level {optimisationLevel} in {sw.ElapsedMilliseconds}ms.");
+        }
 
         Llvm.TargetMachineEmitToFile(
             llvmInfo.TargetMachine,
@@ -877,6 +887,15 @@ public static class Compiler
             {
                 args += " /DEBUG";
             }
+
+            // lld-link only enables these by default when /DEBUG is absent, so set them explicitly
+            // to make the linker's behaviour depend on the optimisation level alone.
+            args += compileOptions.OptimisationLevel switch
+            {
+                OptimisationLevel.None => " /OPT:NOREF /OPT:NOICF",
+                OptimisationLevel.Less => " /OPT:REF /OPT:NOICF",
+                _ => " /OPT:REF /OPT:ICF",
+            };
         }
         else
         {

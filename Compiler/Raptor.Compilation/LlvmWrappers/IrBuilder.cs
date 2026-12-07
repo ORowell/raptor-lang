@@ -11,7 +11,7 @@ public unsafe class IrBuilder
     private readonly LlvmDiBuilderRef _diBuilderRef;
     private readonly LlvmFileRefRepo _fileRefRepo;
 
-    public IrBuilder(LlvmInfo llvmInfo, LlvmFileRefRepo fileRefRepo, bool debugSymbols)
+    public IrBuilder(LlvmInfo llvmInfo, LlvmFileRefRepo fileRefRepo,     bool debugSymbols, bool isOptimised)
     {
         LlvmInfo = llvmInfo;
 
@@ -30,7 +30,7 @@ public unsafe class IrBuilder
                 2,
                 fileRefRepo.Get("compileUnit", _diBuilderRef),
                 producer.ToSbytes(),
-                false,
+                isOptimised,
                 emptyPtr,
                 1,
                 emptyPtr,

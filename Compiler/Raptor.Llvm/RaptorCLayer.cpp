@@ -15,6 +15,7 @@
 #include "llvm-c/Core.h"
 #include "llvm/IR/LegacyPassManager.h"
 #include "llvm/IR/Verifier.h"
+#include "llvm/Passes/PassBuilder.h"
 
 #include "llvm/ExecutionEngine/Orc/ExecutionUtils.h"
 #include "llvm/ExecutionEngine/SectionMemoryManager.h"
@@ -132,6 +133,48 @@ extern "C"
 	RAPTOR_C_LAYER_API DataLayout* LlvmCreateTargetDataLayout(TargetMachine* targetMachine)
 	{
 		return new DataLayout(targetMachine->createDataLayout());
+	}
+
+	// Runs the target-independent middle-end pipeline (inlining, SROA, GVN, loop opts, etc.). The target machine's
+	// optimisation level only controls the backend, so without this the IR would reach codegen unoptimised.
+	RAPTOR_C_LAYER_API void LlvmRunOptimisationPasses(Module* module, TargetMachine* targetMachine, int optLevel)
+	{
+		if (optLevel <= 0)
+		{
+			return;
+		}
+
+		LoopAnalysisManager loopAnalysisManager;
+		FunctionAnalysisManager functionAnalysisManager;
+		CGSCCAnalysisManager cgsccAnalysisManager;
+		ModuleAnalysisManager moduleAnalysisManager;
+
+		PassBuilder passBuilder(targetMachine);
+		passBuilder.registerModuleAnalyses(moduleAnalysisManager);
+		passBuilder.registerCGSCCAnalyses(cgsccAnalysisManager);
+		passBuilder.registerFunctionAnalyses(functionAnalysisManager);
+		passBuilder.registerLoopAnalyses(loopAnalysisManager);
+		passBuilder.crossRegisterProxies(
+			loopAnalysisManager,
+			functionAnalysisManager,
+			cgsccAnalysisManager,
+			moduleAnalysisManager);
+
+		OptimizationLevel level = OptimizationLevel::O3;
+		switch (optLevel)
+		{
+		case 1:
+			level = OptimizationLevel::O1;
+			break;
+		case 2:
+			level = OptimizationLevel::O2;
+			break;
+		default:
+			break;
+		}
+
+		ModulePassManager modulePassManager = passBuilder.buildPerModuleDefaultPipeline(level);
+		modulePassManager.run(*module, moduleAnalysisManager);
 	}
 
 	RAPTOR_C_LAYER_API void LlvmTargetMachineEmitToFile(TargetMachine* targetMachine, Module* module, const char* fileName)

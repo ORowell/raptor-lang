@@ -1933,6 +1933,8 @@ fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
 }
 ```
 
+`optimisationLevel` maps onto LLVM's `-O0` to `-O3` (`None`, `Less`, `Default`, `Full`). Anything above `None` runs LLVM's standard optimisation pipeline over the IR, uses the matching backend code generation level, and sets the linker's dead-code elimination (`/OPT:REF`) and identical-code folding (`/OPT:ICF`) options (`Less` enables only `/OPT:REF`).
+
 ### Analysis
 While Raptor is built around trying to provide a good baseline for design, ultimately the person writing a program knows their domain the best, and should be able to easily enforce custom rules to fit the language closer to that domain.
 
