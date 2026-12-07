@@ -1,13 +1,15 @@
 module Raptor.IO;
 
-extern printf(str i8*);
+extern __acrt_iob_func(x i32) i8*;
+extern fwrite(buffer i8*, size i32, count i32, stdout i8*);
 extern getchar() i32;
 
 export fn StandardConsolePrint(str string)
 {
     unsafe(CallUnsafe)
     {
-        printf(CStr(str));
+        stdout i8* = __acrt_iob_func(1);
+        fwrite(CStr(str), 1, str.length, stdout);
     }
 }
 
