@@ -4,7 +4,42 @@ extern __acrt_iob_func(x i32) i8*;
 extern fwrite(buffer i8*, size i32, count i32, stdout i8*);
 extern getchar() i32;
 
-export fn StandardConsolePrint(str string)
+export fn ConsoleWrite(str string)
+{
+    unsafe(StructInternals)
+    {
+        context.consoleHandler.write(context.consoleHandler.state, str);
+    }
+}
+
+export fn ConsoleWriteLine(str string)
+{
+    unsafe(StructInternals)
+    {
+        context.consoleHandler.write(context.consoleHandler.state, str);
+        // TODO: Give this another look. Not sure I like it.
+        context.consoleHandler.write(context.consoleHandler.state, "\n");
+    }
+}
+
+export fn ConsoleReadLine(allocator Allocator = context.globalAllocator) string
+{
+    unsafe(StructInternals)
+    {
+        return context.consoleHandler.read(context.consoleHandler.state, allocator);
+    }
+}
+
+export fn GetStandardConsoleHandler() ConsoleHandler
+{
+    // This is going to go out of scope, but the functions don't use the state so it's fine
+    stateVal i8 mut = 0 as i8;
+    state i8 mut* = &stateVal;
+
+    return ConsoleHandler!<i8>(state, StandardConsoleWrite, StandardConsoleRead);
+}
+
+export fn StandardConsoleWrite(state i8 mut*, str string)
 {
     unsafe(CallUnsafe)
     {
@@ -13,7 +48,7 @@ export fn StandardConsolePrint(str string)
     }
 }
 
-export fn StandardConsoleRead(allocator Allocator = context.globalAllocator) string
+export fn StandardConsoleRead(state i8 mut*, allocator Allocator) string
 {
     unsafe(CallUnsafe, PointerCast)
     {

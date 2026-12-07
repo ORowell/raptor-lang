@@ -8,6 +8,7 @@ export struct Context
     get panicHandler PanicHandler;
     get globalAllocator Allocator;
     get tempAllocator Allocator;
+    get consoleHandler ConsoleHandler;
 }
 
 export struct ApplicationVersion

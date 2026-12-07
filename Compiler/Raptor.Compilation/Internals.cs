@@ -247,6 +247,7 @@ public static class Internals
         CreatePanicHandler(builder, contextAlloca, moduleRegistry);
         CreateGlobalAllocator(builder, contextAlloca, moduleRegistry);
         CreateTempAllocator(builder, contextAlloca, moduleRegistry);
+        CreateConsoleHandler(builder, contextAlloca, moduleRegistry);
 
         return contextAlloca;
     }
@@ -330,5 +331,34 @@ public static class Internals
 
         ValueRef contextTempAllocatorPtr = contextPtr.StructGep(builder, 4, tempAllocator.Type);
         contextTempAllocatorPtr.Store(builder, tempAllocator);
+    }
+
+    private static void CreateConsoleHandler(IrBuilder builder, ValueRef contextPtr, ModuleRegistry moduleRegistry)
+    {
+        Module standardLibraryModule = moduleRegistry.Get("Raptor.IO", false);
+
+        string functionName;
+        Module module;
+        if(standardLibraryModule.Declared)
+        {
+            functionName = "GetStandardConsoleHandler";
+            module = standardLibraryModule;
+        }
+        else
+        {
+            functionName = "GetDefaultConsoleHandler";
+            module = moduleRegistry.BaseModule;
+        }
+
+        FunctionLookupResult getDefaultConsoleHandler = module.GetInternalFunction(
+            functionName,
+            [contextPtr.Type],
+            [],
+            moduleRegistry);
+
+        ValueRef consoleHandler = getDefaultConsoleHandler.ExtractFunction().Call(builder, [contextPtr]);
+
+        ValueRef contextConsoleHandlerPtr = contextPtr.StructGep(builder, 5, consoleHandler.Type);
+        contextConsoleHandlerPtr.Store(builder, consoleHandler);
     }
 }

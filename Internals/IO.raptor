@@ -1,0 +1,48 @@
+module __internal_base_module;
+
+export struct ConsoleHandler
+{
+    state i8 mut*;
+    write fn!<i8 mut*, string, void>;
+    read fn!<i8 mut*, Allocator, string>;
+}
+
+export fn ConsoleHandler!<T>(
+    state T mut*,
+    write fn!<T mut*, string, void>,
+    read fn!<T mut*, Allocator, string>) ConsoleHandler
+{
+    unsafe(PointerCast)
+    {
+        return ConsoleHandler
+        {
+            state: state as i8 mut*,
+            write: write as fn!<i8 mut*, string, void>,
+            read: read as fn!<i8 mut*, Allocator, string>
+        };
+    }
+}
+
+export fn GetDefaultConsoleHandler() ConsoleHandler
+{
+    // This is going to go out of scope, but the functions don't use the state so it's fine
+    stateVal i8 mut = 0 as i8;
+    state i8 mut* = &stateVal;
+
+    return ConsoleHandler
+    {
+        state: state,
+        write: __consoleWriteDefault,
+        read: __consoleReadDefault
+    };
+}
+
+export fn __consoleWriteDefault(state i8 mut*, str string)
+{
+    panic "Unimplemented console writing";
+}
+
+export fn __consoleReadDefault(state i8 mut*, allocator Allocator) string
+{
+    panic "Unimplemented console reading";
+}

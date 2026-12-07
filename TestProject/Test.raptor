@@ -5,10 +5,10 @@ using Raptor.String;
 
 fn Main()
 {
-    StandardConsolePrint("Enter a message: ");
+    ConsoleWrite("Enter a message: ");
     
-    message string = StandardConsoleRead();
-    defer Destroy(message);
+    str string = ConsoleReadLine();
+    defer Destroy(str);
 
-    StandardConsolePrint(message);
+    ConsoleWriteLine(str);
 }
