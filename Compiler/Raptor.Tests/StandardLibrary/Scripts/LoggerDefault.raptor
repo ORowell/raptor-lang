@@ -15,4 +15,11 @@ fn Main()
 	// Strings must be written as-is rather than being treated as format strings
 	Log("100%s %d %%", LogLevel::Info);
 	Log("", LogLevel::Error);
+
+	// No level means no prefix
+	Log("no level");
+	Log("no level, ", newLine: false);
+	Log("same line");
+	Log("100%s %d %%");
+	Log("");
 }

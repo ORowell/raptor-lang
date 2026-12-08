@@ -58,19 +58,19 @@ export enum LogLevel
 export struct LogHandler
 {
     state i8 mut*;
-    log fn!<i8 mut*, string, LogLevel, bool, void>;
+    log fn!<i8 mut*, string, Maybe!<LogLevel>, bool, void>;
 }
 
 export fn LogHandler!<T>(
     state T mut*,
-    log fn!<T mut*, string, LogLevel, bool, void>) LogHandler
+    log fn!<T mut*, string, Maybe!<LogLevel>, bool, void>) LogHandler
 {
     unsafe(PointerCast)
     {
         return LogHandler
         {
             state: state as i8 mut*,
-            log: log as fn!<i8 mut*, string, LogLevel, bool, void>
+            log: log as fn!<i8 mut*, string, Maybe!<LogLevel>, bool, void>
         };
     }
 }
@@ -88,22 +88,26 @@ export fn GetDefaultLogHandler() LogHandler
     };
 }
 
-export fn __loggerLogDefault(state i8 mut*, str string, level LogLevel, newLine bool)
+export fn __loggerLogDefault(state i8 mut*, str string, levelMaybe Maybe!<LogLevel>, newLine bool)
 {
     levelStr string;
-    switch(level)
+    switch(levelMaybe)
     {
-        case .Debug:
-            levelStr = "[DEBUG] ";
-        case .Info:
-            levelStr = "[INFO] ";
-        case .Warn:
-            levelStr = "[WARN] ";
-        case .Error:
-            levelStr = "[ERROR] ";
+        case .Some(level):
+            switch(level)
+            {
+                case .Debug:
+                    context.consoleHandler.write(context.consoleHandler.state, "[DEBUG] ");
+                case .Info:
+                    context.consoleHandler.write(context.consoleHandler.state, "[INFO] ");
+                case .Warn:
+                    context.consoleHandler.write(context.consoleHandler.state, "[WARN] ");
+                case .Error:
+                    context.consoleHandler.write(context.consoleHandler.state, "[ERROR] ");
+            }
+        case .None: {}
     }
 
-    context.consoleHandler.write(context.consoleHandler.state, levelStr);
     context.consoleHandler.write(context.consoleHandler.state, str);
 
     if(newLine)

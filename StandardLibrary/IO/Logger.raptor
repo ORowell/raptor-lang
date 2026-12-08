@@ -4,6 +4,14 @@ export fn Log(str string, level LogLevel, newLine bool = true)
 {
     unsafe(StructInternals)
     {
-        context.logHandler.log(context.logHandler.state, str, level, newLine);
+        context.logHandler.log(context.logHandler.state, str, Maybe!<LogLevel>::Some { val: level }, newLine);
+    }
+}
+
+export fn Log(str string, newLine bool = true)
+{
+    unsafe(StructInternals)
+    {
+        context.logHandler.log(context.logHandler.state, str, Maybe!<LogLevel>::None, newLine);
     }
 }
