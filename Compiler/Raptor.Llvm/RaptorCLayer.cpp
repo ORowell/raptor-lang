@@ -19,12 +19,124 @@
 
 #include "llvm/ExecutionEngine/Orc/ExecutionUtils.h"
 #include "llvm/ExecutionEngine/SectionMemoryManager.h"
+#include "llvm/Support/Memory.h"
 #include "llvm/Object/ObjectFile.h"
+#include <mutex>
 
 using namespace llvm;
 using namespace llvm::object;
 
 #define RAPTOR_C_LAYER_API __declspec(dllexport)
+
+namespace
+{
+	// RuntimeDyld resolves IMAGE_REL_AMD64_ADDR32NB relative to the lowest section address and requires every target
+	// to be at or above it and within 4GB. The default mapper lets the OS place each block independently, which
+	// intermittently violates that. This hands out blocks in ascending order from a single reserved region.
+	// Only address space is reserved up front; pages are committed as they are handed out.
+	class ContiguousMemoryMapper : public SectionMemoryManager::MemoryMapper
+	{
+	public:
+		explicit ContiguousMemoryMapper(size_t reserveSize)
+		{
+			SYSTEM_INFO info;
+			GetSystemInfo(&info);
+			pageSize = info.dwPageSize;
+
+			base = static_cast<uint8_t*>(VirtualAlloc(nullptr, reserveSize, MEM_RESERVE, PAGE_NOACCESS));
+			size = base ? reserveSize : 0;
+		}
+
+		~ContiguousMemoryMapper() override
+		{
+			if (base)
+			{
+				VirtualFree(base, 0, MEM_RELEASE);
+			}
+		}
+
+		sys::MemoryBlock allocateMappedMemory(
+			SectionMemoryManager::AllocationPurpose purpose,
+			size_t numBytes,
+			const sys::MemoryBlock* const nearBlock,
+			unsigned flags,
+			std::error_code& ec) override
+		{
+			std::lock_guard<std::mutex> lock(mutex);
+
+			size_t rounded = (numBytes + pageSize - 1) & ~(static_cast<size_t>(pageSize) - 1);
+
+			// Falling back to the OS keeps things working, just without the ordering guarantee.
+			if (!base || rounded > size - used)
+			{
+				return sys::Memory::allocateMappedMemory(numBytes, nearBlock, flags, ec);
+			}
+
+			void* address = VirtualAlloc(base + used, rounded, MEM_COMMIT, PAGE_READWRITE);
+			if (!address)
+			{
+				ec = std::error_code(GetLastError(), std::system_category());
+				return sys::MemoryBlock();
+			}
+
+			used += rounded;
+			ec = std::error_code();
+
+			sys::MemoryBlock block(address, rounded);
+			if (flags != (sys::Memory::MF_READ | sys::Memory::MF_WRITE))
+			{
+				ec = sys::Memory::protectMappedMemory(block, flags);
+				if (ec)
+				{
+					return sys::MemoryBlock();
+				}
+			}
+
+			return block;
+		}
+
+		std::error_code protectMappedMemory(const sys::MemoryBlock& block, unsigned flags) override
+		{
+			return sys::Memory::protectMappedMemory(block, flags);
+		}
+
+		std::error_code releaseMappedMemory(sys::MemoryBlock& block) override
+		{
+			uint8_t* address = static_cast<uint8_t*>(block.base());
+			if (base && address >= base && address < base + size)
+			{
+				if (!VirtualFree(address, block.allocatedSize(), MEM_DECOMMIT))
+				{
+					return std::error_code(GetLastError(), std::system_category());
+				}
+
+				block = sys::MemoryBlock();
+				return std::error_code();
+			}
+
+			return sys::Memory::releaseMappedMemory(block);
+		}
+
+	private:
+		std::mutex mutex;
+		uint8_t* base = nullptr;
+		size_t size = 0;
+		size_t used = 0;
+		DWORD pageSize = 0;
+	};
+
+	// Declared first in the derived class so the mapper outlives the SectionMemoryManager destructor, which releases through it.
+	struct MapperHolder
+	{
+		ContiguousMemoryMapper mapper{ static_cast<size_t>(1) << 30 };
+	};
+
+	class ContiguousSectionMemoryManager : private MapperHolder, public SectionMemoryManager
+	{
+	public:
+		ContiguousSectionMemoryManager() : SectionMemoryManager(&mapper) {}
+	};
+}
 
 extern "C"
 {
@@ -1042,6 +1154,7 @@ extern "C"
 		EngineBuilder builder(std::move(moduleUp));
 		builder.setEngineKind(EngineKind::JIT);
 		builder.setOptLevel(CodeGenOptLevel::None);
+		builder.setMCJITMemoryManager(std::make_unique<ContiguousSectionMemoryManager>());
 		builder.setErrorStr(&err);
 		ExecutionEngine* engine = builder.create();
 
