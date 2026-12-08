@@ -1,0 +1,18 @@
+module Main;
+
+using Raptor.IO;
+
+fn Main()
+{
+	Log("debug message", LogLevel::Debug);
+	Log("info message", LogLevel::Info);
+	Log("warn message", LogLevel::Warn);
+	Log("error message", LogLevel::Error);
+
+	Log("no newline, ", LogLevel::Info, newLine: false);
+	Log("same line", LogLevel::Warn);
+
+	// Strings must be written as-is rather than being treated as format strings
+	Log("100%s %d %%", LogLevel::Info);
+	Log("", LogLevel::Error);
+}

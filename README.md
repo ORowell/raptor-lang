@@ -1142,12 +1142,13 @@ Function pointers can be reassigned, passed to/from functions, stored in structs
 
 ## Context
 Every function in Raptor contains a secret parameter named `context`. This is implicitly passed through into every call, including via [function pointers](#function-pointers) and [operator overloads](#operator-overloading). Its type is Context*, where Context is a struct containing:
-* `applicationName` - `string` - automatically set based on the `name` in the [meta-program](#meta-program)
-* `applicationVersion` - `ApplicationVersion` - automatically set based on the `version` in the [meta-program](#meta-program)
-* `panicHandler` - `PanicHandler` - see more under [panic](#panic)
-* `globalAllocator` - `Allocator` - see more under [allocators](#allocators)
-* `tempAllocator` - `Allocator` - see more under [allocators](#allocators)
-* `consoleHandler` - `ConsoleHandler` - handles reading/writing to the console, with the standard library exposing methods for using these
+* `applicationName` - `string` - Automatically set based on the `name` in the [meta-program](#meta-program).
+* `applicationVersion` - `ApplicationVersion` - Automatically set based on the `version` in the [meta-program](#meta-program).
+* `panicHandler` - `PanicHandler` - See more under [panic](#panic).
+* `globalAllocator` - `Allocator` - See more under [allocators](#allocators).
+* `tempAllocator` - `Allocator` - See more under [allocators](#allocators).
+* `consoleHandler` - `ConsoleHandler` - Handles reading/writing to the console, with the standard library exposing methods for using these. To work properly with Raptor.IO, writing should not produce a new line unless the new line character is passed in the input string.
+* `logHandler` - `LogHandler` - Handles logging, including a log level. As it is the more generic option, this should be the default for standard logging - switching to `consoleHandler` only when you explicity intend to iteract with the console.
 
 The context is designed to allow easy configurability of certain core logic, such as how memory allocations are done.
 

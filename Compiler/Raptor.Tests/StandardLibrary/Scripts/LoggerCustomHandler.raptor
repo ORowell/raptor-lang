@@ -1,0 +1,41 @@
+module Main;
+
+using Raptor.IO;
+
+extern printf(str i8*, ...);
+
+struct State
+{
+	logCount i32;
+	lastLevel i32;
+}
+
+fn Main()
+{
+	state State mut = State { logCount: 0, lastLevel: -1 };
+
+	using Context { logHandler: LogHandler!<State>(&state, Handle), ..*context }
+	{
+		Log("first", LogLevel::Debug);
+		Log("second", LogLevel::Error, newLine: false);
+		Log("third", LogLevel::Warn);
+	}
+
+	printf(CStr("%d logs, last level %d\n"), state.logCount, state.lastLevel);
+
+	// The default handler is restored after the using block
+	Log("default again", LogLevel::Info);
+}
+
+fn Handle(state State mut*, str string, level LogLevel, newLine bool)
+{
+	state.logCount += 1;
+	state.lastLevel = level as i32;
+	newLineVal i32 mut = 0;
+	if(newLine)
+	{
+		newLineVal = 1;
+	}
+
+	printf(CStr("custom %d %d: %s\n"), level as i32, newLineVal, CStr(str));
+}
