@@ -62,6 +62,7 @@ if(RAPTOR_STATIC_LLVM OR NOT LLVM_LINK_LLVM_DYLIB)
         executionengine
         mcjit
         object
+        passes
         support
         target
         targetparser)

@@ -26,6 +26,12 @@ public sealed class TargetPlatform
         ObjectExtension = objectExtension;
         StaticLibraryExtension = staticLibraryExtension;
         ExecutableExtension = executableExtension;
+
+        BuiltInCompileFlags = new Dictionary<string, string>
+        {
+            { "raptor.windows", (operatingSystem == OperatingSystemKind.Windows).ToString().ToLowerInvariant() },
+            { "raptor.linux", (operatingSystem == OperatingSystemKind.Linux).ToString().ToLowerInvariant() },
+        };
     }
 
     public static TargetPlatform Current { get; } = DetectHost();
@@ -50,6 +56,12 @@ public sealed class TargetPlatform
     public string ExecutableExtension { get; }
 
     public bool IsWindows => OperatingSystem == OperatingSystemKind.Windows;
+
+    /// <summary>
+    /// Compile flags that are always available to #compileFlag, so code can depend on the platform. Flags passed to
+    /// the compiler or set by a meta program take precedence.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> BuiltInCompileFlags { get; }
 
     public string ObjectFileName(string name) => $"{name}{ObjectExtension}";
 

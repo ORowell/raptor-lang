@@ -2035,6 +2035,21 @@ d1 bool = #compileFlag("MyCustomFlag", false);
 e1 i32 = #compileFlag("MyCustomFlag", 0);
 ```
 
+The compiler also provides the following built-in flags, which can be used with `#if` to write platform specific code. Flags passed to the compiler or set by a meta program take precedence over these.
+* `raptor.windows` - `true` when compiling on Windows
+* `raptor.linux` - `true` when compiling on Linux
+
+```
+#if (#compileFlag("raptor.windows", false))
+{
+  // Windows only code
+}
+#else
+{
+  // Code for other platforms
+}
+```
+
 ## Reflection
 Reflection allows you to do analysis of types at both compile time and runtime.
 
