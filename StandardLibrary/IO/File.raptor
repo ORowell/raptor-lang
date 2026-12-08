@@ -31,74 +31,6 @@ enum PathKind
     Directory,
 }
 
-// Must be called straight after the failing CRT call, before anything else can overwrite errno
-fn ErrnoToFileError() FileError
-{
-    code i32 mut = 0;
-    unsafe(CallUnsafe)
-    {
-        errnoPtr i32* = _errno();
-        code = *errnoPtr;
-    }
-
-    result FileError mut = FileError::Unknown;
-    switch(code)
-    {
-        case 2: result = FileError::NotFound;           // ENOENT
-        case 13: result = FileError::AccessDenied;      // EACCES
-        case 17: result = FileError::AlreadyExists;     // EEXIST
-        case 21: result = FileError::IsDirectory;       // EISDIR
-        default: {}
-    }
-
-    return result;
-}
-
-fn GetPathKind(path string) PathKind
-{
-    unsafe(CallUnsafe)
-    {
-        // struct _stat64i32 is 48 bytes
-        buffer i8[64] mut = [64; 0 as i8];
-        if(_stat64i32(CStr(path), &buffer[0]) != 0)
-        {
-            return PathKind::Missing;
-        }
-
-        // st_mode is a 16-bit value at offset 6. _S_IFDIR (0x4000) is bit 6 of the high byte.
-        if(bitAnd(buffer[7], 64 as i8) != 0 as i8)
-        {
-            return PathKind::Directory;
-        }
-
-        return PathKind::File;
-    }
-}
-
-fn WriteWithMode(path string, contents string, mode string) Maybe!<FileError>
-{
-    unsafe(CallUnsafe)
-    {
-        file i64 = fopen(CStr(path), CStr(mode));
-        if(file == 0 as i64)
-        {
-            return Maybe!<FileError>::Some { val: ErrnoToFileError() };
-        }
-
-        expected i64 = contents.length as i64;
-        written i64 = fwrite(CStr(contents), 1 as i64, expected, file);
-
-        // fclose flushes, so it can fail even when fwrite didn't
-        closeResult i32 = fclose(file);
-        if(written != expected or closeResult != 0)
-        {
-            return Maybe!<FileError>::Some { val: ErrnoToFileError() };
-        }
-    }
-
-    return Maybe!<FileError>::None;
-}
-
 // Creates an empty file. Fails with AlreadyExists if the file is already there.
 export fn FileCreate(path string) Maybe!<FileError>
 {
@@ -262,4 +194,74 @@ export fn GetFilesInDirectory(path string, includeDirectories bool = false, allo
         _findclose(handle);
         return Result!<string[+], FileError>::Ok { val: result };
     }
+}
+
+
+
+// Must be called straight after the failing CRT call, before anything else can overwrite errno
+fn ErrnoToFileError() FileError
+{
+    code i32 mut = 0;
+    unsafe(CallUnsafe)
+    {
+        errnoPtr i32* = _errno();
+        code = *errnoPtr;
+    }
+
+    result FileError mut = FileError::Unknown;
+    switch(code)
+    {
+        case 2: result = FileError::NotFound;           // ENOENT
+        case 13: result = FileError::AccessDenied;      // EACCES
+        case 17: result = FileError::AlreadyExists;     // EEXIST
+        case 21: result = FileError::IsDirectory;       // EISDIR
+        default: {}
+    }
+
+    return result;
+}
+
+fn GetPathKind(path string) PathKind
+{
+    unsafe(CallUnsafe)
+    {
+        // struct _stat64i32 is 48 bytes
+        buffer i8[64] mut = [64; 0 as i8];
+        if(_stat64i32(CStr(path), &buffer[0]) != 0)
+        {
+            return PathKind::Missing;
+        }
+
+        // st_mode is a 16-bit value at offset 6. _S_IFDIR (0x4000) is bit 6 of the high byte.
+        if(bitAnd(buffer[7], 64 as i8) != 0 as i8)
+        {
+            return PathKind::Directory;
+        }
+
+        return PathKind::File;
+    }
+}
+
+fn WriteWithMode(path string, contents string, mode string) Maybe!<FileError>
+{
+    unsafe(CallUnsafe)
+    {
+        file i64 = fopen(CStr(path), CStr(mode));
+        if(file == 0 as i64)
+        {
+            return Maybe!<FileError>::Some { val: ErrnoToFileError() };
+        }
+
+        expected i64 = contents.length as i64;
+        written i64 = fwrite(CStr(contents), 1 as i64, expected, file);
+
+        // fclose flushes, so it can fail even when fwrite didn't
+        closeResult i32 = fclose(file);
+        if(written != expected or closeResult != 0)
+        {
+            return Maybe!<FileError>::Some { val: ErrnoToFileError() };
+        }
+    }
+
+    return Maybe!<FileError>::None;
 }
