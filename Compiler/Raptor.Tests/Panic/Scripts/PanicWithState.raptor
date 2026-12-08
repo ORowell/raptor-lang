@@ -5,7 +5,7 @@ extern printf(str i8*);
 fn Main()
 {
 	panicState PanicState mut = PanicState { prefaceMessage: "Preface message: " };
-	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(&panicState), globalAllocator: context.globalAllocator, tempAllocator: context.tempAllocator }
+	using Context { panicHandler: GetPanicHandler(&panicState), ..*context }
 	{
 		panic "PanicWithState";
 	}

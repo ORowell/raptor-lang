@@ -6,7 +6,7 @@ fn Main()
 {
 	arr i32[3] = [1, 2, 3];
 
-	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(), globalAllocator: context.globalAllocator, tempAllocator: context.tempAllocator }
+	using Context { panicHandler: GetPanicHandler(), ..*context }
 	{
 		arr[3];
 	}

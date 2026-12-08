@@ -4,7 +4,7 @@ extern printf(str i8*, param i32);
 
 fn Main()
 {
-	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(), globalAllocator: context.globalAllocator, tempAllocator: context.tempAllocator }
+	using Context { panicHandler: GetPanicHandler(), ..*context }
 	{
 		list List!<i32> mut = List!<i32>();
 		Add!<i32>(&list, 1);

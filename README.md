@@ -1147,6 +1147,7 @@ Every function in Raptor contains a secret parameter named `context`. This is im
 * `panicHandler` - `PanicHandler` - see more under [panic](#panic)
 * `globalAllocator` - `Allocator` - see more under [allocators](#allocators)
 * `tempAllocator` - `Allocator` - see more under [allocators](#allocators)
+* `consoleHandler` - `ConsoleHandler` - handles reading/writing to the console, with the standard library exposing methods for using these
 
 The context is designed to allow easy configurability of certain core logic, such as how memory allocations are done.
 
@@ -1175,7 +1176,8 @@ fn Main()
 
 fn NewContext(applicationName string, majorVersion i32) Context
 {
-  // Create a new Context object and return it - this does not override the context variable
+  // Create a new Context object and return it - this does not override the context variable.
+  // The spread (..*context) copies every field that isn't set explicitly from the current context.
   return Context
   {
     applicationName: applicationName,
@@ -1187,8 +1189,7 @@ fn NewContext(applicationName string, majorVersion i32) Context
         patch: majorVersion + 2,
         description: applicationName
       },
-    panicHandler: context.panicHandler,
-    globalAllocator: context.globalAllocator
+    ..*context
   };
 }
 
@@ -1229,7 +1230,7 @@ extern printf(str i8*);
 fn Main()
 {
 	panicState PanicState mut = PanicState { prefaceMessage: "Preface message: " };
-	using Context { applicationName: context.applicationName, applicationVersion: context.applicationVersion, panicHandler: GetPanicHandler(&panicState), globalAllocator: context.globalAllocator }
+	using Context { panicHandler: GetPanicHandler(&panicState), ..*context }
 	{
 		panic "PanicWithState";
 	}

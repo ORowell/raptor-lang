@@ -36,11 +36,8 @@ fn MakeContext(s State mut*) Context
 {
 	return Context
 	{
-		applicationName: context.applicationName,
-		applicationVersion: context.applicationVersion,
-		panicHandler: context.panicHandler,
-		globalAllocator: context.globalAllocator,
-		tempAllocator: GetDefaultTempAllocator(Allocator!<State>(s, CustomAlloc))
+		tempAllocator: GetDefaultTempAllocator(Allocator!<State>(s, CustomAlloc)),
+		..*context
 	};
 }
 

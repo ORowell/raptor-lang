@@ -12,11 +12,7 @@ fn NewContext() Context
 {
 	return Context
 	{
-		applicationName: context.applicationName,
-		applicationVersion: context.applicationVersion,
-		panicHandler: context.panicHandler,
-		globalAllocator: context.globalAllocator,
-		tempAllocator: context.tempAllocator
+		..*context
 	};
 }
 

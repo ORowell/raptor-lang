@@ -32,13 +32,10 @@ fn MakeContext(s State mut*) Context
 {
 	return Context
 	{
-		applicationName: context.applicationName,
-		applicationVersion: context.applicationVersion,
-		panicHandler: context.panicHandler,
-		globalAllocator: context.globalAllocator,
 		// The custom allocator here backs the arena's own buffer/state allocations,
 		// not every individual allocation made through the temp allocator.
-		tempAllocator: GetDefaultTempAllocator(Allocator!<State>(s, CustomAlloc))
+		tempAllocator: GetDefaultTempAllocator(Allocator!<State>(s, CustomAlloc)),
+		..*context
 	};
 }
 
