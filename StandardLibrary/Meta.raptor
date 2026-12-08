@@ -12,6 +12,7 @@ fn GetProject(flags CompileFlags*) Project*
     Add!<string>(&files, Clone("Collections/LinkedList.raptor"));
     
     Add!<string>(&files, Clone("IO/Console.raptor"));
+    Add!<string>(&files, Clone("IO/File.raptor"));
     Add!<string>(&files, Clone("IO/Logger.raptor"));
 
     Add!<string>(&files, Clone("Math/Math.raptor"));
