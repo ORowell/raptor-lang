@@ -1,0 +1,18 @@
+module Main;
+
+fn Main()
+{
+	using Context { panicHandler: GetPanicHandler(), ..*context }
+	{
+		unsafe(StructInternals)
+		{
+			context.consoleHandler.read(context.consoleHandler.state, context.globalAllocator);
+		}
+	}
+}
+
+fn GetPanicHandler() PanicHandler
+{
+	state i8 mut = 0 as i8;
+	return PanicHandler!<i8>(&state, __handlePanicDefault, PanicStrategy::Exit);
+}

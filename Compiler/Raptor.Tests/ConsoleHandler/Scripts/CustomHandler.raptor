@@ -1,0 +1,38 @@
+module Main;
+
+extern printf(str i8*, ...);
+
+struct State
+{
+	writeCount i32;
+}
+
+fn Main()
+{
+	state State mut = State { writeCount: 0 };
+
+	using Context { consoleHandler: ConsoleHandler!<State>(&state, Write, Read), ..*context }
+	{
+		unsafe(StructInternals)
+		{
+			context.consoleHandler.write(context.consoleHandler.state, "hello");
+			context.consoleHandler.write(context.consoleHandler.state, " world\n");
+
+			line string = context.consoleHandler.read(context.consoleHandler.state, context.globalAllocator);
+			printf(CStr("%s\n"), CStr(line));
+		}
+	}
+
+	printf(CStr("%d writes\n"), state.writeCount);
+}
+
+fn Write(state State mut*, str string)
+{
+	state.writeCount += 1;
+	printf(CStr("%s"), CStr(str));
+}
+
+fn Read(state State mut*, allocator Allocator) string
+{
+	return Clone("input line", allocator: allocator);
+}

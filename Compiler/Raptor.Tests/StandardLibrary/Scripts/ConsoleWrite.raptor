@@ -1,0 +1,14 @@
+module Main;
+
+using Raptor.IO;
+
+fn Main()
+{
+	ConsoleWrite("Hello");
+	ConsoleWrite(", ");
+	ConsoleWriteLine("world");
+
+	// Strings must be written as-is rather than being treated as format strings
+	ConsoleWriteLine("100%s %d %%");
+	ConsoleWriteLine("");
+}
