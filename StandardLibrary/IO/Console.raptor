@@ -1,7 +1,6 @@
 module Raptor.IO;
 
-extern __acrt_iob_func(x i32) i8*;
-extern fwrite(buffer i8*, size i32, count i32, stdout i8*);
+extern printf(format i8*, ...) i32;
 extern getchar() i32;
 
 export fn ConsoleWrite(str string)
@@ -43,8 +42,9 @@ export fn StandardConsoleWrite(state i8 mut*, str string)
 {
     unsafe(CallUnsafe)
     {
-        stdout i8* = __acrt_iob_func(1);
-        fwrite(CStr(str), 1, str.length, stdout);
+        // The string is only ever passed as an argument, never as the format, so it can't be interpreted as one.
+        // Unlike fwrite, this doesn't need a FILE*, which can come from a different C runtime when running in the JIT.
+        printf(CStr("%.*s"), str.length, CStr(str));
     }
 }
 

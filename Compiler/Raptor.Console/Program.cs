@@ -53,6 +53,7 @@ internal class Program
         }
 
         bool withInternals = !GetOr(flags, "noInternals", false, logger);
+        bool withStandardLibrary = !GetOr(flags, "noStandardLibrary", false, logger);
         bool debugSymbols = GetOr(flags, "debugSymbols", false, logger);
         bool unsafeExtern = !GetOr(flags, "noUnsafeExtern", false, logger);
         bool emitIiToFile = GetOr(flags, "emitIiToFile", false, logger);
@@ -79,9 +80,10 @@ internal class Program
                 new IncludedLibrary("internals", ApplicationVersion.Min, ApplicationVersion.Max, LibrarySource.Raptor));
         }
 
-        if (outputType == OutputType.Exe)
+        if (withStandardLibrary)
         {
-            // libraries.Add(new IncludedLibrary("test", false));
+            libraries.Add(
+                new IncludedLibrary("Raptor", ApplicationVersion.Min, ApplicationVersion.Max, LibrarySource.Raptor));
         }
 
         Stopwatch sw = Stopwatch.StartNew();

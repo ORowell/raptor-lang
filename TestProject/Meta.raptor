@@ -2,7 +2,9 @@ module Main;
 
 using Meta;
 
-extern printf(str i8*, ...);
+using Raptor.IO;
+
+extern printf(str i8*);
 
 fn GetProject(flags CompileFlags*) Project*
 {
@@ -17,6 +19,8 @@ fn GetProject(flags CompileFlags*) Project*
         IncludedLibrary { name: "Raptor", minimumVersion: MinProjectVersion(), maximumVersion: MaxProjectVersion(), source: LibrarySource::Raptor });
 
     additionalCompileFlags var mut = List!<AdditionalCompileFlag>();
+
+    ConsoleWriteLine("Here's the project, I guess...");
 
     return Make!<Project>(Project
     {
@@ -35,10 +39,16 @@ fn GetProject(flags CompileFlags*) Project*
 }
 
 fn Analyse(buildLogs BuildLog[+] mut*, flags CompileFlags*, ast TypedAst*)
-{}
+{
+    ConsoleWriteLine("Done analysing, I guess...");
+}
 
 fn OnSuccess(buildLogs BuildLog[], flags CompileFlags*)
-{}
+{
+    ConsoleWriteLine("Yay... It worked...");
+}
 
 fn OnFailure(buildLogs BuildLog[], flags CompileFlags*)
-{}
+{
+    ConsoleWriteLine("On no... What a shame...");
+}
