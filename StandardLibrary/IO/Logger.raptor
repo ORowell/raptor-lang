@@ -1,0 +1,9 @@
+module Raptor.IO;
+
+export fn Log(str string, level LogLevel, newLine bool = true)
+{
+    unsafe(StructInternals)
+    {
+        context.logHandler.log(context.logHandler.state, str, level, newLine);
+    }
+}

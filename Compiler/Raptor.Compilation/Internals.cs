@@ -248,6 +248,7 @@ public static class Internals
         CreateGlobalAllocator(builder, contextAlloca, moduleRegistry);
         CreateTempAllocator(builder, contextAlloca, moduleRegistry);
         CreateConsoleHandler(builder, contextAlloca, moduleRegistry);
+        CreateLogHandler(builder, contextAlloca, moduleRegistry);
 
         return contextAlloca;
     }
@@ -360,5 +361,19 @@ public static class Internals
 
         ValueRef contextConsoleHandlerPtr = contextPtr.StructGep(builder, 5, consoleHandler.Type);
         contextConsoleHandlerPtr.Store(builder, consoleHandler);
+    }
+
+    private static void CreateLogHandler(IrBuilder builder, ValueRef contextPtr, ModuleRegistry moduleRegistry)
+    {
+        FunctionLookupResult getDefaultLogHandler = moduleRegistry.BaseModule.GetInternalFunction(
+            "GetDefaultLogHandler",
+            [contextPtr.Type],
+            [],
+            moduleRegistry);
+
+        ValueRef logHandler = getDefaultLogHandler.ExtractFunction().Call(builder, [contextPtr]);
+
+        ValueRef contextLogHandlerPtr = contextPtr.StructGep(builder, 6, logHandler.Type);
+        contextLogHandlerPtr.Store(builder, logHandler);
     }
 }

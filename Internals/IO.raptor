@@ -37,12 +37,77 @@ export fn GetDefaultConsoleHandler() ConsoleHandler
     };
 }
 
-export fn __consoleWriteDefault(state i8 mut*, str string)
+fn __consoleWriteDefault(state i8 mut*, str string)
 {
     panic "Unimplemented console writing";
 }
 
-export fn __consoleReadDefault(state i8 mut*, allocator Allocator) string
+fn __consoleReadDefault(state i8 mut*, allocator Allocator) string
 {
     panic "Unimplemented console reading";
+}
+
+export enum LogLevel
+{
+    Debug = 0,
+    Info = 1,
+    Warn = 2,
+    Error = 3,
+}
+
+export struct LogHandler
+{
+    state i8 mut*;
+    log fn!<i8 mut*, string, LogLevel, bool, void>;
+}
+
+export fn LogHandler!<T>(
+    state T mut*,
+    log fn!<T mut*, string, LogLevel, bool, void>) LogHandler
+{
+    unsafe(PointerCast)
+    {
+        return LogHandler
+        {
+            state: state as i8 mut*,
+            log: log as fn!<i8 mut*, string, LogLevel, bool, void>
+        };
+    }
+}
+
+export fn GetDefaultLogHandler() LogHandler
+{
+    // This is going to go out of scope, but the functions don't use the state so it's fine
+    stateVal i8 mut = 0 as i8;
+    state i8 mut* = &stateVal;
+
+    return LogHandler
+    {
+        state: state,
+        log: __loggerLogDefault
+    };
+}
+
+export fn __loggerLogDefault(state i8 mut*, str string, level LogLevel, newLine bool)
+{
+    levelStr string;
+    switch(level)
+    {
+        case .Debug:
+            levelStr = "[DEBUG] ";
+        case .Info:
+            levelStr = "[INFO] ";
+        case .Warn:
+            levelStr = "[WARN] ";
+        case .Error:
+            levelStr = "[ERROR] ";
+    }
+
+    context.consoleHandler.write(context.consoleHandler.state, levelStr);
+    context.consoleHandler.write(context.consoleHandler.state, str);
+
+    if(newLine)
+    {
+        context.consoleHandler.write(context.consoleHandler.state, "\n");
+    }
 }
