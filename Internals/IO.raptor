@@ -115,3 +115,121 @@ export fn __loggerLogDefault(state i8 mut*, str string, levelMaybe Maybe!<LogLev
         context.consoleHandler.write(context.consoleHandler.state, "\n");
     }
 }
+
+export enum FileError
+{
+    NotFound,
+    AccessDenied,
+    AlreadyExists,
+    IsDirectory,
+    TooLarge,
+    Unknown,
+}
+
+export enum PathKind
+{
+    Missing,
+    File,
+    Directory,
+}
+
+export struct FileHandler
+{
+    state i8 mut*;
+    create fn!<i8 mut*, string, Maybe!<FileError>>;
+    read fn!<i8 mut*, string, Allocator, Result!<string, FileError>>;
+    write fn!<i8 mut*, string, string, Maybe!<FileError>>;
+    append fn!<i8 mut*, string, string, Maybe!<FileError>>;
+    delete fn!<i8 mut*, string, Maybe!<FileError>>;
+    getFilesInDirectory fn!<i8 mut*, string, bool, Allocator, Result!<string[+], FileError>>;
+    fileExists fn!<i8 mut*, string, bool>;
+    directoryExists fn!<i8 mut*, string, bool>;
+}
+
+export fn FileHandler!<T>(
+    state T mut*,
+    create fn!<T mut*, string, Maybe!<FileError>>,
+    read fn!<T mut*, string, Allocator, Result!<string, FileError>>,
+    write fn!<T mut*, string, string, Maybe!<FileError>>,
+    append fn!<T mut*, string, string, Maybe!<FileError>>,
+    delete fn!<T mut*, string, Maybe!<FileError>>,
+    getFilesInDirectory fn!<T mut*, string, bool, Allocator, Result!<string[+], FileError>>,
+    fileExists fn!<T mut*, string, bool>,
+    directoryExists fn!<T mut*, string, bool>) FileHandler
+{
+    unsafe(PointerCast)
+    {
+        return FileHandler
+        {
+            state: state as i8 mut*,
+            create: create as fn!<i8 mut*, string, Maybe!<FileError>>,
+            read: read as fn!<i8 mut*, string, Allocator, Result!<string, FileError>>,
+            write: write as fn!<i8 mut*, string, string, Maybe!<FileError>>,
+            append: append as fn!<i8 mut*, string, string, Maybe!<FileError>>,
+            delete: delete as fn!<i8 mut*, string, Maybe!<FileError>>,
+            getFilesInDirectory: getFilesInDirectory as fn!<i8 mut*, string, bool, Allocator, Result!<string[+], FileError>>,
+            fileExists: fileExists as fn!<i8 mut*, string, bool>,
+            directoryExists: directoryExists as fn!<i8 mut*, string, bool>
+        };
+    }
+}
+
+export fn GetDefaultFileHandler() FileHandler
+{
+    // This is going to go out of scope, but the functions don't use the state so it's fine
+    stateVal i8 mut = 0 as i8;
+    state i8 mut* = &stateVal;
+
+    return FileHandler
+    {
+        state: state,
+        create: __fileCreateDefault,
+        read: __fileReadDefault,
+        write: __fileWriteDefault,
+        append: __fileAppendDefault,
+        delete: __fileDeleteDefault,
+        getFilesInDirectory: __fileGetFilesInDirectoryDefault,
+        fileExists: __fileExistsDefault,
+        directoryExists: __directoryExistsDefault
+    };
+}
+
+fn __fileCreateDefault(state i8 mut*, path string) Maybe!<FileError>
+{
+    panic "Unimplemented file creation";
+}
+
+fn __fileReadDefault(state i8 mut*, path string, allocator Allocator) Result!<string, FileError>
+{
+    panic "Unimplemented file reading";
+}
+
+fn __fileWriteDefault(state i8 mut*, path string, contents string) Maybe!<FileError>
+{
+    panic "Unimplemented file writing";
+}
+
+fn __fileAppendDefault(state i8 mut*, path string, contents string) Maybe!<FileError>
+{
+    panic "Unimplemented file appending";
+}
+
+fn __fileDeleteDefault(state i8 mut*, path string) Maybe!<FileError>
+{
+    panic "Unimplemented file deletion";
+}
+
+fn __fileGetFilesInDirectoryDefault(state i8 mut*, path string, recursive bool, allocator Allocator) Result!<string[+], FileError>
+{
+    panic "Unimplemented directory listing";
+}
+
+fn __fileExistsDefault(state i8 mut*, path string) bool
+{
+    panic "Unimplemented file existence check";
+}
+
+fn __directoryExistsDefault(state i8 mut*, path string) bool
+{
+    panic "Unimplemented directory existence check";
+}

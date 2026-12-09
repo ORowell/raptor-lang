@@ -14,25 +14,90 @@ extern _findnext64i32(handle i64, data i8 mut*) i32;
 extern _findclose(handle i64) i32;
 extern _errno() i32*;
 
-export enum FileError
+export fn FileCreate(path string) Maybe!<FileError>
 {
-    NotFound,
-    AccessDenied,
-    AlreadyExists,
-    IsDirectory,
-    TooLarge,
-    Unknown,
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.create(context.fileHandler.state, path);
+    }
 }
 
-enum PathKind
+export fn FileRead(path string, allocator Allocator = context.globalAllocator) Result!<string, FileError>
 {
-    Missing,
-    File,
-    Directory,
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.read(context.fileHandler.state, path, allocator);
+    }
+}
+
+export fn FileWrite(path string, contents string) Maybe!<FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.write(context.fileHandler.state, path, contents);
+    }
+}
+
+export fn FileAppend(path string, contents string) Maybe!<FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.append(context.fileHandler.state, path, contents);
+    }
+}
+
+export fn FileDelete(path string) Maybe!<FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.delete(context.fileHandler.state, path);
+    }
+}
+
+export fn GetFilesInDirectory(path string, includeDirectories bool, allocator Allocator = context.globalAllocator) Result!<string[+], FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.getFilesInDirectory(context.fileHandler.state, path, includeDirectories, allocator);
+    }
+}
+
+export fn FileExists(path string) bool
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.fileExists(context.fileHandler.state, path);
+    }
+}
+
+export fn DirectoryExists(path string) bool
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.directoryExists(context.fileHandler.state, path);
+    }
+}
+
+export fn GetStandardFileHandler() FileHandler
+{
+    // This is going to go out of scope, but the functions don't use the state so it's fine
+    stateVal i8 mut = 0 as i8;
+    state i8 mut* = &stateVal;
+
+    return FileHandler!<i8>(
+        state,
+        StandardFileCreate,
+        StandardFileRead,
+        StandardFileWrite,
+        StandardFileAppend,
+        StandardFileDelete,
+        StandardGetFilesInDirectory,
+        StandardFileExists,
+        StandardDirectoryExists);
 }
 
 // Creates an empty file. Fails with AlreadyExists if the file is already there.
-export fn FileCreate(path string) Maybe!<FileError>
+export fn StandardFileCreate(state i8 mut*, path string) Maybe!<FileError>
 {
     unsafe(CallUnsafe)
     {
@@ -50,7 +115,7 @@ export fn FileCreate(path string) Maybe!<FileError>
 }
 
 // Reads the whole file as bytes. Embedded null bytes are kept, but CStr(...) of the result will stop at the first one.
-export fn FileRead(path string, allocator Allocator = context.globalAllocator) Result!<string, FileError>
+export fn StandardFileRead(state i8 mut*, path string, allocator Allocator) Result!<string, FileError>
 {
     unsafe(CallUnsafe, PointerCast, StructInternals)
     {
@@ -100,19 +165,19 @@ export fn FileRead(path string, allocator Allocator = context.globalAllocator) R
 }
 
 // Replaces the file's contents, creating it if it doesn't exist
-export fn FileWrite(path string, contents string) Maybe!<FileError>
+export fn StandardFileWrite(state i8 mut*, path string, contents string) Maybe!<FileError>
 {
     return WriteWithMode(path, contents, "wb");
 }
 
 // Adds to the end of the file, creating it if it doesn't exist
-export fn FileAppend(path string, contents string) Maybe!<FileError>
+export fn StandardFileAppend(state i8 mut*, path string, contents string) Maybe!<FileError>
 {
     return WriteWithMode(path, contents, "ab");
 }
 
 // Only deletes files, not directories
-export fn FileDelete(path string) Maybe!<FileError>
+export fn StandardFileDelete(state i8 mut*, path string) Maybe!<FileError>
 {
     unsafe(CallUnsafe)
     {
@@ -125,22 +190,9 @@ export fn FileDelete(path string) Maybe!<FileError>
     return Maybe!<FileError>::None;
 }
 
-// True only for files, not directories
-export fn FileExists(path string) bool
-{
-    kind i32 = GetPathKind(path) as i32;
-    return kind == PathKind::File as i32;
-}
-
-export fn DirectoryExists(path string) bool
-{
-    kind i32 = GetPathKind(path) as i32;
-    return kind == PathKind::Directory as i32;
-}
-
 // Returns the names (not full paths) of the files directly inside the directory, without "." and "..".
 // The returned list and its strings are allocated with the allocator.
-export fn GetFilesInDirectory(path string, includeDirectories bool = false, allocator Allocator = context.globalAllocator) Result!<string[+], FileError>
+export fn StandardGetFilesInDirectory(state i8 mut*, path string, includeDirectories bool, allocator Allocator) Result!<string[+], FileError>
 {
     if(path.length == 0)
     {
@@ -196,7 +248,18 @@ export fn GetFilesInDirectory(path string, includeDirectories bool = false, allo
     }
 }
 
+// True only for files, not directories
+export fn StandardFileExists(state i8 mut*, path string) bool
+{
+    kind i32 = GetPathKind(path) as i32;
+    return kind == PathKind::File as i32;
+}
 
+export fn StandardDirectoryExists(state i8 mut*, path string) bool
+{
+    kind i32 = GetPathKind(path) as i32;
+    return kind == PathKind::Directory as i32;
+}
 
 // Must be called straight after the failing CRT call, before anything else can overwrite errno
 fn ErrnoToFileError() FileError

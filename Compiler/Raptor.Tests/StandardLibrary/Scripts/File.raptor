@@ -45,7 +45,7 @@ fn ReadOrEmpty(path string) string
 
 fn ListContains(path string, name string, includeDirectories bool) bool
 {
-    result Result!<string[+], FileError> = GetFilesInDirectory(path, includeDirectories: includeDirectories);
+    result Result!<string[+], FileError> = GetFilesInDirectory(path, includeDirectories);
     switch(result)
     {
         case .Ok(files):

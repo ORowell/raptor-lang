@@ -10,6 +10,7 @@ export struct Context
     get tempAllocator Allocator;
     get consoleHandler ConsoleHandler;
     get logHandler LogHandler;
+    get fileHandler FileHandler;
 }
 
 export struct ApplicationVersion

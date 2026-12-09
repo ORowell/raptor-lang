@@ -249,6 +249,7 @@ public static class Internals
         CreateTempAllocator(builder, contextAlloca, moduleRegistry);
         CreateConsoleHandler(builder, contextAlloca, moduleRegistry);
         CreateLogHandler(builder, contextAlloca, moduleRegistry);
+        CreateFileHandler(builder, contextAlloca, moduleRegistry);
 
         return contextAlloca;
     }
@@ -375,5 +376,34 @@ public static class Internals
 
         ValueRef contextLogHandlerPtr = contextPtr.StructGep(builder, 6, logHandler.Type);
         contextLogHandlerPtr.Store(builder, logHandler);
+    }
+
+    private static void CreateFileHandler(IrBuilder builder, ValueRef contextPtr, ModuleRegistry moduleRegistry)
+    {
+        Module standardLibraryModule = moduleRegistry.Get("Raptor.IO", false);
+
+        string functionName;
+        Module module;
+        if (standardLibraryModule.Declared)
+        {
+            functionName = "GetStandardFileHandler";
+            module = standardLibraryModule;
+        }
+        else
+        {
+            functionName = "GetDefaultFileHandler";
+            module = moduleRegistry.BaseModule;
+        }
+
+        FunctionLookupResult getDefaultFileHandler = module.GetInternalFunction(
+            functionName,
+            [contextPtr.Type],
+            [],
+            moduleRegistry);
+
+        ValueRef fileHandler = getDefaultFileHandler.ExtractFunction().Call(builder, [contextPtr]);
+
+        ValueRef contextFileHandlerPtr = contextPtr.StructGep(builder, 7, fileHandler.Type);
+        contextFileHandlerPtr.Store(builder, fileHandler);
     }
 }
