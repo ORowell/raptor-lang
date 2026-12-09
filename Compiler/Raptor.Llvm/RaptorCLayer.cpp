@@ -130,6 +130,7 @@ namespace
 
 namespace
 {
+#if defined(_WIN32)
 	// RuntimeDyld resolves IMAGE_REL_AMD64_ADDR32NB relative to the lowest section address and requires every target
 	// to be at or above it and within 4GB. The default mapper lets the OS place each block independently, which
 	// intermittently violates that. This hands out blocks in ascending order from a single reserved region.
@@ -224,6 +225,7 @@ namespace
 		size_t used = 0;
 		DWORD pageSize = 0;
 	};
+#endif
 
 	// Declared first in the derived class so the mapper outlives the SectionMemoryManager destructor, which releases through it.
 	struct MapperHolder
