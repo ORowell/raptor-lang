@@ -28,6 +28,17 @@
               ninja
               pkg-config
               dotnet-sdk_11
+
+              # LLVM 18 headers, libraries, llvm-config, and CMake config files
+              llvmPackages_18.llvm
+              llvmPackages_18.llvm.dev
+              llvmPackages_18.libllvm
+
+              # Common LLVM compression/terminfo dependencies needed when linking LLVM
+              zlib
+              zstd
+              ncurses
+              libxml2
             ];
 
             # Ensures the dotnet CLI finds the SDK inside the Nix store
