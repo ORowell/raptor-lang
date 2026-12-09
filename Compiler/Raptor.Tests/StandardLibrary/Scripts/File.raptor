@@ -1,0 +1,103 @@
+module Main;
+
+using Raptor.IO;
+
+extern printf(str i8*, ...);
+
+fn ToInt(value bool) i32
+{
+    if(value)
+    {
+        return 1;
+    }
+
+    return 0;
+}
+
+fn PrintInt(label string, value i32)
+{
+    printf(CStr("%s: %d\n"), CStr(label), value);
+}
+
+fn PrintStr(label string, value string)
+{
+    printf(CStr("%s: %s\n"), CStr(label), CStr(value));
+}
+
+fn HasError(result Maybe!<FileError>) bool
+{
+    switch(result)
+    {
+        case .Some(err): return true;
+        case .None: return false;
+    }
+}
+
+fn ReadOrEmpty(path string) string
+{
+    result Result!<string, FileError> = FileRead(path);
+    switch(result)
+    {
+        case .Ok(val): return val;
+        case .Error(err): return "<error>";
+    }
+}
+
+fn ListContains(path string, name string, includeDirectories bool) bool
+{
+    result Result!<string[+], FileError> = GetFilesInDirectory(path, includeDirectories);
+    switch(result)
+    {
+        case .Ok(files):
+            for(i in 0..files.count)
+            {
+                if(files[i] == name)
+                {
+                    return true;
+                }
+            }
+            return false;
+        case .Error(err): return false;
+    }
+}
+
+fn Main()
+{
+    path string = "raptor_file_test.txt";
+
+    // Clean up in case a previous run failed part way through
+    FileDelete(path);
+
+    PrintInt("exists before", ToInt(FileExists(path)));
+    PrintInt("create", ToInt(HasError(FileCreate(path))));
+    PrintInt("exists after create", ToInt(FileExists(path)));
+    PrintInt("create again fails", ToInt(HasError(FileCreate(path))));
+    PrintInt("empty read length", ReadOrEmpty(path).length);
+
+    PrintInt("write", ToInt(HasError(FileWrite(path, "Hello"))));
+    PrintInt("append", ToInt(HasError(FileAppend(path, ", world"))));
+    PrintStr("read", ReadOrEmpty(path));
+
+    PrintInt("overwrite", ToInt(HasError(FileWrite(path, "new"))));
+    PrintStr("read", ReadOrEmpty(path));
+
+    PrintInt("file is not directory", ToInt(DirectoryExists(path)));
+    PrintInt("dir exists", ToInt(DirectoryExists(".")));
+    PrintInt("dir is not file", ToInt(FileExists(".")));
+    PrintInt("missing dir", ToInt(DirectoryExists("raptor_missing_dir")));
+
+    PrintInt("listed", ToInt(ListContains(".", path, false)));
+    PrintInt("listed dot", ToInt(ListContains(".", ".", true)));
+    PrintInt("listed missing dir", ToInt(ListContains("raptor_missing_dir", path, false)));
+
+    PrintInt("delete", ToInt(HasError(FileDelete(path))));
+    PrintInt("exists after delete", ToInt(FileExists(path)));
+    PrintInt("delete again fails", ToInt(HasError(FileDelete(path))));
+
+    missing Result!<string, FileError> = FileRead(path);
+    switch(missing)
+    {
+        case .Ok(val): PrintInt("read missing", 0 - 1);
+        case .Error(err): PrintInt("read missing", err as i32);
+    }
+}

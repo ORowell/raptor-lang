@@ -1,0 +1,18 @@
+module Main;
+
+fn Main()
+{
+	using Context { panicHandler: GetPanicHandler(), ..*context }
+	{
+		unsafe(StructInternals)
+		{
+			context.fileHandler.fileExists(context.fileHandler.state, "a.txt");
+		}
+	}
+}
+
+fn GetPanicHandler() PanicHandler
+{
+	state i8 mut = 0 as i8;
+	return PanicHandler!<i8>(&state, __handlePanicDefault, PanicStrategy::Exit);
+}

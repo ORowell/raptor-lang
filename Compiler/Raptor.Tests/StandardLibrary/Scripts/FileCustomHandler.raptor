@@ -1,0 +1,115 @@
+module Main;
+
+using Raptor.IO;
+
+extern printf(str i8*, ...);
+
+struct State
+{
+	callCount i32;
+}
+
+fn Main()
+{
+	state State mut = State { callCount: 0 };
+
+	using Context
+	{
+		fileHandler: FileHandler!<State>(
+			&state,
+			Create,
+			Read,
+			Write,
+			Append,
+			Delete,
+			ListFiles,
+			Exists,
+			DirExists),
+		..*context
+	}
+	{
+		FileCreate("a.txt");
+		FileWrite("a.txt", "x");
+		FileAppend("a.txt", "y");
+		FileDelete("a.txt");
+
+		read Result!<string, FileError> = FileRead("a.txt");
+		switch(read)
+		{
+			case .Ok(val): printf(CStr("read: %s\n"), CStr(val));
+			case .Error(err): printf(CStr("read failed\n"));
+		}
+
+		files Result!<string[+], FileError> = GetFilesInDirectory(".", false);
+		switch(files)
+		{
+			case .Ok(list): printf(CStr("files: %d\n"), list.count);
+			case .Error(err): printf(CStr("files failed\n"));
+		}
+
+		printf(CStr("file exists: %d\n"), ToInt(FileExists("a.txt")));
+		printf(CStr("directory exists: %d\n"), ToInt(DirectoryExists("a.txt")));
+	}
+
+	printf(CStr("%d calls\n"), state.callCount);
+}
+
+fn ToInt(value bool) i32
+{
+	if(value)
+	{
+		return 1;
+	}
+
+	return 0;
+}
+
+fn Create(state State mut*, path string) Maybe!<FileError>
+{
+	state.callCount += 1;
+	return Maybe!<FileError>::None;
+}
+
+fn Read(state State mut*, path string, allocator Allocator) Result!<string, FileError>
+{
+	state.callCount += 1;
+	return Result!<string, FileError>::Ok { val: Clone("custom contents", allocator: allocator) };
+}
+
+fn Write(state State mut*, path string, contents string) Maybe!<FileError>
+{
+	state.callCount += 1;
+	return Maybe!<FileError>::None;
+}
+
+fn Append(state State mut*, path string, contents string) Maybe!<FileError>
+{
+	state.callCount += 1;
+	return Maybe!<FileError>::None;
+}
+
+fn Delete(state State mut*, path string) Maybe!<FileError>
+{
+	state.callCount += 1;
+	return Maybe!<FileError>::None;
+}
+
+fn ListFiles(state State mut*, path string, includeDirectories bool, allocator Allocator) Result!<string[+], FileError>
+{
+	state.callCount += 1;
+	result string[+] mut = List!<string>(allocator: allocator);
+	Add!<string>(&result, Clone("only.txt", allocator: allocator));
+	return Result!<string[+], FileError>::Ok { val: result };
+}
+
+fn Exists(state State mut*, path string) bool
+{
+	state.callCount += 1;
+	return true;
+}
+
+fn DirExists(state State mut*, path string) bool
+{
+	state.callCount += 1;
+	return false;
+}

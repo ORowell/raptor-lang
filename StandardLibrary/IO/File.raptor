@@ -1,0 +1,330 @@
+module Raptor.IO;
+
+// FILE* and the CRT find handle are only ever passed back to the CRT, so they're held as pointer-sized integers (this is 64-bit only).
+extern fopen(path i8*, mode i8*) i64;
+extern fclose(file i64) i32;
+extern fread(buffer i8 mut*, size i64, count i64, file i64) i64;
+extern fwrite(buffer i8*, size i64, count i64, file i64) i64;
+extern _fseeki64(file i64, offset i64, origin i32) i32;
+extern _ftelli64(file i64) i64;
+extern remove(path i8*) i32;
+extern _stat64i32(path i8*, buffer i8 mut*) i32;
+extern _findfirst64i32(pattern i8*, data i8 mut*) i64;
+extern _findnext64i32(handle i64, data i8 mut*) i32;
+extern _findclose(handle i64) i32;
+extern _errno() i32*;
+
+export fn FileCreate(path string) Maybe!<FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.create(context.fileHandler.state, path);
+    }
+}
+
+export fn FileRead(path string, allocator Allocator = context.globalAllocator) Result!<string, FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.read(context.fileHandler.state, path, allocator);
+    }
+}
+
+export fn FileWrite(path string, contents string) Maybe!<FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.write(context.fileHandler.state, path, contents);
+    }
+}
+
+export fn FileAppend(path string, contents string) Maybe!<FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.append(context.fileHandler.state, path, contents);
+    }
+}
+
+export fn FileDelete(path string) Maybe!<FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.delete(context.fileHandler.state, path);
+    }
+}
+
+export fn GetFilesInDirectory(path string, includeDirectories bool, allocator Allocator = context.globalAllocator) Result!<string[+], FileError>
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.getFilesInDirectory(context.fileHandler.state, path, includeDirectories, allocator);
+    }
+}
+
+export fn FileExists(path string) bool
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.fileExists(context.fileHandler.state, path);
+    }
+}
+
+export fn DirectoryExists(path string) bool
+{
+    unsafe(StructInternals)
+    {
+        return context.fileHandler.directoryExists(context.fileHandler.state, path);
+    }
+}
+
+export fn GetStandardFileHandler() FileHandler
+{
+    // This is going to go out of scope, but the functions don't use the state so it's fine
+    stateVal i8 mut = 0 as i8;
+    state i8 mut* = &stateVal;
+
+    return FileHandler!<i8>(
+        state,
+        StandardFileCreate,
+        StandardFileRead,
+        StandardFileWrite,
+        StandardFileAppend,
+        StandardFileDelete,
+        StandardGetFilesInDirectory,
+        StandardFileExists,
+        StandardDirectoryExists);
+}
+
+// Creates an empty file. Fails with AlreadyExists if the file is already there.
+export fn StandardFileCreate(state i8 mut*, path string) Maybe!<FileError>
+{
+    unsafe(CallUnsafe)
+    {
+        // "x" makes fopen fail if the file already exists
+        file i64 = fopen(CStr(path), CStr("wbx"));
+        if(file == 0 as i64)
+        {
+            return Maybe!<FileError>::Some { val: ErrnoToFileError() };
+        }
+
+        fclose(file);
+    }
+
+    return Maybe!<FileError>::None;
+}
+
+// Reads the whole file as bytes. Embedded null bytes are kept, but CStr(...) of the result will stop at the first one.
+export fn StandardFileRead(state i8 mut*, path string, allocator Allocator) Result!<string, FileError>
+{
+    unsafe(CallUnsafe, PointerCast, StructInternals)
+    {
+        file i64 = fopen(CStr(path), CStr("rb"));
+        if(file == 0 as i64)
+        {
+            return Result!<string, FileError>::Error { err: ErrnoToFileError() };
+        }
+
+        // 0 is SEEK_SET, 2 is SEEK_END
+        _fseeki64(file, 0 as i64, 2);
+        size i64 = _ftelli64(file);
+        _fseeki64(file, 0 as i64, 0);
+
+        if(size < 0 as i64)
+        {
+            err FileError = ErrnoToFileError();
+            fclose(file);
+            return Result!<string, FileError>::Error { err: err };
+        }
+
+        // Strings are i32 length, and one more byte is needed for the null terminator
+        if(size >= 2147483647 as i64)
+        {
+            fclose(file);
+            return Result!<string, FileError>::Error { err: FileError::TooLarge };
+        }
+
+        length i32 = size as i32;
+        buffer i8 mut[] = AllocArr!<i8>(length + 1, allocator: allocator);
+        bufferPtr i8 mut* = *(&buffer as i8 mut**);
+
+        bytesRead i64 = fread(bufferPtr, 1 as i64, size, file);
+        fclose(file);
+
+        if(bytesRead != size)
+        {
+            FreeArr!<i8>(buffer, allocator: allocator);
+            return Result!<string, FileError>::Error { err: FileError::Unknown };
+        }
+
+        buffer[length] = 0 as i8;
+
+        contents string = string { allocator: allocator, data: bufferPtr as i8*, length: length, shouldDestroy: true };
+        return Result!<string, FileError>::Ok { val: contents };
+    }
+}
+
+// Replaces the file's contents, creating it if it doesn't exist
+export fn StandardFileWrite(state i8 mut*, path string, contents string) Maybe!<FileError>
+{
+    return WriteWithMode(path, contents, "wb");
+}
+
+// Adds to the end of the file, creating it if it doesn't exist
+export fn StandardFileAppend(state i8 mut*, path string, contents string) Maybe!<FileError>
+{
+    return WriteWithMode(path, contents, "ab");
+}
+
+// Only deletes files, not directories
+export fn StandardFileDelete(state i8 mut*, path string) Maybe!<FileError>
+{
+    unsafe(CallUnsafe)
+    {
+        if(remove(CStr(path)) != 0)
+        {
+            return Maybe!<FileError>::Some { val: ErrnoToFileError() };
+        }
+    }
+
+    return Maybe!<FileError>::None;
+}
+
+// Returns the names (not full paths) of the files directly inside the directory, without "." and "..".
+// The returned list and its strings are allocated with the allocator.
+export fn StandardGetFilesInDirectory(state i8 mut*, path string, includeDirectories bool, allocator Allocator) Result!<string[+], FileError>
+{
+    if(path.length == 0)
+    {
+        return Result!<string[+], FileError>::Error { err: FileError::NotFound };
+    }
+
+    last i8 = path[path.length - 1];
+    pattern string mut;
+    if(last == 92 as i8 or last == 47 as i8)
+    {
+        pattern = path + "*";
+    }
+    else
+    {
+        // The lexer has no backslash escape, and the CRT accepts forward slashes
+        pattern = path + "/*";
+    }
+
+    unsafe(CallUnsafe)
+    {
+        // struct _finddata64i32_t is 296 bytes, with the attributes first and the file name at offset 36
+        data i8[320] mut = [320; 0 as i8];
+        handle i64 = _findfirst64i32(CStr(pattern), &data[0]);
+        Destroy(pattern);
+
+        if(handle < 0 as i64)
+        {
+            return Result!<string[+], FileError>::Error { err: ErrnoToFileError() };
+        }
+
+        result string[+] mut = List!<string>(allocator: allocator);
+        done bool mut = false;
+        while(!done)
+        {
+            name string = WrapCStr(&data[36]);
+
+            // _A_SUBDIR is 0x10
+            isDirectory bool = bitAnd(data[0], 16 as i8) != 0 as i8;
+
+            if(name != "." and name != ".." and (includeDirectories or !isDirectory))
+            {
+                Add!<string>(&result, Clone(name, allocator: allocator));
+            }
+
+            if(_findnext64i32(handle, &data[0]) != 0)
+            {
+                done = true;
+            }
+        }
+
+        _findclose(handle);
+        return Result!<string[+], FileError>::Ok { val: result };
+    }
+}
+
+// True only for files, not directories
+export fn StandardFileExists(state i8 mut*, path string) bool
+{
+    kind i32 = GetPathKind(path) as i32;
+    return kind == PathKind::File as i32;
+}
+
+export fn StandardDirectoryExists(state i8 mut*, path string) bool
+{
+    kind i32 = GetPathKind(path) as i32;
+    return kind == PathKind::Directory as i32;
+}
+
+// Must be called straight after the failing CRT call, before anything else can overwrite errno
+fn ErrnoToFileError() FileError
+{
+    code i32 mut = 0;
+    unsafe(CallUnsafe)
+    {
+        errnoPtr i32* = _errno();
+        code = *errnoPtr;
+    }
+
+    result FileError mut = FileError::Unknown;
+    switch(code)
+    {
+        case 2: result = FileError::NotFound;           // ENOENT
+        case 13: result = FileError::AccessDenied;      // EACCES
+        case 17: result = FileError::AlreadyExists;     // EEXIST
+        case 21: result = FileError::IsDirectory;       // EISDIR
+        default: {}
+    }
+
+    return result;
+}
+
+fn GetPathKind(path string) PathKind
+{
+    unsafe(CallUnsafe)
+    {
+        // struct _stat64i32 is 48 bytes
+        buffer i8[64] mut = [64; 0 as i8];
+        if(_stat64i32(CStr(path), &buffer[0]) != 0)
+        {
+            return PathKind::Missing;
+        }
+
+        // st_mode is a 16-bit value at offset 6. _S_IFDIR (0x4000) is bit 6 of the high byte.
+        if(bitAnd(buffer[7], 64 as i8) != 0 as i8)
+        {
+            return PathKind::Directory;
+        }
+
+        return PathKind::File;
+    }
+}
+
+fn WriteWithMode(path string, contents string, mode string) Maybe!<FileError>
+{
+    unsafe(CallUnsafe)
+    {
+        file i64 = fopen(CStr(path), CStr(mode));
+        if(file == 0 as i64)
+        {
+            return Maybe!<FileError>::Some { val: ErrnoToFileError() };
+        }
+
+        expected i64 = contents.length as i64;
+        written i64 = fwrite(CStr(contents), 1 as i64, expected, file);
+
+        // fclose flushes, so it can fail even when fwrite didn't
+        closeResult i32 = fclose(file);
+        if(written != expected or closeResult != 0)
+        {
+            return Maybe!<FileError>::Some { val: ErrnoToFileError() };
+        }
+    }
+
+    return Maybe!<FileError>::None;
+}
