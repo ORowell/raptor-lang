@@ -61,10 +61,17 @@ public static class EntryPoint
             return;
         }
 
+        // Analysis entry points return the promoted build log list rather than the called function's (void) result
+        TypeRef entryPointReturnType = returnsExitCode
+            ? moduleRegistry.Primitives.I32
+            : buildLogsAsListPosition.HasValue
+                ? moduleRegistry.Primitives.I8.PointerType()
+                : expectedReturnType;
+
         ValueRef entryPoint = ValueRef.AddFunction(
             llvmInfo,
             entryPointName,
-            returnsExitCode ? moduleRegistry.Primitives.I32 : moduleRegistry.Primitives.Void,
+            entryPointReturnType,
             inputArgs,
             new ModuleName(string.Empty),
             ExternSource.None,

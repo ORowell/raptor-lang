@@ -753,7 +753,7 @@ public static class Compiler
                 emptyPtr,
                 llvmOptLevel,
                 LlvmRelocMode.PIC_,
-                LlvmCodeModel.Medium);
+                TargetPlatform.Current.IsWindows ? LlvmCodeModel.Medium : LlvmCodeModel.Small);
         }
 
         LlvmContextRef llvmContext = Llvm.ContextCreate();
@@ -946,6 +946,7 @@ public static class Compiler
         if (compileOptions.OutputType == OutputType.Exe)
         {
             // The C compiler driver is used to link, as it knows where the C runtime start files and libc live
+            // Code is compiled with the static relocation model, which can't go into a position independent executable
             var args = new List<string> { objectPath };
 
             // Libraries can depend on each other in any order, so let the linker search them repeatedly

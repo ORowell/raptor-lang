@@ -61,6 +61,10 @@ if(RAPTOR_STATIC_LLVM OR NOT LLVM_LINK_LLVM_DYLIB)
         core
         executionengine
         mcjit
+        orcjit
+        jitlink
+        bitreader
+        bitwriter
         object
         passes
         support

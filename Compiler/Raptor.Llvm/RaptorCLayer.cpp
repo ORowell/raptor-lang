@@ -18,6 +18,12 @@
 #include "llvm/Passes/PassBuilder.h"
 
 #include "llvm/ExecutionEngine/Orc/ExecutionUtils.h"
+#include "llvm/ExecutionEngine/Orc/LLJIT.h"
+#include "llvm/ExecutionEngine/Orc/ObjectLinkingLayer.h"
+#include "llvm/ExecutionEngine/Orc/ThreadSafeModule.h"
+#include "llvm/Bitcode/BitcodeReader.h"
+#include "llvm/Bitcode/BitcodeWriter.h"
+#include "llvm/Support/raw_ostream.h"
 #include "llvm/ExecutionEngine/SectionMemoryManager.h"
 #include "llvm/Support/Memory.h"
 #include "llvm/Object/ObjectFile.h"
@@ -1246,71 +1252,115 @@ extern "C"
 			sdk);
 	}
 	
-	RAPTOR_C_LAYER_API ExecutionEngine* CreateJitForModule(Module* module, const char** libraries, int librariesCount)
+	struct RaptorJit
 	{
-		std::string err;
+		std::unique_ptr<orc::LLJIT> jit;
+	};
 
-		std::unique_ptr<Module> moduleUp(module);
-
-		EngineBuilder builder(std::move(moduleUp));
-		builder.setEngineKind(EngineKind::JIT);
-		builder.setOptLevel(CodeGenOptLevel::None);
-		builder.setMCJITMemoryManager(std::make_unique<ContiguousSectionMemoryManager>());
-		builder.setErrorStr(&err);
-
-#if !defined(_WIN32)
-		// Address space only: pages are committed as sections are allocated. The mapper must outlive the engine.
-		constexpr size_t jitReservationSize = 256 * 1024 * 1024;
-		auto* memoryMapper = new ContiguousMemoryMapper(jitReservationSize);
-		builder.setMCJITMemoryManager(std::make_unique<SectionMemoryManager>(memoryMapper));
-#endif
-
-		ExecutionEngine* engine = builder.create();
-
-		if (!engine)
+	static void* LookupJitSymbol(RaptorJit* engine, const char* symbol)
+	{
+		auto address = engine->jit->lookup(symbol);
+		if (!address)
 		{
-			std::cout << "Failed to create JIT: " << err << std::endl;
+			logAllUnhandledErrors(address.takeError(), errs(), "Couldn't find function: ");
 			return nullptr;
 		}
 
-		for (int i = 0; i < librariesCount; i++)
-		{
-			ErrorOr<std::unique_ptr<MemoryBuffer>> buffer = MemoryBuffer::getFile(libraries[i]);
-
-			if (!buffer)
-			{
-				std::cout << "Archive buffer creation failed: " << buffer.getError() << std::endl;
-				return nullptr;
-			}
-
-			Expected<std::unique_ptr<Archive>> objectOrError =
-				Archive::create(buffer.get()->getMemBufferRef());
-
-			if (!objectOrError)
-			{
-				logAllUnhandledErrors(objectOrError.takeError(), errs(), "Error creating archive: ");
-				return nullptr;
-			}
-
-			std::unique_ptr<Archive> objectFile(std::move(objectOrError.get()));
-
-			auto owningObject = OwningBinary<Archive>(std::move(objectFile), std::move(buffer.get()));
-
-			engine->addArchive(std::move(owningObject));
-		}
-
-		return engine;
+		return address->toPtr<void*>();
 	}
 
-	RAPTOR_C_LAYER_API void* CallJitGetProject(ExecutionEngine* engine, void* compileFlags)
+	RAPTOR_C_LAYER_API RaptorJit* CreateJitForModule(Module* module, const char** libraries, int librariesCount)
 	{
-		const char* symbol = "!@meta.GetProject";
-		uint64_t address = engine->getFunctionAddress(symbol);
+		using namespace llvm::orc;
 
-		auto func = reinterpret_cast<void* (*)(void*)>(address);
+		// The module's context belongs to the caller, so the module is copied into a context the JIT owns
+		SmallVector<char, 0> bitcode;
+		raw_svector_ostream bitcodeStream(bitcode);
+		WriteBitcodeToFile(*module, bitcodeStream);
+
+		auto context = std::make_unique<LLVMContext>();
+		Expected<std::unique_ptr<Module>> parsed = parseBitcodeFile(
+			MemoryBufferRef(StringRef(bitcode.data(), bitcode.size()), "meta"), *context);
+
+		if (!parsed)
+		{
+			logAllUnhandledErrors(parsed.takeError(), errs(), "Failed to copy module for JIT: ");
+			return nullptr;
+		}
+
+		auto targetMachineBuilder = JITTargetMachineBuilder::detectHost();
+		if (!targetMachineBuilder)
+		{
+			logAllUnhandledErrors(targetMachineBuilder.takeError(), errs(), "Failed to detect host: ");
+			return nullptr;
+		}
+
+		targetMachineBuilder->setRelocationModel(Reloc::PIC_);
+		targetMachineBuilder->setCodeModel(CodeModel::Small);
+		targetMachineBuilder->setCodeGenOptLevel(CodeGenOptLevel::None);
+
+		// LLJIT defaults to RuntimeDyld for ELF x86-64, so JITLink is asked for explicitly
+		auto jit = LLJITBuilder()
+			.setJITTargetMachineBuilder(std::move(*targetMachineBuilder))
+			.setObjectLinkingLayerCreator([](ExecutionSession& session, const Triple&)
+				-> Expected<std::unique_ptr<ObjectLayer>>
+				{
+					return std::make_unique<ObjectLinkingLayer>(session);
+				})
+			.create();
+
+		if (!jit)
+		{
+			logAllUnhandledErrors(jit.takeError(), errs(), "Failed to create JIT: ");
+			return nullptr;
+		}
+
+		JITDylib& mainDylib = (*jit)->getMainJITDylib();
+
+		for (int i = 0; i < librariesCount; i++)
+		{
+			auto library = StaticLibraryDefinitionGenerator::Load((*jit)->getObjLinkingLayer(), libraries[i]);
+			if (!library)
+			{
+				logAllUnhandledErrors(library.takeError(), errs(), "Error loading archive: ");
+				return nullptr;
+			}
+
+			mainDylib.addGenerator(std::move(*library));
+		}
+
+		// Libc and anything else already loaded into this process
+		auto process = DynamicLibrarySearchGenerator::GetForCurrentProcess((*jit)->getDataLayout().getGlobalPrefix());
+		if (!process)
+		{
+			logAllUnhandledErrors(process.takeError(), errs(), "Failed to search process symbols: ");
+			return nullptr;
+		}
+
+		mainDylib.addGenerator(std::move(*process));
+
+		if (Error error = (*jit)->addIRModule(ThreadSafeModule(std::move(*parsed), std::move(context))))
+		{
+			logAllUnhandledErrors(std::move(error), errs(), "Failed to add module to JIT: ");
+			return nullptr;
+		}
+
+		if (Error error = (*jit)->initialize(mainDylib))
+		{
+			logAllUnhandledErrors(std::move(error), errs(), "Failed to initialise JIT: ");
+			return nullptr;
+		}
+
+		auto* result = new RaptorJit();
+		result->jit = std::move(*jit);
+		return result;
+	}
+
+	RAPTOR_C_LAYER_API void* CallJitGetProject(RaptorJit* engine, void* compileFlags)
+	{
+		auto func = reinterpret_cast<void* (*)(void*)>(LookupJitSymbol(engine, "!@meta.GetProject"));
 		if (!func)
 		{
-			std::cout << "Couldn't find function: " << symbol << std::endl;
 			return nullptr;
 		}
 
@@ -1320,40 +1370,32 @@ extern "C"
 		return project;
 	}
 
-	void CallJitWithBuildLogs(ExecutionEngine* engine, void* buildLogs, void* compileFlags, const char* function)
+	static void CallJitWithBuildLogs(RaptorJit* engine, void* buildLogs, void* compileFlags, const char* function)
 	{
-		const char* symbol = function;
-		uint64_t address = engine->getFunctionAddress(symbol);
-
-		auto func = reinterpret_cast<void (*)(void*, void*)>(address);
+		auto func = reinterpret_cast<void (*)(void*, void*)>(LookupJitSymbol(engine, function));
 		if (!func)
 		{
-			std::cout << "Couldn't find function: " << symbol << std::endl;
 			return;
 		}
 
 		func(buildLogs, compileFlags);
 	}
 
-	RAPTOR_C_LAYER_API void CallJitOnSuccess(ExecutionEngine* engine, void* buildLogs, void* compileFlags)
+	RAPTOR_C_LAYER_API void CallJitOnSuccess(RaptorJit* engine, void* buildLogs, void* compileFlags)
 	{
 		CallJitWithBuildLogs(engine, buildLogs, compileFlags, "!@meta.OnSuccess");
 	}
 
-	RAPTOR_C_LAYER_API void CallJitOnFailure(ExecutionEngine* engine, void* buildLogs, void* compileFlags)
+	RAPTOR_C_LAYER_API void CallJitOnFailure(RaptorJit* engine, void* buildLogs, void* compileFlags)
 	{
 		CallJitWithBuildLogs(engine, buildLogs, compileFlags, "!@meta.OnFailure");
 	}
 
-	RAPTOR_C_LAYER_API void* CallJitAnalysis(ExecutionEngine* engine, void* buildLogs, void* compileFlags, void* ast)
+	RAPTOR_C_LAYER_API void* CallJitAnalysis(RaptorJit* engine, void* buildLogs, void* compileFlags, void* ast)
 	{
-		const char* symbol = "!@meta.Analyse";
-		uint64_t address = engine->getFunctionAddress(symbol);
-
-		auto func = reinterpret_cast<void* (*)(void*, void*, void*)>(address);
+		auto func = reinterpret_cast<void* (*)(void*, void*, void*)>(LookupJitSymbol(engine, "!@meta.Analyse"));
 		if (!func)
 		{
-			std::cout << "Couldn't find function: " << symbol << std::endl;
 			return nullptr;
 		}
 

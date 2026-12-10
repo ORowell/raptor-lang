@@ -4,8 +4,5 @@ using Raptor.IO;
 
 fn Main()
 {
-    Log("This is a debug string", LogLevel::Debug);
-    Log("This is an info string", LogLevel::Info);
-    Log("This is a warn string", LogLevel::Warn);
-    Log("This is an error string", LogLevel::Error);
+    ConsoleWriteLine("Hello, world!");
 }
