@@ -20,6 +20,7 @@
 #include "llvm/ExecutionEngine/Orc/ExecutionUtils.h"
 #include "llvm/ExecutionEngine/Orc/LLJIT.h"
 #include "llvm/ExecutionEngine/Orc/ObjectLinkingLayer.h"
+#include "llvm/ExecutionEngine/Orc/RTDyldObjectLinkingLayer.h"
 #include "llvm/ExecutionEngine/Orc/ThreadSafeModule.h"
 #include "llvm/Bitcode/BitcodeReader.h"
 #include "llvm/Bitcode/BitcodeWriter.h"
@@ -1299,13 +1300,26 @@ extern "C"
 		targetMachineBuilder->setCodeModel(CodeModel::Small);
 		targetMachineBuilder->setCodeGenOptLevel(CodeGenOptLevel::None);
 
-		// LLJIT defaults to RuntimeDyld for ELF x86-64, so JITLink is asked for explicitly
 		auto jit = LLJITBuilder()
 			.setJITTargetMachineBuilder(std::move(*targetMachineBuilder))
 			.setObjectLinkingLayerCreator([](ExecutionSession& session, const Triple&)
 				-> Expected<std::unique_ptr<ObjectLayer>>
 				{
+#if defined(_WIN32)
+					// JITLink can't resolve the linker-provided __ImageBase that COFF relocations need, so Windows
+					// stays on RuntimeDyld (as the old MCJIT path did) with the contiguous memory manager.
+					auto layer = std::make_unique<RTDyldObjectLinkingLayer>(
+						session, []() -> std::unique_ptr<RuntimeDyld::MemoryManager>
+						{
+							return std::make_unique<ContiguousSectionMemoryManager>();
+						});
+					layer->setOverrideObjectFlagsWithResponsibilityFlags(true);
+					layer->setAutoClaimResponsibilityForObjectSymbols(true);
+					return std::move(layer);
+#else
+					// LLJIT defaults to RuntimeDyld for ELF x86-64, so JITLink is asked for explicitly
 					return std::make_unique<ObjectLinkingLayer>(session);
+#endif
 				})
 			.create();
 
