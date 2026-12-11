@@ -53,7 +53,45 @@ namespace Raptor.Compilation.CodeGen
 
         public VariableInfo? GetVarInfo(AnalysisContext context) => null;
 
-        public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext) => null;
+        public CompTimeValue? AsCompTimeValue(AnalysisContext analysisContext)
+        {
+            CompTimeValue? lhs = _lhs.AsCompTimeValue(analysisContext);
+            if(lhs == null)
+            {
+                return null;
+            }
+
+            CompTimeValue? rhs = _rhs.AsCompTimeValue(analysisContext);
+            if (rhs == null)
+            {
+                return null;
+            }
+
+            if(lhs.Type.IsPointer() || rhs.Type.IsPointer())
+            {
+                return null;
+            }
+
+            CompTimeValue? lhsField = lhs.GetField(EnumExpr.InbuiltEnumValueFieldName);
+            CompTimeValue? rhsField = rhs.GetField(EnumExpr.InbuiltEnumValueFieldName);
+            if (lhsField == null || rhsField == null)
+            {
+                return null;
+            }
+
+            if(_op == Tokens.EqualsCheck)
+            {
+                return new CompTimeValue(
+                    lhsField.AsValueType<int>() == rhsField.AsValueType<int>(),
+                    analysisContext.Primitives.Bool);
+            }
+            else
+            {
+                return new CompTimeValue(
+                    lhsField.AsValueType<int>() != rhsField.AsValueType<int>(),
+                    analysisContext.Primitives.Bool);
+            }
+        }
 
         public bool Returns(Primitives primitives) => false;
 

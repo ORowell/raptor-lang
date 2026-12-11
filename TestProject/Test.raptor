@@ -10,10 +10,8 @@ enum Test
 
 fn Main()
 {
-    if (Test::One == Test::One)
+    #if (Test::One == Test::One)
     {
         printf(CStr("One == One\n"));
-        printf(CStr("Done\n"));
     }
-    printf(CStr("Actually done\n"));
 }
