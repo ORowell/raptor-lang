@@ -832,6 +832,11 @@ extern "C"
 		return builder->CreateStructGEP(type, ptr, index, Twine(name));
 	}
 
+	RAPTOR_C_LAYER_API Value* LlvmCreateExtractValue(IRBuilder<>* builder, Value* aggregate, uint32_t index, const char* name)
+	{
+		return builder->CreateExtractValue(aggregate, index, Twine(name));
+	}
+
 	RAPTOR_C_LAYER_API Value* LlvmCreatePointerCast(IRBuilder<>* builder, Value* val, Type* destType, const char* name)
 	{
 		return builder->CreatePointerCast(val, destType, Twine(name));

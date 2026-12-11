@@ -1,8 +1,19 @@
 module Main;
 
-using Raptor.IO;
+extern printf(str i8*, ...);
+
+enum Test
+{
+    One,
+    Two,
+}
 
 fn Main()
 {
-    ConsoleWriteLine("Hello, world!");
+    if (Test::One == Test::One)
+    {
+        printf(CStr("One == One\n"));
+        printf(CStr("Done\n"));
+    }
+    printf(CStr("Actually done\n"));
 }

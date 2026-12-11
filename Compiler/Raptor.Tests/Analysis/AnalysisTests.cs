@@ -190,6 +190,20 @@ public class AnalysisTests
     }
 
     [Test]
+    public void EnumComparison()
+    {
+        TestAnalysis(
+            "EnumComparison",
+            Lines(
+                "EnumComparison",
+                "  exprType: bool",
+                "  line: 11",
+                "  op: 4",
+                "  Variable [a]",
+                "  Variable [b]"));
+    }
+
+    [Test]
     public void EnumInit()
     {
         TestAnalysis(

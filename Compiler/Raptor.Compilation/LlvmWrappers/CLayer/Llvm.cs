@@ -313,6 +313,13 @@ public class Llvm
         uint index,
         sbyte* name);
 
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmCreateExtractValue", ExactSpelling = true)]
+    public static unsafe extern LlvmValueRef CreateExtractValue(
+        LlvmBuilderRef builder,
+        LlvmValueRef aggregate,
+        uint index,
+        sbyte* name);
+
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LlvmCreatePointerCast", ExactSpelling = true)]
     public static unsafe extern LlvmValueRef CreatePointerCast(LlvmBuilderRef builder, LlvmValueRef val, LlvmTypeRef destType, sbyte* name);
 
