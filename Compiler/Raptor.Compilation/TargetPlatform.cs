@@ -2,10 +2,11 @@ using System.Runtime.InteropServices;
 
 namespace Raptor.Compilation;
 
+// Has to match Internals
 public enum OperatingSystemKind
 {
-    Windows,
-    Linux,
+    Windows = 0,
+    Linux = 1,
 }
 
 /// <summary>

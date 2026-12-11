@@ -1,3 +1,4 @@
+using Raptor.Compilation;
 using Raptor.Compilation.BuildLogging;
 
 namespace Raptor.Tests.Meta;
@@ -75,5 +76,12 @@ public class MetaTests
 
         Assert.AreEqual(0, buildLogs.Length);
         Assert.AreEqual(1, logger.StringLogs.Count(x => x == "Hello, world!"));
+    }
+
+    [Test]
+    public void Os()
+    {
+        string result = TargetPlatform.Current.OperatingSystem.ToString() + "\n";
+        TestRunner.TestResult([Path.Combine("Meta/Scripts", $"Os.raptor")], result + result);
     }
 }

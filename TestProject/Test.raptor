@@ -2,16 +2,13 @@ module Main;
 
 extern printf(str i8*, ...);
 
-enum Test
-{
-    One,
-    Two,
-}
-
 fn Main()
 {
-    #if (Test::One == Test::One)
+    switch(#os)
     {
-        printf(CStr("One == One\n"));
+        case .Windows:
+            printf(CStr("Windows\n"));
+        case .Linux:
+            printf(CStr("Linux\n"));
     }
 }
