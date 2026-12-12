@@ -11,7 +11,7 @@ Raptor is designed to strongly support [metaprogramming](#meta-program), but thi
 Windows and Linux (x86-64) are supported. There are still lots of bugs and issues to address, as well as improvements to be made.
 
 ## Quick Start
-Download the compiler and add the directory to your $PATH.
+Download the latest release for your platform, extract it, and add the directory to your $PATH. See [Requirements](#requirements) for anything you need to have installed first.
 
 * `raptor /new <projectName> <exe/lib>` - creates a new project in a new folder
 * `cd <projectName>` - move into the new directory
@@ -21,23 +21,19 @@ Download the compiler and add the directory to your $PATH.
 
 To setup syntax highlighting in VS Code, see [raptor-vscode](raptor-vscode).
 
-## Building on Linux
-On Windows, the compiler's native dependencies and the compiled internals and standard libraries are included in the repository. On Linux, these are built from source by `build-linux.sh`.
+## Requirements
+The release includes the compiler, its LLVM dependency, and the internals and standard libraries.
 
-Requirements:
-* The .NET 11 SDK
-* CMake, a C/C++ compiler and `ar`
-* The LLVM 18 development files (e.g. `apt install cmake clang llvm-18-dev` on Ubuntu/Debian)
+### Windows
+The linker (`lld-link`) and library tool (`llvm-lib`) are included, but the C standard library is not. Install the [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022) with the "Desktop development with C++" workload, which provides the C runtime libraries (`libcmt`, `libvcruntime` and `libucrt`).
 
-Then from the root of the repository:
-* `./build-linux.sh` - builds the LLVM wrapper (`libRaptor.Llvm.so`), the compiler, and the internals (`internals.a`) and standard (`Raptor.a`) libraries
-* `dotnet test Compiler/Raptor.Tests/Raptor.Tests.csproj` - runs the tests
+### Linux
+The compiler links using tools from your system, which are not included in the release:
+* A C compiler (`cc`, such as gcc or clang), used to link executables. Set `$CC` to use a different one.
+* `ar` (from binutils), used to create libraries. Set `$AR` to use a different one.
+* `libz` and `libncursesw`, which are already installed on most systems.
 
-The compiler is output to `Compiler/Raptor.Console/bin/Debug/net11.0/Raptor.Console`. By default, the LLVM wrapper links against the system's `libLLVM-18` shared library. To produce a self-contained wrapper instead, run `RAPTOR_CMAKE_ARGS=-DRAPTOR_STATIC_LLVM=ON ./build-linux.sh`.
-
-After changing the internals or standard library, run `Internals/compile.sh` or `StandardLibrary/compile.sh` (the equivalents of the `compile.bat` files) to rebuild them.
-
-On Linux, executables are linked using the system C compiler (`cc`, or `$CC` if set) and libraries are created with `ar` (or `$AR`). Executables have no extension, and libraries use `.a` rather than `.lib`.
+On Ubuntu/Debian, `sudo apt install build-essential` provides everything needed.
 
 ## Primitive Types
 | Type | Description                      |
