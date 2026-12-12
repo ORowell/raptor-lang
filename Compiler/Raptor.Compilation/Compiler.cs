@@ -13,7 +13,9 @@ using Raptor.Compilation.Parsing;
 using Raptor.Compilation.Utility;
 using Raptor.Compilation.Variables;
 using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Text;
 
 namespace Raptor.Compilation;
 
@@ -990,7 +992,7 @@ public static class Compiler
         // To match llvm-lib on Windows, the contents of any libraries are merged into the output library. ar can only
         // do this through an MRI script. MRI scripts can't quote paths, so copy the libraries somewhere with simple
         // names first.
-        var script = new System.Text.StringBuilder();
+        var script = new StringBuilder();
         script.AppendLine($"create {Path.Combine("bin", platform.StaticLibraryFileName(compileOptions.Name))}");
         script.AppendLine($"addmod {objectPath}");
         for (int i = 0; i < libraryPaths.Length; i++)
@@ -1034,7 +1036,7 @@ public static class Compiler
         {
             p.Start();
         }
-        catch (System.ComponentModel.Win32Exception e)
+        catch(Exception e)
         {
             logger.LogError($"Could not run the linker '{invocation.FileName}': {e.Message}");
             return;
