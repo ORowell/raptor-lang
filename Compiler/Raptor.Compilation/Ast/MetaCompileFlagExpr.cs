@@ -42,10 +42,7 @@ public class MetaCompileFlagExpr : IExpr
         }
 
         string flagName = nameCompTime.AsReferenceType<string>();
-        if (!_compileOptions.AllFlags.TryGetValue(flagName, out string? flagValue))
-        {
-            TargetPlatform.Current.BuiltInCompileFlags.TryGetValue(flagName, out flagValue);
-        }
+        _compileOptions.AllFlags.TryGetValue(flagName, out string? flagValue);
 
         TypeRef defaultType = @default.Type(context);
         if(defaultType == context.Primitives.Bool)

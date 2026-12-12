@@ -16,7 +16,7 @@ fn FormatSingle(format string, size i32, slot i64*, allocator Allocator) string
         buf i8 mut[] = AllocArr!<i8>(size, allocator: allocator);
         ptr i8 mut* = *(&buf as i8 mut**);
 
-        #if (#compileFlag("raptor.windows", false))
+        #if (#os == OperatingSystem::Windows)
         {
             __stdio_common_vsprintf(2 as i64, ptr, size as i64, CStr(format), 0 as i64, slot);
         }
@@ -35,7 +35,7 @@ fn FormatF64(format string, size i32, val f64, allocator Allocator) string
 {
     unsafe(PointerCast, CallUnsafe)
     {
-        #if (#compileFlag("raptor.windows", false))
+        #if (#os == OperatingSystem::Windows)
         {
             return FormatSingle(format, size, &val as i64*, allocator);
         }

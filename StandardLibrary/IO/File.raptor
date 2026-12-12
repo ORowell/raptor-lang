@@ -206,7 +206,7 @@ export fn StandardGetFilesInDirectory(state i8 mut*, path string, includeDirecto
         return Result!<string[+], FileError>::Error { err: FileError::NotFound };
     }
 
-    #if (#compileFlag("raptor.windows", false))
+    #if (#os == OperatingSystem::Windows)
     {
         last i8 = path[path.length - 1];
         pattern string mut;
@@ -330,7 +330,7 @@ fn ErrnoToFileError() FileError
     code i32 mut = 0;
     unsafe(CallUnsafe)
     {
-        #if (#compileFlag("raptor.windows", false))
+        #if (#os == OperatingSystem::Windows)
         {
             errnoPtr i32* = _errno();
             code = *errnoPtr;
@@ -360,7 +360,7 @@ fn GetFileSize(file i64) i64
     unsafe(CallUnsafe)
     {
         // 0 is SEEK_SET, 2 is SEEK_END
-        #if (#compileFlag("raptor.windows", false))
+        #if (#os == OperatingSystem::Windows)
         {
             _fseeki64(file, 0 as i64, 2);
             size i64 = _ftelli64(file);
@@ -381,7 +381,7 @@ fn GetPathKind(path string) PathKind
 {
     unsafe(CallUnsafe)
     {
-        #if (#compileFlag("raptor.windows", false))
+        #if (#os == OperatingSystem::Windows)
         {
             // struct _stat64i32 is 48 bytes
             buffer i8[64] mut = [64; 0 as i8];
