@@ -81,7 +81,8 @@ public class MetaTests
     [Test]
     public void Os()
     {
-        string result = TargetPlatform.Current.OperatingSystem.ToString() + "\n";
+        var platform = TargetPlatform.DetectHost();
+        string result = platform.OperatingSystem.ToString() + "\n";
         TestRunner.TestResult([Path.Combine("Meta/Scripts", $"Os.raptor")], result + result);
     }
 }

@@ -9,58 +9,21 @@ public enum OperatingSystemKind
     Linux = 1,
 }
 
-/// <summary>
-/// Describes the platform being compiled for: the LLVM target triple, file naming conventions and the tools used to
-/// link the output. Currently the target is always the platform the compiler is running on.
-/// </summary>
-public sealed class TargetPlatform
+public record TargetPlatform(
+    OperatingSystemKind OperatingSystem,
+    string Triple,
+    string ObjectExtension,
+    string StaticLibraryExtension,
+    string ExecutableExtension)
 {
-    private TargetPlatform(
-        OperatingSystemKind operatingSystem,
-        string triple,
-        string objectExtension,
-        string staticLibraryExtension,
-        string executableExtension)
-    {
-        OperatingSystem = operatingSystem;
-        Triple = triple;
-        ObjectExtension = objectExtension;
-        StaticLibraryExtension = staticLibraryExtension;
-        ExecutableExtension = executableExtension;
-    }
-
-    public static TargetPlatform Current { get; } = DetectHost();
-
-    public OperatingSystemKind OperatingSystem { get; }
-
-    public string Triple { get; }
-
-    /// <summary>
-    /// Includes the leading '.', e.g. ".obj" on Windows and ".o" on Linux.
-    /// </summary>
-    public string ObjectExtension { get; }
-
-    /// <summary>
-    /// Includes the leading '.', e.g. ".lib" on Windows and ".a" on Linux.
-    /// </summary>
-    public string StaticLibraryExtension { get; }
-
-    /// <summary>
-    /// Includes the leading '.' when there is one, e.g. ".exe" on Windows and "" on Linux.
-    /// </summary>
-    public string ExecutableExtension { get; }
-
-    public bool IsWindows => OperatingSystem == OperatingSystemKind.Windows;
-
     public string ObjectFileName(string name) => $"{name}{ObjectExtension}";
 
     public string StaticLibraryFileName(string name) => $"{name}{StaticLibraryExtension}";
 
     public string ExecutableFileName(string name) => $"{name}{ExecutableExtension}";
 
-    private static TargetPlatform DetectHost()
+    public static TargetPlatform DetectHost()
     {
-        // The process architecture rather than the OS's, as meta programs are JIT compiled and run inside this process
         string arch = RuntimeInformation.ProcessArchitecture switch
         {
             Architecture.X64 => "x86_64",

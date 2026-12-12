@@ -647,8 +647,9 @@ public class AnalysisTests
         }
         finally
         {
-            File.Delete(TargetPlatform.Current.ExecutableFileName("test"));
-            File.Delete(Path.Combine("bin", TargetPlatform.Current.ExecutableFileName("test")));
+            var platform = TargetPlatform.DetectHost();
+            File.Delete(platform.ExecutableFileName("test"));
+            File.Delete(Path.Combine("bin", platform.ExecutableFileName("test")));
         }
     }
 
@@ -659,10 +660,11 @@ public class AnalysisTests
 
     private static void TidyUp()
     {
+        var platform = TargetPlatform.DetectHost();
         File.Delete(OutputFile);
-        File.Delete(TargetPlatform.Current.StaticLibraryFileName("AnalysisTarget"));
+        File.Delete(platform.StaticLibraryFileName("AnalysisTarget"));
         File.Delete("AnalysisTarget.raptormanifest");
-        File.Delete(TargetPlatform.Current.ObjectFileName("AnalysisTarget"));
+        File.Delete(platform.ObjectFileName("AnalysisTarget"));
         File.Delete("AnalysisTarget.pdb");
     }
 }

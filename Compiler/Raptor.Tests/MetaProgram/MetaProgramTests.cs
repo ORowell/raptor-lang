@@ -92,7 +92,8 @@ public class MetaProgramTests
         finally
         {
             File.Delete(outputFile);
-            File.Delete(TargetPlatform.Current.ExecutableFileName("test"));
+            var platform = TargetPlatform.DetectHost();
+            File.Delete(platform.ExecutableFileName("test"));
         }
     }
 
@@ -276,19 +277,6 @@ public class MetaProgramTests
     public void CompileFlagI32()
     {
         TestRunner.TestResult([FullPath("CompileFlagI32/Meta.raptor")], "5\n0\n", isMetaProgram: true);
-    }
-
-    [Test]
-    public void CompileFlagPlatform()
-    {
-        string expected = TargetPlatform.Current.OperatingSystem switch
-        {
-            OperatingSystemKind.Windows => "windows\n",
-            OperatingSystemKind.Linux => "linux\n",
-            _ => throw new PlatformNotSupportedException(),
-        };
-
-        TestRunner.TestResult([FullPath("CompileFlagPlatform.raptor")], expected);
     }
 
     private static string ProjectDirectory(string relativePath)

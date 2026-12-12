@@ -324,9 +324,10 @@ public class LibraryTests
 
     private static void TidyUp(string folderName)
     {
-        File.Delete(TargetPlatform.Current.StaticLibraryFileName(folderName));
+        var platform = TargetPlatform.DetectHost();
+        File.Delete(platform.StaticLibraryFileName(folderName));
         File.Delete($"{folderName}.raptormanifest");
         File.Delete($"{folderName}.pdb");
-        File.Delete(TargetPlatform.Current.ObjectFileName(folderName));
+        File.Delete(platform.ObjectFileName(folderName));
     }
 }

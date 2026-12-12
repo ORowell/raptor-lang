@@ -16,7 +16,8 @@ public static class TestRunner
         bool isMetaProgram = false,
         bool includeStandardLibrary = false)
     {
-        string exeName = TargetPlatform.Current.ExecutableFileName("test");
+        var platform = TargetPlatform.DetectHost();
+        string exeName = platform.ExecutableFileName("test");
 
         // Meta programs compile the final project in the directory of the meta program, then restore the working directory
         string projectDirectory = isMetaProgram
@@ -128,7 +129,7 @@ public static class TestRunner
             new Dictionary<string, string>(),
             false);
 
-        Compiler.Compile(compileOptions, logger, null, new Dictionary<string, string>());
+        Compiler.Compile(compileOptions, logger, null, new Dictionary<string, string>(), TargetPlatform.DetectHost());
 
         return logger.BuildLogs.ToArray();
     }
@@ -137,7 +138,8 @@ public static class TestRunner
     {
         projectDirectory ??= Environment.CurrentDirectory;
 
-        string libFileName = TargetPlatform.Current.StaticLibraryFileName(name);
+        var platform = TargetPlatform.DetectHost();
+        string libFileName = platform.StaticLibraryFileName(name);
         string libPath = Path.Combine(projectDirectory, libFileName);
         string manifestPath = Path.Combine(projectDirectory, $"{name}.raptormanifest");
 

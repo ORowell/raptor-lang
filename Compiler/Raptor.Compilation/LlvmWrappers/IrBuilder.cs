@@ -11,7 +11,12 @@ public unsafe class IrBuilder
     private readonly LlvmDiBuilderRef _diBuilderRef;
     private readonly LlvmFileRefRepo _fileRefRepo;
 
-    public IrBuilder(LlvmInfo llvmInfo, LlvmFileRefRepo fileRefRepo,     bool debugSymbols, bool isOptimised)
+    public IrBuilder(
+        LlvmInfo llvmInfo,
+        LlvmFileRefRepo fileRefRepo,
+        bool debugSymbols,
+        bool isOptimised,
+        TargetPlatform platform)
     {
         LlvmInfo = llvmInfo;
 
@@ -41,7 +46,7 @@ public unsafe class IrBuilder
                 emptyPtr,
                 emptyPtr);
 
-            if (TargetPlatform.Current.IsWindows)
+            if (platform.OperatingSystem == OperatingSystemKind.Windows)
             {
                 Llvm.AddModuleFlag(llvmInfo.Module, LlvmModuleFlagBehavior.LLVMModuleFlagBehaviorWarning, "CodeView".ToSbytes(), 1);
             }

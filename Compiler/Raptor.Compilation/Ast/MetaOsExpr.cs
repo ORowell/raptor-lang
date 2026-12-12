@@ -16,7 +16,7 @@ namespace Raptor.Compilation.Ast
 
         public ICodeGen Analyse(AnalysisContext context, bool forStore)
         {
-            OperatingSystemKind os = TargetPlatform.Current.OperatingSystem;
+            OperatingSystemKind os = context.Platform.OperatingSystem;
             Struct? osType = context.ModuleContext.BaseModule().GetStruct("OperatingSystem", null, context.ModuleContext)
                 ?? throw new CompilerException("OperatingSystem enum not found.");
 

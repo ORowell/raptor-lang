@@ -25,7 +25,8 @@ public static class Compiler
         CompileOptions compileOptions,
         ILogger logger,
         LlvmExecutionEngineRef? parentJit,
-        Dictionary<string, string> parentCompileFlags)
+        Dictionary<string, string> parentCompileFlags,
+        TargetPlatform platform)
     {
         RemakeDirectory("obj");
         RemakeDirectory("bin");
@@ -87,7 +88,15 @@ public static class Compiler
         }
 
         var reflectionRepo = new ReflectionRepo();
-        FileCodeGen[] codeGen = Analyse(ast, logger, internalBuildState, compileOptions.UnsafeExtern, reflectionRepo, moduleRegistry, compileOptions.Name);
+        FileCodeGen[] codeGen = Analyse(
+            ast,
+            logger,
+            internalBuildState,
+            compileOptions.UnsafeExtern,
+            reflectionRepo,
+            moduleRegistry,
+            compileOptions.Name,
+            platform);
         if (buildLogs.Errored())
         {
             logger.Log("Errors were detected during analysis. Aborting compilation.");
@@ -95,7 +104,7 @@ public static class Compiler
             return;
         }
 
-        (LlvmInfo llvmInfo, IrBuilder builder) = SetupLlvm(compileOptions, logger, moduleRegistry.Primitives);
+        (LlvmInfo llvmInfo, IrBuilder builder) = SetupLlvm(compileOptions, logger, moduleRegistry.Primitives, platform);
 
         FinaliseTypeSizes(internalBuildState, llvmInfo, logger, moduleRegistry);
 
@@ -108,7 +117,8 @@ public static class Compiler
             parentJit,
             buildLogs,
             logger,
-            parentCompileFlags);
+            parentCompileFlags,
+            platform);
 
         if(buildLogs.Errored())
         {
@@ -131,7 +141,7 @@ public static class Compiler
                         string libDir = GetLibraryDirectory($"{lib.Name}.raptormanifest")
                             ?? throw new CompilerException("Could not fine library directory");
 
-                        return Path.Combine(libDir, TargetPlatform.Current.StaticLibraryFileName(lib.Name));
+                        return Path.Combine(libDir, platform.StaticLibraryFileName(lib.Name));
                     })
                 .ToArray();
 
@@ -143,7 +153,8 @@ public static class Compiler
                 compileOptions,
                 libraryFullPaths,
                 stringRepo,
-                moduleRegistry);
+                moduleRegistry,
+                platform);
             return;
         }
 
@@ -188,9 +199,9 @@ public static class Compiler
             WriteIiToFile(llvmInfo, logger, compileOptions.Name);
         }
 
-        OutputBitcode(llvmInfo, logger, compileOptions.Name, compileOptions.OptimisationLevel);
+        OutputBitcode(llvmInfo, logger, compileOptions.Name, compileOptions.OptimisationLevel, platform);
 
-        long linkingDurationMs = PerformLinking(logger, compileOptions);
+        long linkingDurationMs = PerformLinking(logger, compileOptions, platform);
 
         if(compileOptions.OutputType == OutputType.Lib)
         {
@@ -539,7 +550,8 @@ public static class Compiler
         bool unsafeExtern,
         ReflectionRepo reflectionRepo,
         ModuleRegistry moduleRegistry,
-        string packageName)
+        string packageName,
+        TargetPlatform platform)
     {
         var sw = Stopwatch.StartNew();
 
@@ -567,7 +579,8 @@ public static class Compiler
                                 null,
                                 null,
                                 unsafeExtern,
-                                reflectionRepo),
+                                reflectionRepo,
+                                platform),
                             false));
                 }
             }
@@ -589,7 +602,7 @@ public static class Compiler
                 {
                     codegens.Add(
                         expr.Analyse(
-                            GetAnalysisContext(ast.ModuleContext, varInfos, packageName, unsafeExtern, reflectionRepo),
+                            GetAnalysisContext(ast.ModuleContext, varInfos, packageName, unsafeExtern, reflectionRepo, platform),
                             false));
                 }
             }
@@ -597,7 +610,7 @@ public static class Compiler
             AddOrUpdateFileCodeGen(fileCodeGens, new FileCodeGen(ast.File, ast.ModuleContext, codegens.ToArray()));
         }
 
-        moduleRegistry.AnalysePartiallyGenerated(unsafeExtern, reflectionRepo);
+        moduleRegistry.AnalysePartiallyGenerated(unsafeExtern, reflectionRepo, platform);
 
         logger.Log($"Performed analysis in {sw.ElapsedMilliseconds}ms.");
         return fileCodeGens.Values.ToArray();
@@ -625,7 +638,8 @@ public static class Compiler
         VariableInfos varInfos,
         string packageName,
         bool unsafeExtern,
-        ReflectionRepo reflectionRepo)
+        ReflectionRepo reflectionRepo,
+        TargetPlatform platform)
     {
         return new AnalysisContext(
             moduleContext,
@@ -635,7 +649,8 @@ public static class Compiler
             null,
             null,
             unsafeExtern,
-            reflectionRepo);
+            reflectionRepo,
+            platform);
     }
 
     private static unsafe void PerformMetaAnalysis(
@@ -647,7 +662,8 @@ public static class Compiler
         LlvmExecutionEngineRef? parentJit,
         BuildLogs buildLogs,
         ILogger logger,
-        Dictionary<string, string> metaFlags)
+        Dictionary<string, string> metaFlags,
+        TargetPlatform platform)
     {
         var sw = Stopwatch.StartNew();
 
@@ -666,7 +682,8 @@ public static class Compiler
                     new VariableInfos(),
                     packageName,
                     unsafeExtern,
-                    reflectionRepo);
+                    reflectionRepo,
+                    platform);
 
                 TypedExpression* typedExpression = ast.AsTypedExpression(analysisContext, allocator, llvmInfo);
                 analysisFileElements.Add((IntPtr)typedExpression);
@@ -724,13 +741,14 @@ public static class Compiler
     private static unsafe (LlvmInfo, IrBuilder builder) SetupLlvm(
         CompileOptions compileOptions,
         ILogger logger,
-        Primitives primitives)
+        Primitives primitives,
+        TargetPlatform platform)
     {
         var sw = Stopwatch.StartNew();
 
         Llvm.LlvmInitTargets();
 
-        string targetStr = TargetPlatform.Current.Triple;
+        string targetStr = platform.Triple;
         var targetRef = new LlvmTargetRef();
         Llvm.GetTargetFromTriple(targetStr.ToSbytes(), &targetRef);
         sbyte[] empty = new[] { (sbyte)0 };
@@ -753,7 +771,7 @@ public static class Compiler
                 emptyPtr,
                 llvmOptLevel,
                 LlvmRelocMode.PIC_,
-                TargetPlatform.Current.IsWindows ? LlvmCodeModel.Medium : LlvmCodeModel.Small);
+                LlvmCodeModel.Medium);
         }
 
         LlvmContextRef llvmContext = Llvm.ContextCreate();
@@ -773,7 +791,12 @@ public static class Compiler
             debugInfoVersion.ToSbytes(),
             debugInfoVersionValue);
 
-        var builder = new IrBuilder(llvmInfo, new LlvmFileRefRepo(compileOptions.DebugSymbols), compileOptions.DebugSymbols, compileOptions.OptimisationLevel != OptimisationLevel.None);
+        var builder = new IrBuilder(
+            llvmInfo,
+            new LlvmFileRefRepo(compileOptions.DebugSymbols),
+            compileOptions.DebugSymbols,
+            compileOptions.OptimisationLevel != OptimisationLevel.None,
+            platform);
 
         logger.Log($"LLVM setup in {sw.ElapsedMilliseconds}ms.");
 
@@ -842,7 +865,8 @@ public static class Compiler
         LlvmInfo llvmInfo,
         ILogger logger,
         string outputName,
-        OptimisationLevel optimisationLevel)
+        OptimisationLevel optimisationLevel,
+        TargetPlatform platform)
     {
         var sw = Stopwatch.StartNew();
 
@@ -857,16 +881,14 @@ public static class Compiler
         Llvm.TargetMachineEmitToFile(
             llvmInfo.TargetMachine,
             llvmInfo.Module,
-            Path.Combine("obj", TargetPlatform.Current.ObjectFileName(outputName)).ToSbytes());
+            Path.Combine("obj", platform.ObjectFileName(outputName)).ToSbytes());
 
         logger.Log($"IR bitcode output in {sw.ElapsedMilliseconds}ms.");
     }
 
-    private static long PerformLinking(ILogger logger, CompileOptions compileOptions)
+    private static long PerformLinking(ILogger logger, CompileOptions compileOptions, TargetPlatform platform)
     {
         var sw = Stopwatch.StartNew();
-
-        TargetPlatform platform = TargetPlatform.Current;
 
         IncludedLibrary[] libraries = compileOptions.Libraries;
         var libraryPaths = new string[libraries.Length];
@@ -884,8 +906,8 @@ public static class Compiler
 
         LinkerInvocation invocation = platform.OperatingSystem switch
         {
-            OperatingSystemKind.Windows => GetWindowsLinkerInvocation(compileOptions, objectPath, libraryPaths),
-            OperatingSystemKind.Linux => GetLinuxLinkerInvocation(compileOptions, objectPath, libraryPaths),
+            OperatingSystemKind.Windows => GetWindowsLinkerInvocation(compileOptions, objectPath, libraryPaths, platform),
+            OperatingSystemKind.Linux => GetLinuxLinkerInvocation(compileOptions, objectPath, libraryPaths, platform),
             _ => throw new CompilerException($"Linking is not supported for {platform.OperatingSystem}."),
         };
 
@@ -901,9 +923,9 @@ public static class Compiler
     private static LinkerInvocation GetWindowsLinkerInvocation(
         CompileOptions compileOptions,
         string objectPath,
-        string[] libraryPaths)
+        string[] libraryPaths,
+        TargetPlatform platform)
     {
-        TargetPlatform platform = TargetPlatform.Current;
         string outputPath = Path.Combine("bin", compileOptions.OutputType == OutputType.Exe
             ? platform.ExecutableFileName(compileOptions.Name)
             : platform.StaticLibraryFileName(compileOptions.Name));
@@ -939,10 +961,9 @@ public static class Compiler
     private static LinkerInvocation GetLinuxLinkerInvocation(
         CompileOptions compileOptions,
         string objectPath,
-        string[] libraryPaths)
+        string[] libraryPaths,
+        TargetPlatform platform)
     {
-        TargetPlatform platform = TargetPlatform.Current;
-
         if (compileOptions.OutputType == OutputType.Exe)
         {
             // The C compiler driver is used to link, as it knows where the C runtime start files and libc live
