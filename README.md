@@ -1847,6 +1847,9 @@ The following meta statements can be used to log information to the compiler:
 * `#warn` - Add a non-fatal warning log to the build logs
 * `#error` - Add a fatal error log to the build logs
 
+### Platform
+* `#os` - Returns an `OperatingSystem` enum representing the currently running system's operating system.
+
 ### Compile Time If/Else
 
 `#if` and `#else` function the same as normal [if statements](#if), with a few caveats:
