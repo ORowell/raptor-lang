@@ -392,9 +392,7 @@ public static class MetaProgram
             null,
             stringRepo,
             moduleRegistry,
-            null,
-            metaModule,
-            false,
+            new ReturnsCallResult(),
             out file);
     }
 
@@ -445,9 +443,7 @@ public static class MetaProgram
             null,
             stringRepo,
             moduleRegistry,
-            null,
-            null,
-            false,
+            new ReturnsCallResult(),
             out string? _);
     }
 
@@ -516,9 +512,7 @@ public static class MetaProgram
             null,
             stringRepo,
             moduleRegistry,
-            1,
-            metaModule,
-            false,
+            new ReturnsBuildLogs(1, metaModule),
             out string? _);
     }
 

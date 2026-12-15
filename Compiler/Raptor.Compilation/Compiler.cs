@@ -179,9 +179,7 @@ public static class Compiler
                 [baseModule.MutContextPtr()],
                 stringRepo,
                 moduleRegistry,
-                null,
-                null,
-                true,
+                new ReturnsExitCode(),
                 out string? _);
 
             logger.Log($"Entry point created in {entryPointSw.ElapsedMilliseconds}ms.");
