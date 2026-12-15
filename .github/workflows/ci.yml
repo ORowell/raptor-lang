@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      # lld-link needs the MSVC/Windows SDK library paths (libcmt, libucrt, ...) on LIB
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build
+        run: dotnet build Compiler/Raptor.sln -c Debug
+
+      - name: Test
+        run: dotnet test Compiler/Raptor.Tests -c Debug --no-build
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Install native dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake clang llvm-18-dev libzstd-dev
+
+      - name: Build native layer, compiler and libraries
+        run: ./build-linux.sh Debug
+
+      - name: Test
+        run: dotnet test Compiler/Raptor.Tests -c Debug

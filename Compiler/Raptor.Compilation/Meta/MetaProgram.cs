@@ -19,7 +19,8 @@ public static class MetaProgram
         CompileOptions compileOptions,
         string[] libraryFullPaths,
         StringRepo stringRepo,
-        ModuleRegistry moduleRegistry)
+        ModuleRegistry moduleRegistry,
+        TargetPlatform platform)
     {
         string? currentDirectory = null;
 
@@ -113,7 +114,8 @@ public static class MetaProgram
                     metaProgramProject->EmitIiToFile),
                 logger,
                 executionEngine,
-                compileOptions.AllFlags);
+                compileOptions.AllFlags,
+                platform);
 
             logger.PopProjectLayer();
         }
@@ -390,8 +392,7 @@ public static class MetaProgram
             null,
             stringRepo,
             moduleRegistry,
-            null,
-            metaModule,
+            new ReturnsCallResult(),
             out file);
     }
 
@@ -442,8 +443,7 @@ public static class MetaProgram
             null,
             stringRepo,
             moduleRegistry,
-            null,
-            null,
+            new ReturnsCallResult(),
             out string? _);
     }
 
@@ -512,8 +512,7 @@ public static class MetaProgram
             null,
             stringRepo,
             moduleRegistry,
-            1,
-            metaModule,
+            new ReturnsBuildLogs(1, metaModule),
             out string? _);
     }
 

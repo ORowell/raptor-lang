@@ -21,8 +21,7 @@ public static class EntryPoint
         TypeRef[]? backupExpectedArgs,
         StringRepo stringRepo,
         ModuleRegistry moduleRegistry,
-        int? buildLogsAsListPosition,
-        Module? metaModule,
+        EntryPointReturn returns,
         out string? file)
     {
         file = null;
@@ -60,10 +59,17 @@ public static class EntryPoint
             return;
         }
 
+        TypeRef entryPointReturnType = returns switch
+        {
+            ReturnsExitCode => moduleRegistry.Primitives.I32,
+            ReturnsBuildLogs => moduleRegistry.Primitives.I8.PointerType(),
+            ReturnsCallResult => expectedReturnType,
+        };
+
         ValueRef entryPoint = ValueRef.AddFunction(
             llvmInfo,
             entryPointName,
-            buildLogsAsListPosition.HasValue ? moduleRegistry.Primitives.Void : moduleRegistry.Primitives.Void,
+            entryPointReturnType,
             inputArgs,
             new ModuleName(string.Empty),
             ExternSource.None,
@@ -82,48 +88,44 @@ public static class EntryPoint
 
         ValueRef[] args = getArgsToPass(builder, context, inputArgs, main.Args.Select(x => x.Type).ToArray(), entryPoint, moduleRegistry);
 
-        if(buildLogsAsListPosition.HasValue)
+        if (returns.Value is ReturnsBuildLogs toConvert)
         {
-            if(metaModule == null)
-            {
-                throw new CompilerException("Meta module not provided for scenario with build logs as list.");
-            }
-
-            ValueRef buildLogsSlice = args[buildLogsAsListPosition.Value];
-            ValueRef list = metaModule
+            ValueRef buildLogsSlice = args[toConvert.ListPosition];
+            ValueRef list = toConvert.MetaModule
                 .GetInternalFunction("__build_logs_slice_to_list", [buildLogsSlice.Type], [], moduleRegistry)
                 .ExtractFunction()
                 .Call(builder, [context, buildLogsSlice]);
 
-            args[buildLogsAsListPosition.Value] = list.Type.Alloca(builder, "listAlloca");
-            args[buildLogsAsListPosition.Value].Store(builder, list);
+            args[toConvert.ListPosition] = list.Type.Alloca(builder, "listAlloca");
+            args[toConvert.ListPosition].Store(builder, list);
         }
 
         ValueRef result = main.Call(builder, args);
 
-        if(buildLogsAsListPosition.HasValue)
+        switch (returns)
         {
-            if (metaModule == null)
-            {
-                throw new CompilerException("Meta module not provided for scenario with build logs as list.");
-            }
-
-            ValueRef buildLogsList = args[buildLogsAsListPosition.Value];
-            metaModule
-                .GetInternalFunction("__promote_build_logs_list_to_heap", [buildLogsList.Type], [], moduleRegistry)
-                .ExtractFunction()
-                .Call(builder, [context, buildLogsList])
-                .Return(builder);
-            return;
-        }
-
-        if (expectedReturnType == moduleRegistry.Primitives.Void)
-        {
-            builder.CreateRetVoid();
-        }
-        else
-        {
-            result.Return(builder);
+            case ReturnsBuildLogs toPromote:
+                ValueRef buildLogsList = args[toPromote.ListPosition];
+                toPromote.MetaModule
+                    .GetInternalFunction("__promote_build_logs_list_to_heap", [buildLogsList.Type], [], moduleRegistry)
+                    .ExtractFunction()
+                    .Call(builder, [context, buildLogsList])
+                    .Return(builder);
+                break;
+            case ReturnsExitCode:
+                // Without this, the exit code is whatever happens to be in the return register
+                ValueRef.ConstI32(0, llvmInfo).Return(builder);
+                break;
+            case ReturnsCallResult:
+                if (expectedReturnType == moduleRegistry.Primitives.Void)
+                {
+                    builder.CreateRetVoid();
+                }
+                else
+                {
+                    result.Return(builder);
+                }
+                break;
         }
     }
 
