@@ -20,7 +20,7 @@ endif()
 
 # Link against the static LLVM component libraries, producing a self-contained library with no
 # runtime dependency on libLLVM. Off by default, as it makes the library considerably larger.
-option(RAPTOR_STATIC_LLVM "Statically link LLVM into the Raptor C layer" OFF)
+option(RAPTOR_STATIC_LLVM "Statically link LLVM into the Raptor C layer" ON)
 
 # The system LLVM headers are used rather than the vendored ones next to this file, as those were
 # generated for the Windows build and must match the LLVM library being linked against.
@@ -77,6 +77,10 @@ endif()
 target_link_libraries(Raptor.Llvm PRIVATE ${RAPTOR_LLVM_LIBS})
 
 if(NOT APPLE)
+    # Don't depend on the system's libstdc++/libgcc versions, and keep the statically linked
+    # LLVM symbols private to the library
+    target_link_options(Raptor.Llvm PRIVATE -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL)
+
     # Fail at build time rather than load time if anything is left unresolved
     target_link_options(Raptor.Llvm PRIVATE -Wl,--no-undefined)
 endif()

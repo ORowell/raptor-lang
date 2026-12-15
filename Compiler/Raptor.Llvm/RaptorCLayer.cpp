@@ -43,96 +43,6 @@ using namespace llvm::object;
 #include <mutex>
 #include <sys/mman.h>
 #include <unistd.h>
-
-namespace
-{
-	// Hands out JIT memory from a single reserved address range.
-	//
-	// Code compiled for the small/medium code models (including the Raptor libraries the JIT loads from archives)
-	// reaches its data and GOT entries through 32-bit PC-relative offsets, so all of a JIT's sections must be within
-	// 2GB of each other. LLVM's default mapper makes a separate mmap call for each kind of section, and in a process
-	// with large address space reservations (such as the .NET runtime) those can end up much further apart than that,
-	// at which point the relocations silently overflow and the meta program crashes.
-	class ContiguousMemoryMapper final : public SectionMemoryManager::MemoryMapper
-	{
-	public:
-		explicit ContiguousMemoryMapper(size_t reservationSize)
-		{
-			void* reservation = mmap(nullptr, reservationSize, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-			if (reservation != MAP_FAILED)
-			{
-				_start = static_cast<char*>(reservation);
-				_size = reservationSize;
-			}
-		}
-
-		sys::MemoryBlock allocateMappedMemory(
-			SectionMemoryManager::AllocationPurpose purpose,
-			size_t numBytes,
-			const sys::MemoryBlock* const nearBlock,
-			unsigned flags,
-			std::error_code& errorCode) override
-		{
-			errorCode = std::error_code();
-
-			if (numBytes == 0)
-			{
-				return sys::MemoryBlock();
-			}
-
-			size_t pageSize = static_cast<size_t>(sysconf(_SC_PAGESIZE));
-			size_t size = (numBytes + pageSize - 1) / pageSize * pageSize;
-
-			{
-				std::lock_guard<std::mutex> lock(_mutex);
-
-				if (_start != nullptr && _size - _used >= size)
-				{
-					sys::MemoryBlock block(_start + _used, size);
-					errorCode = sys::Memory::protectMappedMemory(block, flags);
-					if (errorCode)
-					{
-						return sys::MemoryBlock();
-					}
-
-					_used += size;
-					return block;
-				}
-			}
-
-			// Out of reserved space, so fall back to LLVM's default behaviour
-			return sys::Memory::allocateMappedMemory(numBytes, nearBlock, flags, errorCode);
-		}
-
-		std::error_code protectMappedMemory(const sys::MemoryBlock& block, unsigned flags) override
-		{
-			return sys::Memory::protectMappedMemory(block, flags);
-		}
-
-		std::error_code releaseMappedMemory(sys::MemoryBlock& block) override
-		{
-			char* base = static_cast<char*>(block.base());
-			if (_start != nullptr && base >= _start && base < _start + _size)
-			{
-				// Space in the reservation isn't reused, but give the pages back to the OS
-				mprotect(base, block.allocatedSize(), PROT_NONE);
-				madvise(base, block.allocatedSize(), MADV_DONTNEED);
-				block = sys::MemoryBlock();
-				return std::error_code();
-			}
-
-			return sys::Memory::releaseMappedMemory(block);
-		}
-
-		// Engines are never destroyed, so neither is the reservation.
-
-	private:
-		std::mutex _mutex;
-		char* _start = nullptr;
-		size_t _size = 0;
-		size_t _used = 0;
-	};
-}
 #endif
 
 namespace
@@ -232,7 +142,6 @@ namespace
 		size_t used = 0;
 		DWORD pageSize = 0;
 	};
-#endif
 
 	// Declared first in the derived class so the mapper outlives the SectionMemoryManager destructor, which releases through it.
 	struct MapperHolder
@@ -245,6 +154,7 @@ namespace
 	public:
 		ContiguousSectionMemoryManager() : SectionMemoryManager(&mapper) {}
 	};
+#endif
 }
 
 extern "C"
