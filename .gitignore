@@ -422,3 +422,6 @@ Compiler/Raptor.Compilation/Raptor.a
 Compiler/Raptor.Tests/TestCLibrary.a
 
 .vscode
+# Output of publish-windows.bat / publish-linux.sh
+publish/
+!Compiler/Raptor.Console/Properties/PublishProfiles/*.pubxml
