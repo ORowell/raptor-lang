@@ -16,7 +16,7 @@ Use -FileCount to additionally spread those functions across multiple files/modu
 is useful for profiling multi-file compilation.
 
 No meta-program is generated - compile the result directly, e.g.:
-    <path-to>\Raptor.Console.exe Meta.raptor -debugSymbols -noUnsafeExtern /meta
+    <path-to>\raptor.exe Meta.raptor -debugSymbols -noUnsafeExtern /meta
 
 .PARAMETER OutputDir
 Directory the generated project is written to. Created if it doesn't exist.
@@ -588,4 +588,4 @@ Write-Host "  Functions : $FunctionCount"
 Write-Host "  Files     : $($sourceFiles.Count + 1) (Meta.raptor + $($sourceFiles.Count) source file(s))"
 Write-Host ""
 Write-Host "To compile (from the output directory), run the Raptor compiler against Meta.raptor, e.g.:"
-Write-Host "  <path-to-compiler>\Raptor.Console.exe Meta.raptor -debugSymbols -noUnsafeExtern /meta"
+Write-Host "  <path-to-compiler>\raptor.exe Meta.raptor -debugSymbols -noUnsafeExtern /meta"

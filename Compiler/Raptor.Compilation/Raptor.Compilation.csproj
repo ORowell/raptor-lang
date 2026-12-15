@@ -14,26 +14,26 @@
     <None Update="internals.raptormanifest">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="lld-link.exe">
+    <None Update="lld-link.exe" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="LLVM-C.dll">
+    <None Update="LLVM-C.dll" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="llvm-lib.exe">
+    <None Update="llvm-lib.exe" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Raptor.lib">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="Raptor.Llvm.dll">
+    <None Update="Raptor.Llvm.dll" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Raptor.raptormanifest">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <!-- Linux equivalents of the above, which are built locally (see the README) rather than committed -->
-    <None Update="libRaptor.Llvm.so">
+    <None Update="libRaptor.Llvm.so" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="internals.a">

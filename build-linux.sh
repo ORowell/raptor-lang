@@ -35,7 +35,7 @@ build_compiler() {
 step "Building the compiler"
 build_compiler
 
-export RAPTOR_COMPILER="$ROOT/Compiler/Raptor.Console/bin/$CONFIGURATION/net11.0/Raptor.Console"
+export RAPTOR_COMPILER="$ROOT/Compiler/Raptor.Console/bin/$CONFIGURATION/net11.0/raptor"
 
 # The manifests describe the libraries' contents rather than any platform specific details, so the committed ones are
 # kept. Use the compile.sh scripts directly to update them after changing the libraries.

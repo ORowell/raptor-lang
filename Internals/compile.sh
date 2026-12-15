@@ -6,7 +6,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-COMPILER="${RAPTOR_COMPILER:-../Compiler/Raptor.Console/bin/Debug/net11.0/Raptor.Console}"
+COMPILER="${RAPTOR_COMPILER:-../Compiler/Raptor.Console/bin/Debug/net11.0/raptor}"
 
 "$COMPILER" -outputName:internals -outputType:Lib -noInternals -noStandardLibrary -noUnsafeExtern Context.raptor String.raptor Reflection.raptor Allocators.raptor Panic.raptor Externs.raptor List.raptor CommandLine.raptor Maybe.raptor Result.raptor HashCodes.raptor Meta/Meta.raptor Meta/Analysis.raptor IO.raptor  TargetPlatform.raptor
 

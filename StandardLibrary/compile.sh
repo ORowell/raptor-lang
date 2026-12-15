@@ -6,7 +6,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-COMPILER="${RAPTOR_COMPILER:-../Compiler/Raptor.Console/bin/Debug/net11.0/Raptor.Console}"
+COMPILER="${RAPTOR_COMPILER:-../Compiler/Raptor.Console/bin/Debug/net11.0/raptor}"
 
 "$COMPILER" /meta Meta.raptor -noStandardLibrary
 

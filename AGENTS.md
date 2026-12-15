@@ -51,7 +51,7 @@ Structs/enums in `Internals/*.raptor` marked `// If you're updating this, you al
 dotnet build Compiler\Raptor.sln                       # builds compiler + console + tests
 dotnet test Compiler\Raptor.Tests                      # all tests (slow: each compiles+runs an exe)
 dotnet test Compiler\Raptor.Tests --filter "FullyQualifiedName~Variables"   # one fixture/namespace
-Compiler\Raptor.Console\bin\Debug\net11.0\Raptor.Console.exe /meta Meta.raptor   # compile a project (run in its folder)
+Compiler\Raptor.Console\bin\Debug\net11.0\raptor.exe /meta Meta.raptor   # compile a project (run in its folder)
 ```
 
 CLI: files are positional; `-flag` / `-flag:value` flags (`-outputName:x`, `-outputType:Lib|Exe`, `-debugSymbols`, `-noInternals`, `-noUnsafeExtern`, `-emitIiToFile`); `/meta` compiles a meta program (`Meta.raptor`) that returns the project config; `/new <name> <exe|lib>` scaffolds a project. Output goes to the project's `bin/` (exe/lib) and `obj/`; the compiler wipes both on every run.
