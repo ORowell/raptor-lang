@@ -20,11 +20,16 @@ jobs:
         with:
           arch: x64
 
+      # msvc-dev-cmd exports Platform=x64, which MSBuild treats as the solution platform; the solution only has "Any CPU"
       - name: Build
-        run: dotnet build Compiler/Raptor.sln -c Debug
+        run: |
+          Remove-Item Env:Platform -ErrorAction SilentlyContinue
+          dotnet build Compiler/Raptor.sln -c Debug
 
       - name: Test
-        run: dotnet test Compiler/Raptor.Tests -c Debug --no-build
+        run: |
+          Remove-Item Env:Platform -ErrorAction SilentlyContinue
+          dotnet test Compiler/Raptor.Tests -c Debug --no-build
 
   linux:
     runs-on: ubuntu-latest

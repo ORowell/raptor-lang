@@ -420,3 +420,5 @@ Compiler/Raptor.Compilation/libRaptor.Llvm.so
 Compiler/Raptor.Compilation/internals.a
 Compiler/Raptor.Compilation/Raptor.a
 Compiler/Raptor.Tests/TestCLibrary.a
+
+.vscode
